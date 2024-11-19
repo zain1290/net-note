@@ -12,6 +12,6 @@ public class SomeController {
     @GetMapping("/")
     @ResponseBody
     public String index() {
-        return "Hello world!";
+        return "Mazda 787B became the winner of Le Mans 24h endurance race";
     }
 }
