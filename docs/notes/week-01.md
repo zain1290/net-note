@@ -1,0 +1,28 @@
+- Talking points
+  - Boundaries/When to communicate/How to communicate
+    - Discord -> for coding/non-urgent
+    - WhatsApp -> main form of communication for meeting up/urgent
+    - Mattermost -> for communicating with TA/solving merging conflict
+  - Weekly workload 
+    - Setting deadlines instead of a fixed timetable for increased flexibility
+    - Starting in 2 weeks there will be a meeting on Monday for review and planning
+    - Weekly meetings with the TA every Wednesday
+    - Working on the project every Thursdays and meeting at the end.
+    - Deadline on Friday for commits
+    - Possible meeting on Saturday
+  - How our project will be divided (on the large scale)
+    - Starting to work with Code of Conduct and Checkstyle
+    - Division of task using scrum tomorrow
+    - Starting with the basic requirement
+      - Issue tracking (getaway of setting deadlines)
+      - Each issue needs a time estimation (keep track of the actual time it takes to implement a feature)
+      - https://docs.gitlab.com/ee/user/project/time_tracking.html#:~:text=To%20enter%20time%20spent%2C%20use,time%20units%20you%20can%20use.
+  - SCRUM
+    - Having deadlines and meetings together
+    - Using this management framework for CSEP.
+    - **SETTING EXPECTATION STRAIGHT**
+  - Important remarks from the TA
+    - There's a minimum number of contributions to the project every week. At least 100 lines of code each week and 1 merge review)
+    - **KNOCKOUT CRITERIA** -> Failing to meet this requirements for 2 weeks is an **IMMEDIATE FAIL**
+    - It's **VERY IMPORTANT** to read the assessment design.
+    - Coding isn't all that important, the process is graded more thoroughly.
