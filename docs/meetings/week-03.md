@@ -24,7 +24,6 @@ Agenda Items :
     - Check if everyone's okay with how issues is divided (2 min)
       - Discussion on how to divide issues (5 min)
     - What should we present for next meeting? (What feature should we implement by next week?) (4 min )
-- Summarize action points : Who , what , when ? (2 min )
 - Feedback round : What went well and what can be improved next time ? (2 min )
 - Planned meeting duration != actual duration ? Where / why did you mis - estimate ? (1 min )
 - Question round : Does anyone have anything to add before the meeting closes ? (2 min )
