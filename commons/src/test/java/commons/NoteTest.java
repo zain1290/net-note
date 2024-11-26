@@ -18,6 +18,7 @@ public class NoteTest {
     public void checkEquals() {
         var n = new Note("MyNotes", "Hello world!");
         n.setContent("Bye!");
+        n.setName("OldNotes");
         assertEquals(n, n);
     }
 
