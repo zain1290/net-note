@@ -21,6 +21,7 @@ import java.util.ResourceBundle;
 import com.google.inject.Inject;
 
 import client.utils.ServerUtils;
+import commons.Note;
 import commons.Quote;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -29,14 +30,25 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.web.WebView;
 
 public class NoteOverviewCtrl implements Initializable {
 
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
 
+    private Note currentNote;
+
     private ObservableList<Quote> data;
 
+    @FXML
+    private WebView noteMarkdown;
+    @FXML
+    private TextArea noteContent;
+    @FXML
+    private TextField noteName;
     @FXML
     private TableView<Quote> table;
     @FXML
@@ -48,18 +60,37 @@ public class NoteOverviewCtrl implements Initializable {
         this.mainCtrl = mainCtrl;
     }
 
+    /**
+     * Initializes the NoteOverview scene, and loads the contents of currentNote.
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
+        // nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName())); //For when Note database is implemented
+
+        currentNote = new Note("Note Name", "Note **contents**"); //Replace with get() from database
+        noteContent.setText(currentNote.getContent());
+        noteName.setText(currentNote.getName());
+
+        String parsedNote = "<html>Note <b>contents</b></html>"; //Replace with parse note function when available
+        noteMarkdown.getEngine().loadContent(parsedNote, "text/html");
     }
 
     public void addNote() {
         mainCtrl.showAdd();
     }
 
+    public void deleteNote() {
+        //Code to delete a note
+    }
+
     public void refresh() {
-        var quotes = server.getQuotes();
+        var quotes = server.getQuotes(); //Should be changed to Note server implementation when possible
         data = FXCollections.observableList(quotes);
         table.setItems(data);
+    }
+
+    public String getCurrentContent() {
+        return noteContent.getText();
     }
 }
