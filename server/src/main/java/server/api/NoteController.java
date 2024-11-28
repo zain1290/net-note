@@ -102,6 +102,7 @@ public class NoteController {
         List<Note> toDelete = selector.getBatch();
         repo.deleteAllInBatch(toDelete);
         selector.sync(getAll());
+        selector.deselectAll();
     }
 
     /**
