@@ -17,7 +17,8 @@ public class NoteController {
     private final NoteRepository repo;
     private final Selector selector;
 
-    public NoteController(NoteRepository repo, Selector selector) {
+    public NoteController(NoteRepository repo,
+                          Selector selector) {
         this.repo = repo;
         this.selector = selector;
         selector.sync(getAll());
@@ -39,7 +40,8 @@ public class NoteController {
      * valid request else return invalid request
      */
     @GetMapping("/get/{id}")
-    public ResponseEntity<Note> getById(@PathVariable("id") long id) {
+    public ResponseEntity<Note> getById(
+            @PathVariable("id") long id) {
         if (id < 0 || !repo.existsById(id)) {
             return ResponseEntity.badRequest().build();
         }
@@ -49,11 +51,13 @@ public class NoteController {
     /**
      * Getter for a note by name.
      * @param name name of the note to get
-     * @return If a note with a certain name exists, returns the response body with a name.
+     * @return If a note with a certain name exists,
+     * returns the response body with a name.
      * Otherwise, returns a bad request.
      */
     @GetMapping("/get/{name}/")
-    public ResponseEntity<Note> getByName(@PathVariable ("name") String name){
+    public ResponseEntity<Note> getByName(
+            @PathVariable ("name") String name){
         if(isNullOrEmpty(name) || !repo.existsByName(name))
             return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(repo.findByName(name).get());
@@ -78,7 +82,8 @@ public class NoteController {
     @PostMapping(path = { "", "/" })
     public ResponseEntity<Note> add(@RequestBody Note note) {
 
-        if (isNullOrEmpty(note.getName()) || isInDB(note.getName())) {
+        if (isNullOrEmpty(note.getName()) ||
+                isInDB(note.getName())) {
             return ResponseEntity.badRequest().build();
         }
 

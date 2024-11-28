@@ -5,7 +5,8 @@ import commons.Note;
 
 import java.util.Optional;
 
-public interface NoteRepository extends JpaRepository<Note, Long> {
+public interface NoteRepository extends
+        JpaRepository<Note, Long> {
     // Method to check if a note with a given name exists
     boolean existsByName(String name);
 

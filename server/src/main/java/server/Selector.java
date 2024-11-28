@@ -13,7 +13,8 @@ public class Selector {
     private List<Note> allNotes = new ArrayList<>();
 
     /**
-     * Updates the local lists of all notes. It is advised include this method after every
+     * Updates the local lists of all notes.
+     * It is advised include this method after every
      * change to database.
      * @param notes
      */
