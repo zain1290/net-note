@@ -90,6 +90,10 @@ public class NoteOverviewCtrl implements Initializable {
         table.setItems(data);
     }
 
+    /**
+     * Get the current content of the editing field for the content of the note (the big text field).
+     * @return The string of what is typed in the field
+     */
     public String getCurrentContent() {
         return noteContent.getText();
     }
