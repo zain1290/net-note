@@ -18,31 +18,21 @@ package client.scenes;
 import com.google.inject.Inject;
 
 import client.utils.ServerUtils;
-import commons.Person;
-import commons.Quote;
-import jakarta.ws.rs.WebApplicationException;
+import commons.Note;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
-import javafx.stage.Modality;
 
-public class AddQuoteCtrl {
+public class AddNoteCtrl {
 
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
 
     @FXML
-    private TextField firstName;
-
-    @FXML
-    private TextField lastName;
-
-    @FXML
-    private TextField quote;
+    private TextField name;
 
     @Inject
-    public AddQuoteCtrl(ServerUtils server, MainCtrl mainCtrl) {
+    public AddNoteCtrl(ServerUtils server, MainCtrl mainCtrl) {
         this.mainCtrl = mainCtrl;
         this.server = server;
 
@@ -54,6 +44,10 @@ public class AddQuoteCtrl {
     }
 
     public void ok() {
+        //Code to add Note to database
+
+        //Code used for adding Quote for reference
+        /*
         try {
             server.addQuote(getQuote());
         } catch (WebApplicationException e) {
@@ -64,21 +58,18 @@ public class AddQuoteCtrl {
             alert.showAndWait();
             return;
         }
+        */
 
         clearFields();
         mainCtrl.showOverview();
     }
 
-    private Quote getQuote() {
-        var p = new Person(firstName.getText(), lastName.getText());
-        var q = quote.getText();
-        return new Quote(p, q);
+    private Note getNote() {
+        return new Note(name.getText());
     }
 
     private void clearFields() {
-        firstName.clear();
-        lastName.clear();
-        quote.clear();
+        name.clear();
     }
 
     public void keyPressed(KeyEvent e) {
