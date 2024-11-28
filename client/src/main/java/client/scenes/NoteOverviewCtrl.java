@@ -107,10 +107,12 @@ public class NoteOverviewCtrl implements Initializable {
      * @param string the string to be converted
      * @return the HTML representation of the string
      */
-    private String parseString(String string){
+    public static String parseString(String string){
         Parser parser = Parser.builder().build();
         Node document = parser.parse(string);
         HtmlRenderer renderer = HtmlRenderer.builder().build();
         return renderer.render(document);
     }
+
+
 }
