@@ -77,6 +77,7 @@ public class NoteOverviewCtrl implements Initializable {
 
         noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
 
+        editNoteFunctionality();
     }
 
     public void addNote() {
@@ -114,5 +115,21 @@ public class NoteOverviewCtrl implements Initializable {
         return renderer.render(document);
     }
 
+    /**
+     * Adds listeners to observe changes in the note content and name fields.
+     * Updates the WebView and the current note's content and name whenever the text changes.
+     */
+    public void editNoteFunctionality() {
+        // Add listener to update WebView and current note content when TextArea content changes
+        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
+            noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
+            currentNote.setContent(newValue);
+        });
+
+        // Add listener to update current note name when TextField content changes
+        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
+            currentNote.setName(newValue);
+        });
+    }
 
 }
