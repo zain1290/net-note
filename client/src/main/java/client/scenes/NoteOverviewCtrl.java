@@ -33,6 +33,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.web.WebView;
+import org.commonmark.node.*;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
 
 public class NoteOverviewCtrl implements Initializable {
 
@@ -68,12 +71,13 @@ public class NoteOverviewCtrl implements Initializable {
         nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
         // nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName())); //For when Note database is implemented
 
-        currentNote = new Note("Note Name", "Note **contents**"); //Replace with get() from database
+        currentNote = new Note("Note Name", "Note *contents*"); //Replace with get() from database
         noteContent.setText(currentNote.getContent());
         noteName.setText(currentNote.getName());
 
-        String parsedNote = "<html>Note <b>contents</b></html>"; //Replace with parse note function when available
-        noteMarkdown.getEngine().loadContent(parsedNote, "text/html");
+        noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+
+        editNoteFunctionality();
     }
 
     public void addNote() {
@@ -97,4 +101,35 @@ public class NoteOverviewCtrl implements Initializable {
     public String getCurrentContent() {
         return noteContent.getText();
     }
+
+    /**
+     * Converts the string from Markdown to HTML.
+     *
+     * @param string the string to be converted
+     * @return the HTML representation of the string
+     */
+    public static String parseString(String string){
+        Parser parser = Parser.builder().build();
+        Node document = parser.parse(string);
+        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        return renderer.render(document);
+    }
+
+    /**
+     * Adds listeners to observe changes in the note content and name fields.
+     * Updates the WebView and the current note's content and name whenever the text changes.
+     */
+    public void editNoteFunctionality() {
+        // Add listener to update WebView and current note content when TextArea content changes
+        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
+            noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
+            currentNote.setContent(newValue);
+        });
+
+        // Add listener to update current note name when TextField content changes
+        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
+            currentNote.setName(newValue);
+        });
+    }
+
 }
