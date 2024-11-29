@@ -60,7 +60,7 @@ public class NoteController {
     @PostMapping(path = { "", "/" })
     public ResponseEntity<Note> add(@RequestBody Note note) {
 
-        if (isNullOrEmpty(note.getName()) || !isInDB(note.getName())) {
+        if (isNullOrEmpty(note.getName()) || isInDB(note.getName())) {
             return ResponseEntity.badRequest().build();
         }
 
