@@ -93,6 +93,26 @@ public class NoteController {
     }
 
     /**
+     * Adds a {@code Note} and deletes the older version of it from the database.
+     * @param note The {@code Note} that is to be changed.
+     * @return The now changed {@code Note}.
+     */
+    @PostMapping(path = {"/edit/"})
+    public ResponseEntity<Note> edit(@RequestBody Note note) {
+        var id = note.getId();
+
+        if (id < 0 || !repo.existsById(id)) { // Fails with illegal id or if not in database.
+            return ResponseEntity.badRequest().build();
+        }
+
+        repo.delete(repo.findById(id).get());
+        Note saved = repo.save(note);
+        selector.sync(getAll());
+
+        return ResponseEntity.ok(saved);
+    }
+
+    /**
      * Deletes selected notes from the server.
      */
     @DeleteMapping("/delete/")
