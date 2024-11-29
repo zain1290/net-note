@@ -49,7 +49,7 @@ public class NoteServerUtilsTest {
 
     @Test
     public void addNotesTest() {
-        Note n = new Note("Note3", " ");
+        Note n = new Note("Note4", " ");
         try {
             nsu.addNote(n);
         } catch (BadRequestException e) {
