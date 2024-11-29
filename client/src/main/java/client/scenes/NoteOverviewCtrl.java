@@ -16,8 +16,11 @@
 package client.scenes;
 
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
+import client.observer.FiveSecObserver;
+import client.subject.FiveSecSubject;
 import com.google.inject.Inject;
 
 import client.utils.ServerUtils;
@@ -37,7 +40,7 @@ import org.commonmark.node.*;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
-public class NoteOverviewCtrl implements Initializable {
+public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
@@ -45,6 +48,8 @@ public class NoteOverviewCtrl implements Initializable {
     private Note currentNote;
 
     private ObservableList<Quote> data;
+
+    private FiveSecSubject syncEventGenerator;
 
     @FXML
     private WebView noteMarkdown;
@@ -78,6 +83,9 @@ public class NoteOverviewCtrl implements Initializable {
         noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
 
         editNoteFunctionality();
+
+        syncEventGenerator = new FiveSecSubject(List.of(this));
+        syncEventGenerator.start();
     }
 
     public void addNote() {
@@ -132,4 +140,11 @@ public class NoteOverviewCtrl implements Initializable {
         });
     }
 
+    /**
+     * Saves the note to the server every five seconds.
+     */
+    @Override
+    public void onFiveSec() {
+        server.editNote(currentNote);
+    }
 }
