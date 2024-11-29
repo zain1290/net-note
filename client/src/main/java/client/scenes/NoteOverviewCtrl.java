@@ -85,6 +85,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         editNoteFunctionality();
 
         syncEventGenerator = new FiveSecSubject(List.of(this));
+        syncEventGenerator.start();
     }
 
     public void addNote() {
@@ -144,6 +145,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void onFiveSec() {
-        // To be implemented: saving changes to a note.
+        server.editNote(currentNote);
     }
 }
