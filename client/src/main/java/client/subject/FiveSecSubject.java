@@ -11,11 +11,14 @@ import java.util.List;
  */
 public class FiveSecSubject {
     private List<FiveSecObserver> observerList = new ArrayList<>();
+    private Thread t;
 
     /**
      * Parameterless constructor for {@code FiveSecSubject}.
      */
-    public FiveSecSubject() {}
+    public FiveSecSubject() {
+        // Empty
+    }
 
     /**
      * Constructor for {@code FiveSecSubject}.
@@ -31,8 +34,8 @@ public class FiveSecSubject {
      * the members of the {@code observerList} every 5000 milliseconds.
      */
     public void start() {
-        Thread.ofVirtual().start(() -> {
-            while (true) {
+        t = Thread.ofVirtual().start(() -> {
+            while (!Thread.interrupted()) {
                 try {
                     Thread.sleep(5000);
                     notifyObservers();
@@ -41,6 +44,10 @@ public class FiveSecSubject {
                 }
             }
         });
+    }
+
+    public void stop() {
+        t.interrupt();
     }
 
     /**
