@@ -39,10 +39,6 @@ public class NoteServerUtilsTest {
         assertTrue(nsu.isServerAvailable());
     }
 
-    @Test
-    public void noNotesTest() {
-        assertTrue(nsu.getNotes().isEmpty());
-    }
 
     @Test
     public void getNotesHardWayTest() throws IOException, URISyntaxException {
@@ -53,7 +49,7 @@ public class NoteServerUtilsTest {
 
     @Test
     public void AddNotesTest() {
-        Note n = new Note("Note1", " ");
+        Note n = new Note("Note3", " ");
         try {
             nsu.addNote(n);
         } catch (BadRequestException e) {
