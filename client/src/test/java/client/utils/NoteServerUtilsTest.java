@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
+import static java.lang.Math.random;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class NoteServerUtilsTest {
@@ -49,7 +50,8 @@ public class NoteServerUtilsTest {
 
     @Test
     public void addNotesTest() {
-        Note n = new Note("Note4", " ");
+        int rn = (int) (100*random());
+        Note n = new Note("Note"+rn, " ");
         try {
             nsu.addNote(n);
         } catch (BadRequestException e) {
