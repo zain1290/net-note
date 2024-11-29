@@ -48,7 +48,7 @@ public class NoteServerUtilsTest {
 
 
     @Test
-    public void AddNotesTest() {
+    public void addNotesTest() {
         Note n = new Note("Note3", " ");
         try {
             nsu.addNote(n);
