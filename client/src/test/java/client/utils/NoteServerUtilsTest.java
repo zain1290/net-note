@@ -59,4 +59,5 @@ public class NoteServerUtilsTest {
         }
         assertFalse(nsu.getNotes().isEmpty());
     }
+
 }
