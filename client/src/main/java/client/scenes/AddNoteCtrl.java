@@ -11,6 +11,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Modality;
 
+@SuppressWarnings("unused")
 public class AddNoteCtrl {
 
     private final NoteServerUtils server;

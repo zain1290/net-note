@@ -38,8 +38,9 @@ public class NoteServerUtils {
                 .get(new GenericType<>() {});
     }
 
-    public Note addNote(Note note) {
-        return ClientBuilder.newClient(new ClientConfig()) //
+
+    public void addNote(Note note) {
+        ClientBuilder.newClient(new ClientConfig()) //
                 .target(SERVER).path("api/notes") //
                 .request(APPLICATION_JSON) //
                 .post(Entity.entity(note, APPLICATION_JSON), Note.class);
