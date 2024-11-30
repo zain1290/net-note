@@ -2,7 +2,6 @@ package client.utils;
 
 import commons.Note;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
