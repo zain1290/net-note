@@ -15,7 +15,6 @@
  */
 package client.scenes;
 
-import client.utils.NoteServerUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 
