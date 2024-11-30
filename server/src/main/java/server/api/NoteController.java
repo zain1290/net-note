@@ -1,7 +1,6 @@
 package server.api;
 
 import commons.Note;
-import server.Selector;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,13 +14,9 @@ import java.util.List;
 public class NoteController {
 
     private final NoteRepository repo;
-    private final Selector selector;
 
-    public NoteController(NoteRepository repo,
-                          Selector selector) {
+    public NoteController(NoteRepository repo) {
         this.repo = repo;
-        this.selector = selector;
-        selector.sync(getAll());
     }
 
     /**
@@ -88,7 +83,6 @@ public class NoteController {
         }
 
         Note saved = repo.save(note);
-        selector.sync(getAll());
         return ResponseEntity.ok(saved);
     }
 
@@ -100,29 +94,25 @@ public class NoteController {
     @PostMapping(path = {"/edit/"})
     public ResponseEntity<Note> edit(@RequestBody Note note) {
         var id = note.getId();
-
         if (id < 0 || !repo.existsById(id)) { // Fails with illegal id or if not in database.
             return ResponseEntity.badRequest().build();
         }
 
         repo.delete(repo.findById(id).get());
         Note saved = repo.save(note);
-        selector.sync(getAll());
+        //selector.sync(getAll());
 
         return ResponseEntity.ok(saved);
     }
 
     /**
-     * Deletes selected notes from the server.
+     * Deletes specified note from the server.
+     * @param toDelete note to be deleted
      */
     @DeleteMapping("/delete/")
-    public void deleteSelected(){
+    public void delete(@RequestBody Note toDelete){
         repo.flush();
-        selector.sync(getAll());
-        List<Note> toDelete = selector.getBatch();
-        repo.deleteAllInBatch(toDelete);
-        selector.sync(getAll());
-        selector.deselectAll();
+        repo.delete(toDelete);
     }
 
     /**
