@@ -62,6 +62,20 @@ public class ServerUtils {
 				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
 	}
 
+	public List<Note> getNotes() {
+		return ClientBuilder.newClient(new ClientConfig()) //
+				.target(SERVER).path("api/notes") //
+				.request(APPLICATION_JSON) //
+				.get(new GenericType<>() {});
+	}
+
+	public void addNote(Note note) {
+		ClientBuilder.newClient(new ClientConfig()) //
+				.target(SERVER).path("api/notes") //
+				.request(APPLICATION_JSON) //
+				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
+	}
+
 	/**
 	 * Replaces a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
