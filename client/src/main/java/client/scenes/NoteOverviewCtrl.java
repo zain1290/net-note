@@ -1,0 +1,150 @@
+/*
+ * Copyright 2021 Delft University of Technology
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package client.scenes;
+
+import java.net.URL;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import client.observer.FiveSecObserver;
+import client.subject.FiveSecSubject;
+import com.google.inject.Inject;
+
+import client.utils.ServerUtils;
+import commons.Note;
+import commons.Quote;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.web.WebView;
+import org.commonmark.node.*;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
+
+public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
+
+    private final ServerUtils server;
+    private final MainCtrl mainCtrl;
+
+    private Note currentNote;
+
+    private ObservableList<Quote> data;
+
+    private FiveSecSubject syncEventGenerator;
+
+    @FXML
+    private WebView noteMarkdown;
+    @FXML
+    private TextArea noteContent;
+    @FXML
+    private TextField noteName;
+    @FXML
+    private TableView<Quote> table;
+    @FXML
+    private TableColumn<Quote, String> nameCol;
+
+    @Inject
+    public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl) {
+        this.server = server;
+        this.mainCtrl = mainCtrl;
+    }
+
+    /**
+     * Initializes the NoteOverview scene, and loads the contents of currentNote.
+     */
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
+        // nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName())); //For when Note database is implemented
+
+        currentNote = new Note("Note Name", "Note *contents*"); //Replace with get() from database
+        noteContent.setText(currentNote.getContent());
+        noteName.setText(currentNote.getName());
+
+        noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+
+        editNoteFunctionality();
+
+        syncEventGenerator = new FiveSecSubject(List.of(this));
+        syncEventGenerator.start();
+    }
+
+    public void addNote() {
+        mainCtrl.showAdd();
+    }
+
+    public void deleteNote() {
+        //Code to delete a note
+    }
+
+    public void refresh() {
+        var quotes = server.getQuotes(); //Should be changed to Note server implementation when possible
+        data = FXCollections.observableList(quotes);
+        table.setItems(data);
+    }
+
+    /**
+     * Get the current content of the editing field for the content of the note (the big text field).
+     * @return The string of what is typed in the field
+     */
+    public String getCurrentContent() {
+        return noteContent.getText();
+    }
+
+    /**
+     * Converts the string from Markdown to HTML.
+     *
+     * @param string the string to be converted
+     * @return the HTML representation of the string
+     */
+    public static String parseString(String string){
+        Parser parser = Parser.builder().build();
+        Node document = parser.parse(string);
+        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        return renderer.render(document);
+    }
+
+    /**
+     * Adds listeners to observe changes in the note content and name fields.
+     * Updates the WebView and the current note's content and name whenever the text changes.
+     */
+    public void editNoteFunctionality() {
+        // Add listener to update WebView and current note content when TextArea content changes
+        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
+            noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
+            currentNote.setContent(newValue);
+        });
+
+        // Add listener to update current note name when TextField content changes
+        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
+            currentNote.setName(newValue);
+        });
+    }
+
+    /**
+     * Saves the note to the server every five seconds.
+     */
+    @Override
+    public void onFiveSec() {
+        server.editNote(currentNote);
+    }
+}

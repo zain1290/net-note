@@ -25,6 +25,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
 import commons.Quote;
@@ -51,7 +52,7 @@ public class ServerUtils {
 		return ClientBuilder.newClient(new ClientConfig()) //
 				.target(SERVER).path("api/quotes") //
 				.request(APPLICATION_JSON) //
-				.get(new GenericType<List<Quote>>() {});
+				.get(new GenericType<>() {});
 	}
 
 	public Quote addQuote(Quote quote) {
@@ -59,6 +60,18 @@ public class ServerUtils {
 				.target(SERVER).path("api/quotes") //
 				.request(APPLICATION_JSON) //
 				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
+	}
+
+	/**
+	 * Replaces a {@code Note} that is already in the database with a new version of it.
+	 * @param note A {@code Note} that is already in the database.
+	 * @return The changed {@code Note}.
+	 */
+	public Note editNote(Note note) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER).path("api/notes/edit")
+				.request(APPLICATION_JSON)
+				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
 
 	public boolean isServerAvailable() {

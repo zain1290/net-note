@@ -17,11 +17,15 @@ public class Note {
     @Column(unique = true, nullable = false)
     private String name;
 
-    private String content;
+    private String content = "";
 
     @SuppressWarnings("unused")
     private Note() {
         //for object mapping
+    }
+
+    public Note(String name){
+        this.name = name;
     }
 
     public Note(String name, String content) {
