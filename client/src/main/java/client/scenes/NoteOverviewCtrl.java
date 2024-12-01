@@ -87,8 +87,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         noteName.setText(currentNote.getName());
 
         searchBar.setText("");
-
         noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+
 
         editNoteFunctionality();
 
@@ -101,7 +101,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     }
 
     public void deleteNote() {
-        //Code to delete a note
+        // To be implemented
     }
 
     /**
@@ -152,6 +152,16 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
             // To be implemented
+        });
+
+        // Add a listener to the TableView's selection model to handle changes in the selected item
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                currentNote = newSelection;
+                noteContent.setText(currentNote.getContent());
+                noteName.setText(currentNote.getName());
+                noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+            }
         });
     }
 
