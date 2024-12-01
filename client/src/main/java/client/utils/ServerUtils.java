@@ -140,12 +140,13 @@ public class ServerUtils {
 	 * Replaces a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
 	 */
-	public void saveNote(Note note) {
+	public Note saveNote(Note note) {
 		Note newNote = ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER).path("api/notes/edit/")
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 		// selector.replaceNote(note, newNote);
+		return newNote;
 	}
 
 	public boolean isServerAvailable() {
