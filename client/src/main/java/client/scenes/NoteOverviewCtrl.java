@@ -195,7 +195,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void searchFilterList(String s) {
         refresh();
         if (!s.isBlank()) {
-            localNotes = localNotes.stream().filter(note -> note.getName().contains(s)).toList();
+            localNotes = localNotes.stream()
+                    .filter(note -> note.getName().contains(s)
+                            || note.getContent().contains(s)).toList();
             data = FXCollections.observableList(localNotes);
             table.setItems(data);
         }
