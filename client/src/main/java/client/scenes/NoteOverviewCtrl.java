@@ -160,7 +160,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         });
 
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            setSearchBar(newValue);
+            searchFilterList(newValue);
         });
 
         // Add a listener to the TableView's selection model to handle changes in the selected item
@@ -192,7 +192,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      *
      * @param s The search string used to filter the notes. If the string is blank, all notes are displayed.
      */
-    public void setSearchBar(String s) {
+    public void searchFilterList(String s) {
         refresh();
         if (!s.isBlank()) {
             localNotes = localNotes.stream().filter(note -> note.getName().contains(s)).toList();
