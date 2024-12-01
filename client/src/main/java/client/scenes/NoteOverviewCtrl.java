@@ -15,17 +15,11 @@
  */
 package client.scenes;
 
-import java.net.URL;
-import java.util.List;
-import java.util.ResourceBundle;
-
 import client.observer.FiveSecObserver;
 import client.subject.FiveSecSubject;
-import com.google.inject.Inject;
-
 import client.utils.ServerUtils;
+import com.google.inject.Inject;
 import commons.Note;
-import commons.Quote;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -36,9 +30,13 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.web.WebView;
-import org.commonmark.node.*;
+import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
+
+import java.net.URL;
+import java.util.List;
+import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
@@ -47,7 +45,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private Note currentNote;
 
-    private ObservableList<Quote> data;
+    private ObservableList<Note> data;
 
     private FiveSecSubject syncEventGenerator;
 
@@ -58,9 +56,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     @FXML
     private TextField noteName;
     @FXML
-    private TableView<Quote> table;
+    private TableView<Note> table;
     @FXML
-    private TableColumn<Quote, String> nameCol;
+    private TableColumn<Note, String> nameCol;
 
     @Inject
     public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl) {
@@ -73,8 +71,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
-        // nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName())); //For when Note database is implemented
+        // nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
+        nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
 
         currentNote = new Note("Note Name", "Note *contents*"); //Replace with get() from database
         noteContent.setText(currentNote.getContent());
@@ -96,9 +94,12 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         //Code to delete a note
     }
 
+    /**
+     * refresh from Note server
+     */
     public void refresh() {
-        var quotes = server.getQuotes(); //Should be changed to Note server implementation when possible
-        data = FXCollections.observableList(quotes);
+        var notes = server.getNotes();
+        data = FXCollections.observableList(notes);
         table.setItems(data);
     }
 
