@@ -108,20 +108,29 @@ public class ServerUtils {
 	 * Creates a request to the server to delete the selected notes, one by one.
 	 * Instead of Jakarta, uses Spring client frameworks.
 	 */
-	public void deleteSelected() {
-		List<Note> toDelete = selector.getBatch();
+	public void deleteSelected(List<Note> toDelete) {
 		for(Note note : toDelete){
 			RestTemplate restTemplate = new RestTemplate();
 			HttpEntity<Note> request = new HttpEntity<>(note);
 			restTemplate.exchange("http://localhost:8080/api/notes/delete",
 					HttpMethod.DELETE, request, Note.class);
 		}
-		selector.deleteSelected();
 
 //			ClientBuilder.newClient(new ClientConfig())
 //					.target(SERVER).path("api/quotes/delete")
 //					.request(APPLICATION_JSON)
 //					.delete(Entity.entity(toDelete, APPLICATION_JSON));
+	}
+
+	/**
+	 * Replaces a {@code Note} that is already in the database with a new version of it.
+	 * @param note A {@code Note} that is already in the database.
+	 */
+	public void deleteNote(Note note) {
+		ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER).path("api/notes/delete/")
+				.request(APPLICATION_JSON)
+				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
 
 	/**

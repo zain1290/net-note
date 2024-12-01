@@ -20,21 +20,21 @@ import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Note;
+import jakarta.ws.rs.WebApplicationException;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.web.WebView;
+import javafx.stage.Modality;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -43,6 +43,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
 
+    private List<Note> localNotes;
     private Note currentNote;
 
     private ObservableList<Note> data;
@@ -71,24 +72,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
 
-        List<Note> templist = server.getNotes();
-        if (templist != null && !templist.isEmpty()) {
-            currentNote = templist.getFirst();
-        } else {
-            currentNote = new Note("New Note", "**This note is not in the database**"); //Replace with get() from database
-        }
-        noteContent.setText(currentNote.getContent());
-        noteName.setText(currentNote.getName());
-
-        noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
-
+        refresh();
         editNoteFunctionality();
-
-        syncEventGenerator = new FiveSecSubject(List.of(this));
-        syncEventGenerator.start();
     }
 
     public void addNote() {
@@ -96,16 +83,38 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     }
 
     public void deleteNote() {
-        //Code to delete a note
+        server.deleteNote(currentNote);
+
+        refresh();
     }
 
     /**
      * refresh from Note server
      */
     public void refresh() {
-        var notes = server.getNotes();
-        data = FXCollections.observableList(notes);
+        //Get notes from server and open the first, if the server's empty, add an Untitled Note automatically and open that
+        localNotes = server.getNotes();
+        if (localNotes == null || localNotes.isEmpty()) {
+            try {
+                server.addNote(new Note("Untitled Note"));
+            } catch (WebApplicationException e) {
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+                return;
+            }
+
+            localNotes = server.getNotes();
+        }
+        currentNote = localNotes.getFirst();
+        noteContent.setText(currentNote.getContent());
+        noteName.setText(currentNote.getName());
+
+        data = FXCollections.observableList(localNotes);
         table.setItems(data);
+
+        noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
     }
 
     /**
