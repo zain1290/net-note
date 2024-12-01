@@ -180,4 +180,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         server.editNote(currentNote);
     }
 
+    public void save(){
+        server.editNote(currentNote);
+    }
 }

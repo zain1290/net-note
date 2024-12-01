@@ -11,7 +11,6 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.web.WebView?>
 
-
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <children>
       <SplitPane dividerPositions="0.23804573804573798, 0.6954261954261953" layoutY="48.8" prefHeight="493.0" prefWidth="771.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="49.0">
@@ -23,6 +22,7 @@
                         <Button minWidth="35.0" mnemonicParsing="false" onAction="#refresh" prefHeight="26.0" prefWidth="134.0" text="↻" textAlignment="CENTER" />
                         <Button minWidth="35.0" mnemonicParsing="false" onAction="#deleteNote" prefHeight="26.0" text="🗑" textAlignment="CENTER" />
                         <Button minWidth="35.0" mnemonicParsing="false" onAction="#addNote" prefHeight="26.0" text="+" textAlignment="CENTER" />
+                        <Button ellipsisString="💾" mnemonicParsing="false" onAction="#save" text="Button" />
                      </buttons>
                      <padding>
                         <Insets left="10.0" right="10.0" />
