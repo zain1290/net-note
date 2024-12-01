@@ -131,7 +131,7 @@ public class ServerUtils {
 	 */
 	public Note editNote(Note note) {
 		Note newNote = ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes/edit")
+				.target(SERVER).path("api/notes/edit/")
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 		selector.replaceNote(note, newNote);

@@ -74,7 +74,12 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         // nameCol.setCellValueFactory(q -> new SimpleStringProperty(q.getValue().person.firstName));
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
 
-        currentNote = new Note("Note Name", "Note *contents*"); //Replace with get() from database
+        List<Note> templist = server.getNotes();
+        if (templist != null && !templist.isEmpty()) {
+            currentNote = templist.getFirst();
+        } else {
+            currentNote = new Note("New Note", "**This note is not in the database**"); //Replace with get() from database
+        }
         noteContent.setText(currentNote.getContent());
         noteName.setText(currentNote.getName());
 
