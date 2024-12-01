@@ -146,7 +146,6 @@ public class ServerUtils {
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 		selector.replaceNote(note, newNote);
-
 	}
 
 	public boolean isServerAvailable() {
