@@ -90,13 +90,6 @@ public class ServerUtils {
 				.get(new GenericType<>() {});
 	}
 
-	public void addNote(Note note) {
-		ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/notes") //
-				.request(APPLICATION_JSON) //
-				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
-	}
-
 	/**
 	 * Creates a request to the server to add a note to the server.
 	 * @param note the specified note
