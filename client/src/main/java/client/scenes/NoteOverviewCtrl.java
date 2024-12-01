@@ -109,7 +109,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
             localNotes = server.getNotes();
         }
-        currentNote = localNotes.getFirst();
+        if(!localNotes.contains(currentNote) || currentNote == null) {
+            currentNote = localNotes.getFirst();
+        }
+        
         noteContent.setText(currentNote.getContent());
         noteName.setText(currentNote.getName());
 
