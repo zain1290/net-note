@@ -162,6 +162,14 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
             // To be implemented
         });
+
+        // Add a listener to the TableView's selection model to handle changes in the selected item
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                currentNote = newSelection;
+                refresh();
+            }
+        });
     }
 
     /**
