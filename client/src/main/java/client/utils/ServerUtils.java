@@ -124,6 +124,18 @@ public class ServerUtils {
 //					.delete(Entity.entity(toDelete, APPLICATION_JSON));
 	}
 
+
+	/**
+	 * Replaces a {@code Note} that is already in the database with a new version of it.
+	 * @param note A {@code Note} that is already in the database.
+	 */
+	public void deleteNote(Note note) {
+		ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER).path("api/notes/delete/")
+				.request(APPLICATION_JSON)
+				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
+	}
+
 	/**
 	 * Replaces a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.

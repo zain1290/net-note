@@ -106,12 +106,20 @@ public class NoteController {
 
     /**
      * Deletes specified note from the server.
-     * @param toDelete note to be deleted
+     * @param note note to be deleted
+     * @return The deleted {@code Note}.
      */
-    @DeleteMapping("/delete/")
-    public void delete(@RequestBody Note toDelete){
-        repo.flush();
-        repo.delete(toDelete);
+    @PostMapping("/delete/")
+    public ResponseEntity<Note> delete(@RequestBody Note note){
+
+        var id = note.getId();
+        if (id < 0 || !repo.existsById(id)) { // Fails with illegal id or if not in database.
+            return ResponseEntity.badRequest().build();
+        }
+
+        repo.delete(repo.findById(id).get());
+
+        return ResponseEntity.ok(note);
     }
 
     /**
