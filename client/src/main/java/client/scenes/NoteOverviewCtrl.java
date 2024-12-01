@@ -59,6 +59,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private TableView<Note> table;
     @FXML
     private TableColumn<Note, String> nameCol;
+    @FXML
+    private TextField searchBar;
+
 
     @Inject
     public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl) {
@@ -82,6 +85,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         }
         noteContent.setText(currentNote.getContent());
         noteName.setText(currentNote.getName());
+
+        searchBar.setText("");
 
         noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
 
@@ -144,6 +149,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         noteName.textProperty().addListener((observable, oldValue, newValue) -> {
             currentNote.setName(newValue);
         });
+
+        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
+            // To be implemented
+        });
     }
 
     /**
@@ -153,4 +162,5 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void onFiveSec() {
         server.editNote(currentNote);
     }
+
 }
