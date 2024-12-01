@@ -126,7 +126,7 @@ public class ServerUtils {
 
 
 	/**
-	 * Replaces a {@code Note} that is already in the database with a new version of it.
+	 * Deletes a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
 	 */
 	public void deleteNote(Note note) {
@@ -139,15 +139,14 @@ public class ServerUtils {
 	/**
 	 * Replaces a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
-	 * @return The changed {@code Note}.
 	 */
-	public Note editNote(Note note) {
+	public void editNote(Note note) {
 		Note newNote = ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER).path("api/notes/edit/")
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 		selector.replaceNote(note, newNote);
-		return newNote;
+
 	}
 
 	public boolean isServerAvailable() {
