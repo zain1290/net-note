@@ -100,7 +100,6 @@ public class NoteController {
 
         repo.delete(repo.findById(id).get());
         Note saved = repo.save(note);
-        //selector.sync(getAll());
 
         return ResponseEntity.ok(saved);
     }
