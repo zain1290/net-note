@@ -167,9 +167,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
                 currentNote = newSelection;
-                noteContent.setText(currentNote.getContent());
-                noteName.setText(currentNote.getName());
-                noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+                refresh();
             }
         });
     }
