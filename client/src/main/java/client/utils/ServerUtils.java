@@ -139,6 +139,7 @@ public class ServerUtils {
 	/**
 	 * Replaces a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
+	 * @return the new version of the {@code Note}.
 	 */
 	public Note saveNote(Note note) {
 		Note newNote = ClientBuilder.newClient(new ClientConfig())
