@@ -1,4 +1,4 @@
-package server;
+package client.utils;
 
 import commons.Note;
 import org.springframework.stereotype.Service;
@@ -35,7 +35,6 @@ public class Selector {
         selectedNotes.addAll(allNotes);
     }
 
-
     public void deselectAll(){
         selectedNotes.clear();
     }
@@ -52,6 +51,21 @@ public class Selector {
     public List<Note> testGetAllNotes(){
         return allNotes;
     }
+
+    public void deleteSelected(){
+        allNotes.removeAll(selectedNotes);
+        selectedNotes.clear();
+    }
+
+    public void replaceNote(Note note, Note newNote){
+        allNotes.set(allNotes.indexOf(note), newNote);
+        selectedNotes.clear();
+    }
+
+    public void addNote(Note note){
+        allNotes.add(note);
+    }
+
 
 }
 
