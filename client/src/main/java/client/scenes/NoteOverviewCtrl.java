@@ -177,10 +177,11 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void onFiveSec() {
-        server.editNote(currentNote);
+        server.saveNote(currentNote);
     }
 
     public void save(){
-        server.editNote(currentNote);
+        server.saveNote(currentNote);
+        refresh();
     }
 }
