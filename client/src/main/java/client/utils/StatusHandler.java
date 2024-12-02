@@ -8,10 +8,11 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.function.Predicate;
 
 /// A class providing arguments for onStatus functions.
-/// As of now, it handles 3 main codes:
+/// As of now, it handles the following main codes:
 /// HTTP 400 - Bad Request - used if a user provides an invalid request and/or item (empty name, bad id, etc.)
 /// HTTP 403 - Forbidden - used if a user tries a forbidden action (for example, adding two notes with the same name)
 /// HTTP 404 - Not Found - used if a requested item is not found
+/// Corresponding predicates and Error Handlers are provided.
 @Controller
 public class StatusHandler {
     Predicate<HttpStatusCode> isBad(){

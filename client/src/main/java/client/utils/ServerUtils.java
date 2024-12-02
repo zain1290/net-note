@@ -25,7 +25,6 @@ import jakarta.ws.rs.ProcessingException;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.server.ResponseStatusException;
 
 public class ServerUtils {
 
@@ -122,6 +121,10 @@ public class ServerUtils {
 		return note;
 	}
 
+	/**
+	 * Tests server availability.
+	 * @return true if available, false if otherwise
+	 */
 	public boolean isServerAvailable() {
 		try {
 			client.get()
