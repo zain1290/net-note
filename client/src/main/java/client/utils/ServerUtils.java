@@ -30,7 +30,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
-	Selector selector = new Selector();
 	RestClient client = RestClient.create(SERVER);
 
 	@Inject
@@ -45,11 +44,12 @@ public class ServerUtils {
 				.uri(SERVER+"api/notes/")
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
-				.onStatus(httpStatusCode -> httpStatusCode.value()==400,
-						((request, response) -> {
-							throw new ResponseStatusException(HttpStatusCode.valueOf(400),
-									"message to be implemented");
-						}))
+				.onStatus(statusHandler.isBad(),
+						statusHandler.invalidNoteName())
+				.onStatus(statusHandler.isNotFound(),
+						statusHandler.noteNotFound())
+				.onStatus(statusHandler.isForbidden(),
+						statusHandler.sameNoteName())
 				.body(new ParameterizedTypeReference<>() {});
 	}
 
@@ -59,31 +59,26 @@ public class ServerUtils {
 	 * @return in case of success, returns the returned added note.
 	 */
 	public Note addNote(Note note){
-		Note returnNote =client.post()
-						.uri(SERVER+"api/notes/")
-						.accept(MediaType.APPLICATION_JSON)
-						.body(note)
-						.retrieve()
-						.onStatus(statusHandler.isBad(),
-								statusHandler.invalidNoteName())
-						.onStatus(statusHandler.isNotFound(),
-								statusHandler.noteNotFound())
-						.onStatus(statusHandler.isForbidden(),
-								statusHandler.sameNoteName())
-						.body(Note.class);
-
-		selector.addNote(returnNote);
-		return returnNote;
+        return client.post()
+                        .uri(SERVER+"api/notes/")
+                        .accept(MediaType.APPLICATION_JSON)
+                        .body(note)
+                        .retrieve()
+                        .onStatus(statusHandler.isBad(),
+                                statusHandler.invalidNoteName())
+                        .onStatus(statusHandler.isNotFound(),
+                                statusHandler.noteNotFound())
+                        .onStatus(statusHandler.isForbidden(),
+                                statusHandler.sameNoteName())
+                        .body(Note.class);
 	}
 
 	/**
 	 * Creates a request to the server to delete the selected notes, one by one.
 	 */
-	public void deleteSelected() {
-		List<Note> toDelete = selector.getBatch();
+	public void deleteSelected(List<Note> toDelete) {
 		for(Note note : toDelete)
 			deleteNote(note);
-		selector.deleteSelected();
 	}
 
 
@@ -124,7 +119,6 @@ public class ServerUtils {
 				.onStatus(statusHandler.isForbidden(),
 						statusHandler.sameNoteName())
 				.toBodilessEntity();
-		// selector.replaceNote(note, newNote);
 		return note;
 	}
 
