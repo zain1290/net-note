@@ -74,6 +74,7 @@ public class ServerUtils {
 
 	/**
 	 * Creates a request to the server to delete the selected notes, one by one.
+	 * @param toDelete list of notes to be deleted
 	 */
 	public void deleteSelected(List<Note> toDelete) {
 		for(Note note : toDelete)
