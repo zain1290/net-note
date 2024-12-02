@@ -22,7 +22,7 @@
                         <Button minWidth="35.0" mnemonicParsing="false" onAction="#refresh" prefHeight="26.0" prefWidth="134.0" text="↻" textAlignment="CENTER" />
                         <Button minWidth="35.0" mnemonicParsing="false" onAction="#deleteNote" prefHeight="26.0" text="🗑" textAlignment="CENTER" />
                         <Button minWidth="35.0" mnemonicParsing="false" onAction="#addNote" prefHeight="26.0" text="+" textAlignment="CENTER" />
-                        <Button ellipsisString="💾" mnemonicParsing="false" onAction="#save" text="Button" />
+                        <Button mnemonicParsing="false" onAction="#save" text="💾" textAlignment="CENTER" />
                      </buttons>
                      <padding>
                         <Insets left="10.0" right="10.0" />
