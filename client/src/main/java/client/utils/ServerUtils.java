@@ -15,16 +15,13 @@
  */
 package client.utils;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-
 import java.net.ConnectException;
 import java.util.List;
 
+import com.google.inject.Inject;
 import commons.Note;
-import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
-import jakarta.ws.rs.client.ClientBuilder;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.web.client.RestClient;
@@ -35,6 +32,9 @@ public class ServerUtils {
 	private static final String SERVER = "http://localhost:8080/";
 	Selector selector = new Selector();
 	RestClient client = RestClient.create(SERVER);
+
+	@Inject
+	StatusHandler statusHandler = new StatusHandler();
 
 	/**
 	 * Creates a GET request for all the notes on the server.
@@ -64,11 +64,12 @@ public class ServerUtils {
 						.accept(MediaType.APPLICATION_JSON)
 						.body(note)
 						.retrieve()
-						.onStatus(httpStatusCode -> httpStatusCode.value()==400,
-								((request, response) -> {
-									throw new ResponseStatusException(HttpStatusCode.valueOf(400),
-											"message to be implemented");
-								}))
+						.onStatus(statusHandler.isBad(),
+								statusHandler.invalidNoteName())
+						.onStatus(statusHandler.isNotFound(),
+								statusHandler.noteNotFound())
+						.onStatus(statusHandler.isForbidden(),
+								statusHandler.sameNoteName())
 						.body(Note.class);
 
 		selector.addNote(returnNote);
@@ -96,11 +97,12 @@ public class ServerUtils {
 				.uri(SERVER+"api/notes/delete/"+id)
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
-				.onStatus(httpStatusCode -> httpStatusCode.value()==400,
-						((request, response) -> {
-							throw new ResponseStatusException(HttpStatusCode.valueOf(400),
-									"message to be implemented");
-						}))
+				.onStatus(statusHandler.isBad(),
+						statusHandler.invalidNoteName())
+				.onStatus(statusHandler.isNotFound(),
+						statusHandler.noteNotFound())
+				.onStatus(statusHandler.isForbidden(),
+						statusHandler.sameNoteName())
 				.toBodilessEntity();
 	}
 
@@ -115,11 +117,12 @@ public class ServerUtils {
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(note)
 				.retrieve()
-				.onStatus(httpStatusCode -> httpStatusCode.value()==400,
-						((request, response) -> {
-							throw new ResponseStatusException(HttpStatusCode.valueOf(400),
-									"message to be implemented");
-						}))
+				.onStatus(statusHandler.isBad(),
+						statusHandler.invalidNoteName())
+				.onStatus(statusHandler.isNotFound(),
+						statusHandler.noteNotFound())
+				.onStatus(statusHandler.isForbidden(),
+						statusHandler.sameNoteName())
 				.toBodilessEntity();
 		// selector.replaceNote(note, newNote);
 		return note;
@@ -127,10 +130,10 @@ public class ServerUtils {
 
 	public boolean isServerAvailable() {
 		try {
-			ClientBuilder.newClient(new ClientConfig()) //
-					.target(SERVER) //
-					.request(APPLICATION_JSON) //
-					.get();
+			client.get()
+					.uri(SERVER+"api/notes/")
+					.accept(MediaType.APPLICATION_JSON)
+					.retrieve();
 		} catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException) {
 				return false;
