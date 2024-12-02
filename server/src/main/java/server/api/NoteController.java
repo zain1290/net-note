@@ -95,7 +95,7 @@ public class NoteController {
     @PutMapping(path = {"/edit/"})
     public ResponseEntity<Note> edit(@RequestBody Note note) {
         var id = note.getId();
-        if(id<0)
+        if(id<0 || isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
         if (!repo.existsById(id))
             return ResponseEntity.status(404).build();

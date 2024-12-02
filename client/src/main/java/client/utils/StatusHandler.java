@@ -23,8 +23,9 @@ public class StatusHandler {
         return httpStatusCode -> httpStatusCode.value()==404;
     }
 
-    Predicate<HttpStatusCode> isForbidden(){
-        return httpStatusCode -> httpStatusCode.value()==403;
+    Predicate<HttpStatusCode> violatesConstraints(){
+        return httpStatusCode -> httpStatusCode.value()==500 ||
+                httpStatusCode.value()==403;
     }
 
     RestClient.ResponseSpec.ErrorHandler invalidNoteName(){

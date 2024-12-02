@@ -47,7 +47,7 @@ public class ServerUtils {
 						statusHandler.invalidNoteName())
 				.onStatus(statusHandler.isNotFound(),
 						statusHandler.noteNotFound())
-				.onStatus(statusHandler.isForbidden(),
+				.onStatus(statusHandler.violatesConstraints(),
 						statusHandler.sameNoteName())
 				.body(new ParameterizedTypeReference<>() {});
 	}
@@ -67,7 +67,7 @@ public class ServerUtils {
                                 statusHandler.invalidNoteName())
                         .onStatus(statusHandler.isNotFound(),
                                 statusHandler.noteNotFound())
-                        .onStatus(statusHandler.isForbidden(),
+                        .onStatus(statusHandler.violatesConstraints(),
                                 statusHandler.sameNoteName())
                         .body(Note.class);
 	}
@@ -96,7 +96,7 @@ public class ServerUtils {
 						statusHandler.invalidNoteName())
 				.onStatus(statusHandler.isNotFound(),
 						statusHandler.noteNotFound())
-				.onStatus(statusHandler.isForbidden(),
+				.onStatus(statusHandler.violatesConstraints(),
 						statusHandler.sameNoteName())
 				.toBodilessEntity();
 	}
@@ -116,7 +116,7 @@ public class ServerUtils {
 						statusHandler.invalidNoteName())
 				.onStatus(statusHandler.isNotFound(),
 						statusHandler.noteNotFound())
-				.onStatus(statusHandler.isForbidden(),
+				.onStatus(statusHandler.violatesConstraints(),
 						statusHandler.sameNoteName())
 				.toBodilessEntity();
 		return note;
