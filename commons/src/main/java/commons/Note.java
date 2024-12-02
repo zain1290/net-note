@@ -17,6 +17,7 @@ public class Note {
     @Column(unique = true, nullable = false)
     private String name;
 
+    @Column(columnDefinition = "LONGTEXT")
     private String content = "";
 
     @SuppressWarnings("unused")
