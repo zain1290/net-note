@@ -160,14 +160,16 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         });
 
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            // To be implemented
+            searchFilterList(newValue);
         });
 
         // Add a listener to the TableView's selection model to handle changes in the selected item
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
                 currentNote = newSelection;
-                refresh();
+                noteContent.setText(currentNote.getContent());
+                noteName.setText(currentNote.getName());
+                noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
             }
         });
     }
@@ -183,5 +185,21 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void save(){
         currentNote = server.saveNote(currentNote);
         refresh();
+    }
+
+    /**
+     * Filters the notes found in the server based on the search string and updates the table view.
+     *
+     * @param s The search string used to filter the notes. If the string is blank, all notes are displayed.
+     */
+    public void searchFilterList(String s) {
+        refresh();
+        if (!s.isBlank()) {
+            localNotes = localNotes.stream()
+                    .filter(note -> note.getName().contains(s)
+                            || note.getContent().contains(s)).toList();
+            data = FXCollections.observableList(localNotes);
+            table.setItems(data);
+        }
     }
 }
