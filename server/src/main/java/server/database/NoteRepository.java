@@ -22,4 +22,6 @@ public interface NoteRepository extends
     * @param notes batch of notes for deletion
     */
     void deleteAllInBatch(Iterable<Note> notes);
+
+    Note saveAndFlush(Note note);
 }

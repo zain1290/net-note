@@ -37,9 +37,10 @@ public class NoteController {
     @GetMapping("/get/{id}")
     public ResponseEntity<Note> getById(
             @PathVariable("id") long id) {
-        if (id < 0 || !repo.existsById(id)) {
+        if(id<0)
             return ResponseEntity.badRequest().build();
-        }
+        if (!repo.existsById(id))
+            return ResponseEntity.status(404).build();
         return ResponseEntity.ok(repo.findById(id).get());
     }
 
@@ -53,8 +54,10 @@ public class NoteController {
     @GetMapping("/get/{name}/")
     public ResponseEntity<Note> getByName(
             @PathVariable ("name") String name){
-        if(isNullOrEmpty(name) || !repo.existsByName(name))
+        if(isNullOrEmpty(name))
             return ResponseEntity.badRequest().build();
+        if(!repo.existsByName(name))
+            return ResponseEntity.status(404).build();
         return ResponseEntity.ok(repo.findByName(name).get());
     }
 
@@ -76,12 +79,10 @@ public class NoteController {
      */
     @PostMapping(path = { "", "/" })
     public ResponseEntity<Note> add(@RequestBody Note note) {
-
-        if (isNullOrEmpty(note.getName()) ||
-                isInDB(note.getName())) {
+        if(isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
-        }
-
+        if (isInDB(note.getName()))
+            return ResponseEntity.status(403).build();
         Note saved = repo.save(note);
         return ResponseEntity.ok(saved);
     }
@@ -91,34 +92,30 @@ public class NoteController {
      * @param note The {@code Note} that is to be changed.
      * @return The now changed {@code Note}.
      */
-    @PostMapping(path = {"/edit/"})
+    @PutMapping(path = {"/edit/"})
     public ResponseEntity<Note> edit(@RequestBody Note note) {
         var id = note.getId();
-        if (id < 0 || !repo.existsById(id)) { // Fails with illegal id or if not in database.
+        if(id<0)
             return ResponseEntity.badRequest().build();
-        }
-
-        repo.delete(repo.findById(id).get());
-        Note saved = repo.save(note);
-
-        return ResponseEntity.ok(saved);
+        if (!repo.existsById(id))
+            return ResponseEntity.status(404).build();
+        repo.saveAndFlush(note);
+        return ResponseEntity.ok(note);
     }
 
     /**
-     * Deletes specified note from the server.
-     * @param note note to be deleted
+     * Deletes a note (specified by ID) from the server.
+     * @param id id of a note to be deleted
      * @return The deleted {@code Note}.
      */
-    @PostMapping("/delete/")
-    public ResponseEntity<Note> delete(@RequestBody Note note){
-
-        var id = note.getId();
-        if (id < 0 || !repo.existsById(id)) { // Fails with illegal id or if not in database.
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Note> delete(@PathVariable Long id){
+        if(id<0)
             return ResponseEntity.badRequest().build();
-        }
-
-        repo.delete(repo.findById(id).get());
-
+        if (!repo.existsById(id))
+            return ResponseEntity.status(404).build();
+        Note note = repo.findById(id).get();
+        repo.delete(note);
         return ResponseEntity.ok(note);
     }
 

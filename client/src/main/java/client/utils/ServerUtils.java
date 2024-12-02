@@ -25,23 +25,32 @@ import org.glassfish.jersey.client.ClientConfig;
 
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
-import jakarta.ws.rs.client.Entity;
-import jakarta.ws.rs.core.GenericType;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.*;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
 
 public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 	Selector selector = new Selector();
+	RestClient client = RestClient.create(SERVER);
 
-
+	/**
+	 * Creates a GET request for all the notes on the server.
+	 * @return list of notes from the server
+	 */
 	public List<Note> getNotes() {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/notes") //
-				.request(APPLICATION_JSON) //
-				.get(new GenericType<>() {});
+		return client.get()
+				.uri(SERVER+"api/notes/")
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.onStatus(httpStatusCode -> httpStatusCode.value()==400,
+						((request, response) -> {
+							throw new ResponseStatusException(HttpStatusCode.valueOf(400),
+									"message to be implemented");
+						}))
+				.body(new ParameterizedTypeReference<>() {});
 	}
 
 	/**
@@ -50,32 +59,30 @@ public class ServerUtils {
 	 * @return in case of success, returns the returned added note.
 	 */
 	public Note addNote(Note note){
-		Note returnNote = ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes")
-				.request(APPLICATION_JSON)
-				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
+		Note returnNote =client.post()
+						.uri(SERVER+"api/notes/")
+						.accept(MediaType.APPLICATION_JSON)
+						.body(note)
+						.retrieve()
+						.onStatus(httpStatusCode -> httpStatusCode.value()==400,
+								((request, response) -> {
+									throw new ResponseStatusException(HttpStatusCode.valueOf(400),
+											"message to be implemented");
+								}))
+						.body(Note.class);
+
 		selector.addNote(returnNote);
 		return returnNote;
 	}
 
 	/**
 	 * Creates a request to the server to delete the selected notes, one by one.
-	 * Instead of Jakarta, uses Spring client frameworks.
 	 */
 	public void deleteSelected() {
 		List<Note> toDelete = selector.getBatch();
-		for(Note note : toDelete){
-			RestTemplate restTemplate = new RestTemplate();
-			HttpEntity<Note> request = new HttpEntity<>(note);
-			restTemplate.exchange("http://localhost:8080/api/notes/delete",
-					HttpMethod.DELETE, request, Note.class);
-		}
+		for(Note note : toDelete)
+			deleteNote(note);
 		selector.deleteSelected();
-
-//			ClientBuilder.newClient(new ClientConfig())
-//					.target(SERVER).path("api/quotes/delete")
-//					.request(APPLICATION_JSON)
-//					.delete(Entity.entity(toDelete, APPLICATION_JSON));
 	}
 
 
@@ -84,10 +91,17 @@ public class ServerUtils {
 	 * @param note A {@code Note} that is already in the database.
 	 */
 	public void deleteNote(Note note) {
-		ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes/delete/")
-				.request(APPLICATION_JSON)
-				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
+		Long id = note.getId();
+		ResponseEntity<Void> ignore = client.delete()
+				.uri(SERVER+"api/notes/delete/"+id)
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.onStatus(httpStatusCode -> httpStatusCode.value()==400,
+						((request, response) -> {
+							throw new ResponseStatusException(HttpStatusCode.valueOf(400),
+									"message to be implemented");
+						}))
+				.toBodilessEntity();
 	}
 
 	/**
@@ -96,12 +110,19 @@ public class ServerUtils {
 	 * @return the new version of the {@code Note}.
 	 */
 	public Note saveNote(Note note) {
-		Note newNote = ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes/edit/")
-				.request(APPLICATION_JSON)
-				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
+		ResponseEntity<Void> ignore = client.put()
+				.uri(SERVER+"api/notes/edit/")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(note)
+				.retrieve()
+				.onStatus(httpStatusCode -> httpStatusCode.value()==400,
+						((request, response) -> {
+							throw new ResponseStatusException(HttpStatusCode.valueOf(400),
+									"message to be implemented");
+						}))
+				.toBodilessEntity();
 		// selector.replaceNote(note, newNote);
-		return newNote;
+		return note;
 	}
 
 	public boolean isServerAvailable() {
