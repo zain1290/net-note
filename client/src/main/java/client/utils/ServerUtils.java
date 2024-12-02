@@ -17,18 +17,12 @@ package client.utils;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.ConnectException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 
 import commons.Note;
 import org.glassfish.jersey.client.ClientConfig;
 
-import commons.Quote;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -42,46 +36,6 @@ public class ServerUtils {
 	private static final String SERVER = "http://localhost:8080/";
 	Selector selector = new Selector();
 
-	/**
-	 * REFERENCE CODE, FOR REMOVAL
-	 * Getting quotes through the native Java means rather than via Jakarta.
-	 * @throws IOException exception thrown by Reader in case of an error
-	 * @throws URISyntaxException exception thrown when URI is malformed
-	 */
-	public void getQuotesTheHardWay() throws IOException, URISyntaxException {
-		var url = new URI("http://localhost:8080/api/quotes").toURL();
-		var is = url.openConnection().getInputStream();
-		var br = new BufferedReader(new InputStreamReader(is));
-		String line;
-		while ((line = br.readLine()) != null) {
-			System.out.println(line);
-		}
-	}
-
-	/**
-	 * REFERENCE CODE, FOR REMOVAL
-	 * Getting quotes using Jakarta.
-	 * @return list of all the quotes.
-	 */
-	public List<Quote> getQuotes() {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
-				.request(APPLICATION_JSON) //
-				.get(new GenericType<>() {});
-	}
-
-	/**
-	 * REFERENCE CODE, FOR REMOVAL
-	 * Creates a request to the server to add a note to the server.
-	 * @param quote a quote to add
-	 * @return in case of success, returns the added quote.
-	 */
-	public Quote addQuote(Quote quote) {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
-				.request(APPLICATION_JSON) //
-				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
-	}
 
 	public List<Note> getNotes() {
 		return ClientBuilder.newClient(new ClientConfig()) //
