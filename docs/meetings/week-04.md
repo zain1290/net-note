@@ -1,0 +1,6 @@
+- Is Collections Config server-side or client-side?
+- How to exclude crunching on Sundays?
+- Clarification: knockout criteria extended to Week 5?
+- Present the product (20 min)
+- How to work on test week/break?
+- 
