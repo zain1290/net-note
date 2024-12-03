@@ -25,21 +25,18 @@ public class FiveSecSubject {
     /**
      * Constructor for {@code FiveSecSubject}.
      * @param observerList a list of observers of this class. All must implement the
-     * {@code FiveSecObserver} interface. The executing thread is started.
+     * {@code FiveSecObserver} interface.
      */
     public FiveSecSubject(List<FiveSecObserver> observerList) {
         this.observerList = observerList;
-        this.start();
     }
 
     /**
      * Constructor for {@code FiveSecSubject}.
-     * @param observers any amount of {@code FiveSecObservers}. The executing thread
-     * is started.
+     * @param observers any amount of {@code FiveSecObservers}.
      */
     public FiveSecSubject(FiveSecObserver... observers) {
         this.observerList.addAll(Arrays.asList(observers));
-        this.start();
     }
 
     /**

@@ -188,7 +188,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         save();
     }
 
-    public void save(){
+    public synchronized void save(){
         currentNote = server.saveNote(currentNote);
         refresh();
     }
