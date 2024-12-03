@@ -3,6 +3,7 @@ package client.subject;
 import client.observer.FiveSecObserver;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -24,10 +25,21 @@ public class FiveSecSubject {
     /**
      * Constructor for {@code FiveSecSubject}.
      * @param observerList a list of observers of this class. All must implement the
-     * {@code FiveSecObserver} interface.
+     * {@code FiveSecObserver} interface. The executing thread is started.
      */
     public FiveSecSubject(List<FiveSecObserver> observerList) {
         this.observerList = observerList;
+        this.start();
+    }
+
+    /**
+     * Constructor for {@code FiveSecSubject}.
+     * @param observers any amount of {@code FiveSecObservers}. The executing thread
+     * is started.
+     */
+    public FiveSecSubject(FiveSecObserver... observers) {
+        this.observerList.addAll(Arrays.asList(observers));
+        this.start();
     }
 
     /**
@@ -35,6 +47,9 @@ public class FiveSecSubject {
      * the members of the {@code observerList} every 5000 milliseconds.
      */
     public void start() {
+        if (t != null) {
+            throw new IllegalStateException("Thread already started");
+        }
         t = Thread.ofVirtual().start(() -> {
             while (!Thread.interrupted()) {
                 try {

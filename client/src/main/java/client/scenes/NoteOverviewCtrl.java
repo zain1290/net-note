@@ -41,6 +41,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
+    private final FiveSecSubject scheduler;
 
     private List<Note> localNotes;
     private Note currentNote;
@@ -64,9 +65,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
 
     @Inject
-    public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl) {
+    public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl, FiveSecSubject scheduler) {
         this.server = server;
         this.mainCtrl = mainCtrl;
+        this.scheduler = scheduler;
     }
 
     /**
@@ -76,6 +78,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void initialize(URL location, ResourceBundle resources) {
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
 
+        scheduler.addObserver(this);
+        scheduler.start();
         refresh();
         editNoteFunctionality();
     }
@@ -119,7 +123,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         data = FXCollections.observableList(localNotes);
         table.setItems(data);
 
-        noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+        if (Thread.currentThread().getName().equals("main")) {
+            noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
+        }
     }
 
     /**
@@ -179,7 +185,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void onFiveSec() {
-        server.saveNote(currentNote);
+        save();
     }
 
     public void save(){
