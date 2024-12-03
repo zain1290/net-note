@@ -20,4 +20,4 @@
  - ##### *Discussions*: (15 min)
    - How to prevent crunching on Sundays?
    - How to define/get/store/query Collections? 
-   - Possible resolution of other problems brought up by the team
+   - Splitting the tasks for week 4
