@@ -3,6 +3,7 @@ package client.subject;
 import client.observer.FiveSecObserver;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -31,10 +32,21 @@ public class FiveSecSubject {
     }
 
     /**
+     * Constructor for {@code FiveSecSubject}.
+     * @param observers any amount of {@code FiveSecObservers}.
+     */
+    public FiveSecSubject(FiveSecObserver... observers) {
+        this.observerList.addAll(Arrays.asList(observers));
+    }
+
+    /**
      * Starts a new virtual {@code Thread} that calls the {@code onFiveSec()} methods of
      * the members of the {@code observerList} every 5000 milliseconds.
      */
     public void start() {
+        if (t != null) {
+            throw new IllegalStateException("Thread already started");
+        }
         t = Thread.ofVirtual().start(() -> {
             while (!Thread.interrupted()) {
                 try {
