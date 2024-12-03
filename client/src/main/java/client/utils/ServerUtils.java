@@ -24,15 +24,22 @@ import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+@Service
 public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
-	RestClient client = RestClient.create(SERVER);
+	RestClient client;
 
 	@Inject
 	StatusHandler statusHandler = new StatusHandler();
+
+	@Inject
+	public ServerUtils(){
+		client = RestClient.create(SERVER);
+	}
 
 	/**
 	 * Creates a GET request for all the notes on the server.
