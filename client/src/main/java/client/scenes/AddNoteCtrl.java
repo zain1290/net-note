@@ -20,12 +20,12 @@ import com.google.inject.Inject;
 
 
 import commons.Note;
-import jakarta.ws.rs.WebApplicationException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Modality;
+import org.springframework.web.server.ResponseStatusException;
 
 public class AddNoteCtrl {
 
@@ -50,11 +50,11 @@ public class AddNoteCtrl {
     public void ok() {
         try {
             server.addNote(getNote());
-        } catch (WebApplicationException e) {
+        } catch (ResponseStatusException e) {
 
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getMessage());
+            alert.setContentText(e.getReason());
             alert.showAndWait();
             return;
         }
