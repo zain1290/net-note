@@ -20,7 +20,6 @@ import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Note;
-import jakarta.ws.rs.WebApplicationException;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -32,6 +31,7 @@ import javafx.stage.Modality;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URL;
 import java.util.List;
@@ -103,7 +103,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         if (localNotes == null || localNotes.isEmpty()) {
             try {
                 server.addNote(new Note("Untitled Note"));
-            } catch (WebApplicationException e) {
+            } catch (ResponseStatusException e) {
                 var alert = new Alert(Alert.AlertType.ERROR);
                 alert.initModality(Modality.APPLICATION_MODAL);
                 alert.setContentText(e.getMessage());
@@ -185,11 +185,29 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void onFiveSec() {
-        save();
+        try {
+            server.saveNote(currentNote);
+        }
+        catch (ResponseStatusException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getReason());
+            alert.showAndWait();
+        }
     }
 
-    public synchronized void save(){
-        currentNote = server.saveNote(currentNote);
+    public void save(){
+        try{
+            for(Note note : localNotes)
+                note = server.saveNote(note);
+        }
+        catch (ResponseStatusException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getReason());
+            alert.showAndWait();
+            return;
+        }
         refresh();
     }
 
