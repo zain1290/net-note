@@ -192,7 +192,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     public void save(){
         try{
-            currentNote = server.saveNote(currentNote);
+            for(Note note : localNotes)
+                note = server.saveNote(note);
         }
         catch (ResponseStatusException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
