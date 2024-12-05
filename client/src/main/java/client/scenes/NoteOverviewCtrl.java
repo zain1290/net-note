@@ -122,6 +122,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         data = FXCollections.observableList(localNotes);
         table.setItems(data);
+        table.refresh();
 
         if (Thread.currentThread().getName().equals("main")) {
             noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
