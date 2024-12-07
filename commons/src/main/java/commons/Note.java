@@ -20,6 +20,10 @@ public class Note {
     @Column(columnDefinition = "LONGTEXT")
     private String content = "";
 
+    @ManyToOne
+    @JoinColumn(name = "collection_id")
+    private Collection collection;
+
     @SuppressWarnings("unused")
     private Note() {
         //for object mapping
