@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface CollectionRepository extends JpaRepository<Collection, Long> {
     /**
-     * Should check whether a {@code Collection} with the given name exists in the database.
+     * Checks whether a {@code Collection} with the given name exists in the database.
      * @param name The name of the collection
      * @return A boolean that is true iff a collection with the given name exists in the database
      */
