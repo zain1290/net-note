@@ -19,6 +19,7 @@ import client.observer.FiveSecObserver;
 import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Collection;
 import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -45,6 +46,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private List<Note> localNotes;
     private Note currentNote;
+    private Collection selectedCollection;
 
     private ObservableList<Note> data;
 
@@ -127,14 +129,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         if (Thread.currentThread().getName().equals("main")) {
             noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
         }
-    }
-
-    /**
-     * Get the current content of the editing field for the content of the note (the big text field).
-     * @return The string of what is typed in the field
-     */
-    public String getCurrentContent() {
-        return noteContent.getText();
     }
 
     /**
@@ -226,5 +220,30 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             data = FXCollections.observableList(localNotes);
             table.setItems(data);
         }
+    }
+
+    /**
+     * Change the collection of a note
+     * @param note The note to change the collection of
+     * @param newCollection The collection to add the note to
+     */
+    public void changeCollectionOfNote(Note note, Collection newCollection){
+        //Get the old collection of the note
+        Collection oldCollection = note.getCollection();
+
+        //Set the new collection of the note
+        note.setCollection(newCollection);
+
+        //Remove the note from the old collection's note list
+        List<Note> oldCollectionList = oldCollection.getNotes();
+
+        oldCollectionList.remove(note);
+        oldCollection.setNotes(oldCollectionList);
+
+        //Add the note to the new collection's note list
+        List<Note> newCollectionList = newCollection.getNotes();
+
+        newCollectionList.add(note);
+        newCollection.setNotes(newCollectionList);
     }
 }
