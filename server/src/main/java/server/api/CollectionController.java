@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import server.database.CollectionRepository;
 
 @RestController
-@RequestMapping("/api/Collections")
+@RequestMapping("/api/collections")
 public class CollectionController {
 
     private final CollectionRepository repo;
@@ -49,7 +49,7 @@ public class CollectionController {
      * @param c The collection to be saved
      * @return The saved collection.
      */
-    @PostMapping(path = { "/saveNew"})
+    @PostMapping(path = { "/save_new"})
     public ResponseEntity<Collection> saveNew(@RequestBody Collection c) {
         if(c == null
                 || c.getName() == null
