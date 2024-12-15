@@ -48,6 +48,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private Note currentNote;
     private Collection selectedCollection;
 
+    private List<Collection> localCollections;
+
     private ObservableList<Note> data;
 
     private FiveSecSubject syncEventGenerator;
@@ -64,6 +66,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private TableColumn<Note, String> nameCol;
     @FXML
     private TextField searchBar;
+    @FXML
+    private ChoiceBox collectionChoice;
 
 
     @Inject
@@ -125,6 +129,17 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         data = FXCollections.observableList(localNotes);
         table.setItems(data);
         table.refresh();
+
+        //localCollections = server.getCollections();
+
+        collectionChoice.getItems().clear();
+        collectionChoice.getItems().add("All");
+
+        for(Collection collection : localCollections) {
+            collectionChoice.getItems().add(collection.getName());
+        }
+
+        collectionChoice.getSelectionModel().select(currentNote.getCollection().getName());
 
         if (Thread.currentThread().getName().equals("main")) {
             noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
