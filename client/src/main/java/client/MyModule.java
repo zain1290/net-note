@@ -15,6 +15,7 @@
  */
 package client;
 
+import client.scenes.EditCollectionCtrl;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
@@ -30,5 +31,6 @@ public class MyModule implements Module {
         binder.bind(MainCtrl.class).in(Scopes.SINGLETON);
         binder.bind(AddNoteCtrl.class).in(Scopes.SINGLETON);
         binder.bind(NoteOverviewCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(EditCollectionCtrl.class).in(Scopes.SINGLETON);
     }
 }

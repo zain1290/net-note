@@ -9,10 +9,12 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.Modality;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -21,7 +23,7 @@ public class EditCollectionCtrl implements Initializable {
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
 
-    private List<Collection> localNoteCollections;
+    private List<Collection> localNoteCollections = new ArrayList<>();
     private Collection currentNoteCollection;
 
     private ObservableList<Collection> data;
@@ -67,6 +69,7 @@ public class EditCollectionCtrl implements Initializable {
         try{
             for(Collection nc : localNoteCollections)
                 nc = server.saveCollection(nc);
+            mainCtrl.showOverview();
         }
         catch (ResponseStatusException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -76,4 +79,5 @@ public class EditCollectionCtrl implements Initializable {
             return;
         }
     }
+
 }
