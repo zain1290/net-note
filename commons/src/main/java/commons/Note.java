@@ -58,6 +58,14 @@ public class Note {
         this.content = content;
     }
 
+    public Collection getCollection() {
+        return collection;
+    }
+
+    public void setCollection(Collection collection) {
+        this.collection = collection;
+    }
+
     /**
      * compares if two objects are notes and are the same note
      * @param obj object to compare against
