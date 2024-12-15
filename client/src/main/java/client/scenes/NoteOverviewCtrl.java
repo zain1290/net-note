@@ -35,6 +35,7 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -48,7 +49,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private Note currentNote;
     private Collection selectedCollection;
 
-    private List<Collection> localCollections;
+    private List<Collection> localCollections = new ArrayList<>();
 
     private ObservableList<Note> data;
 
@@ -67,7 +68,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     @FXML
     private TextField searchBar;
     @FXML
-    private ChoiceBox collectionChoice;
+    private ChoiceBox<String> collectionChoice;
 
 
     @Inject
@@ -130,16 +131,22 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         table.setItems(data);
         table.refresh();
 
-        //localCollections = server.getCollections();
+        //localCollections = server.getCollections(); Doesn't seem to work right now.
 
         collectionChoice.getItems().clear();
         collectionChoice.getItems().add("All");
 
-        for(Collection collection : localCollections) {
+        for (Collection collection : localCollections) {
             collectionChoice.getItems().add(collection.getName());
         }
 
-        collectionChoice.getSelectionModel().select(currentNote.getCollection().getName());
+        //If the note is assigned a collection, then that collection should show up as selected for this note
+        if(currentNote.getCollection() != null) {
+            collectionChoice.getSelectionModel().select(currentNote.getCollection().getName());
+        }
+        else{ //If the currentNote is unassigned, default to All
+            collectionChoice.getSelectionModel().select("All");
+        }
 
         if (Thread.currentThread().getName().equals("main")) {
             noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
@@ -187,6 +194,24 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                 noteName.setText(currentNote.getName());
                 noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
             }
+        });
+
+        //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
+        collectionChoice.setOnAction((event) -> {
+            int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
+            int selectedCollectionIndex = selectedIndex - 1; //Since the ChoiceBox has one extra option on the top: All, and then lists all the collections in localCollections
+
+            //Safeguard for if the event really is a valid click
+            if(selectedCollectionIndex >= 0 && selectedCollectionIndex < localCollections.size()) {
+                Collection selectedCollection = localCollections.get(selectedCollectionIndex);
+
+                //Change the note's collection to the selected collection
+                changeCollectionOfNote(currentNote, selectedCollection);
+
+                //Save the note
+                server.saveNote(currentNote);
+            }
+
         });
     }
 
