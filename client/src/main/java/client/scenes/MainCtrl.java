@@ -30,14 +30,20 @@ public class MainCtrl {
     private AddNoteCtrl addCtrl;
     private Scene add;
 
+    private EditCollectionCtrl editCollectionCtrl;
+    private Scene editCollection;
+
     public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> overview,
-            Pair<AddNoteCtrl, Parent> add) {
+            Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
+
+        this.editCollectionCtrl = editCollection.getKey();
+        this.editCollection = new Scene(editCollection.getValue());
 
         showOverview();
         primaryStage.show();
@@ -53,5 +59,10 @@ public class MainCtrl {
         primaryStage.setTitle("New Note");
         primaryStage.setScene(add);
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
+    }
+
+    public void showEdit() {
+        primaryStage.setTitle("Edit Collection");
+        primaryStage.setScene(editCollection);
     }
 }

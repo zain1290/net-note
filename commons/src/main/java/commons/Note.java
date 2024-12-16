@@ -20,6 +20,10 @@ public class Note {
     @Column(columnDefinition = "LONGTEXT")
     private String content = "";
 
+    @ManyToOne
+    @JoinColumn(name = "collection_id")
+    private Collection collection;
+
     @SuppressWarnings("unused")
     private Note() {
         //for object mapping
@@ -52,6 +56,14 @@ public class Note {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public Collection getCollection() {
+        return collection;
+    }
+
+    public void setCollection(Collection collection) {
+        this.collection = collection;
     }
 
     /**
