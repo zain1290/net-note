@@ -19,7 +19,6 @@ import client.observer.FiveSecObserver;
 import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Collection;
 import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -35,7 +34,6 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -47,9 +45,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private List<Note> localNotes;
     private Note currentNote;
-    private Collection selectedCollection;
-
-    private List<Collection> localCollections = new ArrayList<>();
 
     private ObservableList<Note> data;
 
@@ -67,10 +62,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private TableColumn<Note, String> nameCol;
     @FXML
     private TextField searchBar;
-    @FXML
-    private ChoiceBox<String> collectionChoice;
-    @FXML
-    private ChoiceBox<String> collectionViewEdit;
 
 
     @Inject
@@ -131,34 +122,18 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         data = FXCollections.observableList(localNotes);
         table.setItems(data);
-        table.refresh();
-
-        //localCollections = server.getCollections(); Doesn't seem to work right now.
-
-        collectionChoice.getItems().clear();
-        collectionChoice.getItems().add("All");
-
-        collectionViewEdit.getItems().clear();
-        collectionViewEdit.getItems().add("All");
-
-        for (Collection collection : localCollections) {
-            collectionChoice.getItems().add(collection.getName());
-            collectionViewEdit.getItems().add(collection.getName());
-        }
-        collectionViewEdit.getItems().add("Edit Collections");
-        collectionViewEdit.getSelectionModel().select("All");
-
-        //If the note is assigned a collection, then that collection should show up as selected for this note
-        if(currentNote.getCollection() != null) {
-            collectionChoice.getSelectionModel().select(currentNote.getCollection().getName());
-        }
-        else{ //If the currentNote is unassigned, default to All
-            collectionChoice.getSelectionModel().select("All");
-        }
 
         if (Thread.currentThread().getName().equals("main")) {
             noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
         }
+    }
+
+    /**
+     * Get the current content of the editing field for the content of the note (the big text field).
+     * @return The string of what is typed in the field
+     */
+    public String getCurrentContent() {
+        return noteContent.getText();
     }
 
     /**
@@ -201,32 +176,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                 noteContent.setText(currentNote.getContent());
                 noteName.setText(currentNote.getName());
                 noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
-            }
-        });
-
-        //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
-        collectionChoice.setOnAction((event) -> {
-            int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
-            int selectedCollectionIndex = selectedIndex - 1; //Since the ChoiceBox has one extra option on the top: All, and then lists all the collections in localCollections
-
-            //Safeguard for if the event really is a valid click
-            if(selectedCollectionIndex >= 0 && selectedCollectionIndex < localCollections.size()) {
-                Collection selectedCollection = localCollections.get(selectedCollectionIndex);
-
-                //Change the note's collection to the selected collection
-                changeCollectionOfNote(currentNote, selectedCollection);
-
-                //Save the note
-                server.saveNote(currentNote);
-            }
-
-        });
-
-        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if(newValue != null) {
-                if (newValue.equals("Edit Collections")) {
-                    mainCtrl.showEdit();
-                }
             }
         });
     }
@@ -276,30 +225,5 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             data = FXCollections.observableList(localNotes);
             table.setItems(data);
         }
-    }
-
-    /**
-     * Change the collection of a note
-     * @param note The note to change the collection of
-     * @param newCollection The collection to add the note to
-     */
-    public void changeCollectionOfNote(Note note, Collection newCollection){
-        //Get the old collection of the note
-        Collection oldCollection = note.getCollection();
-
-        //Set the new collection of the note
-        note.setCollection(newCollection);
-
-        //Remove the note from the old collection's note list
-        List<Note> oldCollectionList = oldCollection.getNotes();
-
-        oldCollectionList.remove(note);
-        oldCollection.setNotes(oldCollectionList);
-
-        //Add the note to the new collection's note list
-        List<Note> newCollectionList = newCollection.getNotes();
-
-        newCollectionList.add(note);
-        newCollection.setNotes(newCollectionList);
     }
 }

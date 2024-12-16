@@ -15,18 +15,17 @@
  */
 package client.utils;
 
-import com.google.inject.Inject;
-import commons.Collection;
-import commons.Note;
-import jakarta.ws.rs.ProcessingException;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-
 import java.net.ConnectException;
 import java.util.List;
+
+import com.google.inject.Inject;
+import commons.Note;
+
+import jakarta.ws.rs.ProcessingException;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class ServerUtils {
@@ -146,105 +145,5 @@ public class ServerUtils {
 			}
 		}
 		return true;
-	}
-
-	//TODO I am not sure if this how we are gonna be getting the collections from the database as not everyone has every collection?
-	/**
-	 * Creates a GET request for all the collections on the server.
-	 * @return list of collections from the server
-	 */
-	public List<Collection> getCollections() {
-		return client.get()
-				.uri(SERVER+"api/collections/")
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.noteNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameNoteName())
-				.body(new ParameterizedTypeReference<>() {});
-	}
-
-	/**
-	 * Creates a request to the server to add a collection to the server.
-	 * @param collection the specified collection
-	 * @return in case of success, returns the returned added collection.
-	 */
-	public Collection addCollection(Collection collection){
-		return client.post()
-				.uri(SERVER+"api/collections/save_new/")
-				.accept(MediaType.APPLICATION_JSON)
-				.body(collection)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidCollectionName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.body(Collection.class);
-	}
-
-	/**
-	 * Deletes a {@code Collection} that is already in the database with a new version of it.
-	 * @param collection A {@code Collection} that is already in the database.
-	 */
-	public void deleteCollection(Collection collection) {
-		String name = collection.getName();
-		ResponseEntity<Void> ignore = client.delete()
-				.uri(SERVER+"api/collections/delete/"+name)
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.toBodilessEntity();
-	}
-
-	/**
-	 * Saves a {@code Collection} that is not already in the database to the database.
-	 * @param collection The collection to be saved
-	 * @return The saved collection.
-	 */
-	public Collection saveCollection(Collection collection) {
-		ResponseEntity<Void> ignore = client.put()
-				.uri(SERVER+"api/collections/save_new/")
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(collection)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.toBodilessEntity();
-		return collection;
-	}
-
-	/**
-	 * Replaces a {@code Collection} that is already in the database with a new version of it.
-	 * @param collection A {@code Collection} that is already in the database.
-	 * @return the new version of the {@code Collection}.
-	 */
-	public Collection editCollection(Collection collection) {
-		ResponseEntity<Void> ignore = client.put()
-				.uri(SERVER+"api/collections/edit/")
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(collection)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.toBodilessEntity();
-		return collection;
 	}
 }

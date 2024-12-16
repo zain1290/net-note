@@ -49,27 +49,4 @@ public class StatusHandler {
         });
     }
 
-    //Status Handlers for Collections
-
-    RestClient.ResponseSpec.ErrorHandler invalidCollectionName(){
-        return ((request, response) -> {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(400),
-                    "The collection has an empty name");
-        });
-    }
-
-    RestClient.ResponseSpec.ErrorHandler collectionNotFound(){
-        return ((request, response) -> {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(404),
-                    "The collection you have specified is not found");
-        });
-    }
-
-    RestClient.ResponseSpec.ErrorHandler sameCollectionName(){
-        return ((request, response) -> {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(403),
-                    "A collection with the specified name already exists");
-        });
-    }
-
 }
