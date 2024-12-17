@@ -39,6 +39,11 @@ public class MainCtrl {
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
 
+        primaryStage.setOnCloseRequest(event -> {
+            System.out.println("System is closing");
+            this.overviewCtrl.saveCollections();
+        });
+
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
 

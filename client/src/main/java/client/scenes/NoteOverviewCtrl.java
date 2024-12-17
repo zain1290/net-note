@@ -17,6 +17,7 @@ package client.scenes;
 
 import client.observer.FiveSecObserver;
 import client.subject.FiveSecSubject;
+import client.utils.FileHandler;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Collection;
@@ -34,6 +35,7 @@ import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +46,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
     private final FiveSecSubject scheduler;
+    private final FileHandler handler;
 
     private List<Note> localNotes;
     private Note currentNote;
@@ -74,10 +77,12 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
 
     @Inject
-    public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl, FiveSecSubject scheduler) {
+    public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl, FiveSecSubject scheduler,
+                            FileHandler handler) {
         this.server = server;
         this.mainCtrl = mainCtrl;
         this.scheduler = scheduler;
+        this.handler = handler;
     }
 
     /**
@@ -85,6 +90,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        readCollections();
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
 
         scheduler.addObserver(this);
@@ -302,4 +308,39 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         newCollectionList.add(note);
         newCollection.setNotes(newCollectionList);
     }
+
+    public void readCollections(){
+        try{
+            localCollections = handler.read();
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+            System.out.println(e.getStackTrace());
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText("Error encountered while fetching the collection database." +
+                    "We do not know exactly why.");
+            alert.showAndWait();
+        }
+        if(localCollections.isEmpty()){
+            var alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText("There were no collections to fetch.");
+            alert.showAndWait();
+        }
+    }
+
+    public void mockCollections(){
+        localCollections = List.of(new Collection("kek"), new Collection("cheburek"));
+    }
+
+    public void saveCollections() {
+        mockCollections();//for testing purposes only!
+        try{
+            handler.write(localCollections);
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+            System.out.println(e.getStackTrace());
+        }
+    }
+
 }
