@@ -1,25 +1,27 @@
-package client.utils;
+package client;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import commons.Collection;
 import org.apache.commons.io.FileUtils;
+import org.springframework.context.annotation.Configuration;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-public class FileHandler {
+@Configuration
+public class Config {
 
     ObjectMapper om;
 
     @Inject
-    public FileHandler(ObjectMapper om){
+    public Config(ObjectMapper om){
         this.om = om;
     }
 
-    public FileHandler(){
+    public Config(){
         this.om = new ObjectMapper();
     }
 

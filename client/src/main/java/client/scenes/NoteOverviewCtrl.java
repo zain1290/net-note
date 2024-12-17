@@ -17,7 +17,7 @@ package client.scenes;
 
 import client.observer.FiveSecObserver;
 import client.subject.FiveSecSubject;
-import client.utils.FileHandler;
+import client.Config;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Collection;
@@ -46,7 +46,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
     private final FiveSecSubject scheduler;
-    private final FileHandler handler;
+    private final Config handler;
 
     private List<Note> localNotes;
     private Note currentNote;
@@ -78,7 +78,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     @Inject
     public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl, FiveSecSubject scheduler,
-                            FileHandler handler) {
+                            Config handler) {
         this.server = server;
         this.mainCtrl = mainCtrl;
         this.scheduler = scheduler;

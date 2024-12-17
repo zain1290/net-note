@@ -1,5 +1,6 @@
 package client.utils;
 
+import client.Config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.Collection;
 import org.apache.commons.io.FileUtils;
@@ -12,30 +13,30 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class FileHandlerTest {
+class ConfigTest {
 
-    FileHandler fileHandler;
+    Config config;
     ObjectMapper om;
 
     @BeforeEach
     void setup(){
         om = new ObjectMapper();
-        fileHandler = new FileHandler(om);
+        config = new Config(om);
     }
 
     @AfterAll
     static void recover() throws IOException {
         ObjectMapper o = new ObjectMapper();
-        FileHandler fileHandler = new FileHandler(o);
+        Config config = new Config(o);
         List<Collection> collections = List.of(new Collection("kek"), new Collection("cheburek"));
-        fileHandler.write(collections);
+        config.write(collections);
     }
 
     @Test
     void testWrite() throws IOException {
         List<Collection> collections = List.of(new Collection("kek"), new Collection("cheburek"));
-        fileHandler.write(collections);
-        List<Collection> collections1 =  fileHandler.read();
+        config.write(collections);
+        List<Collection> collections1 =  config.read();
         assertEquals(collections, collections1);
 
     }
@@ -44,14 +45,14 @@ class FileHandlerTest {
     void testWriteNoDir() throws IOException{
         FileUtils.deleteDirectory(FileUtils.getFile("src/main/resources/files"));
         List<Collection> collections = List.of(new Collection("kek"), new Collection("cheburek"));
-        fileHandler.write(collections);
-        List<Collection> collections1 =  fileHandler.read();
+        config.write(collections);
+        List<Collection> collections1 =  config.read();
         assertEquals(collections, collections1);
     }
 
     @Test
     void testReadEmpty() throws IOException {
         FileUtils.deleteDirectory(FileUtils.getFile("src/main/resources/files"));
-        assertEquals(List.of(),fileHandler.read());
+        assertEquals(List.of(), config.read());
     }
 }
