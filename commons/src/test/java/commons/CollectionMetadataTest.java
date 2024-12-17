@@ -11,9 +11,9 @@ class CollectionMetadataTest {
 
     @BeforeEach
     void setup(){
-        cm1 = new CollectionMetadata("kek", "http://localhost:8080/", "kek");
-        cm2 = new CollectionMetadata("cheburek", "http://localhost:8080/", "cheburek");
-        cm11 = new CollectionMetadata("kek", "http://localhost:8080/", "kek");
+        cm1 = new CollectionMetadata("kek", "kek", "http://localhost:8080/");
+        cm2 = new CollectionMetadata("cheburek", "cheburek", "http://localhost:8080/");
+        cm11 = new CollectionMetadata("kek", "kek", "http://localhost:8080/");
     }
 
     @Test
