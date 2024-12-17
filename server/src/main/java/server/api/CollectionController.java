@@ -1,9 +1,12 @@
 package server.api;
 
 import commons.Collection;
+import commons.Note;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.CollectionRepository;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/collections")
@@ -26,7 +29,16 @@ public class CollectionController {
      * @return The collection
      */
     @GetMapping("/get/{name}")
-    public ResponseEntity<Collection> get(@PathVariable String name) {
+    public ResponseEntity<List<Note>> get(@PathVariable String name) {
+        if(name == null || name.isEmpty())
+            return ResponseEntity.badRequest().build();
+        if(!repo.existsByName(name))
+            return ResponseEntity.status(404).build();
+        return ResponseEntity.ok(repo.findByName(name).get().getNotes());
+    }
+
+    @GetMapping("get/collection/{name}")
+    public ResponseEntity<Collection> getCollection(@PathVariable String name){
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if(!repo.existsByName(name))
@@ -46,35 +58,37 @@ public class CollectionController {
 
     /**
      * Saves a {@code Collection} that is not already in the database to the database.
-     * @param c The collection to be saved
+     * @param name The server name of a new collection.
      * @return The saved collection.
      */
-    @PostMapping(path = { "/save_new"})
-    public ResponseEntity<Collection> saveNew(@RequestBody Collection c) {
-        if(c == null
-                || c.getName() == null
-                || c.getName().isEmpty())
+    @PostMapping(path = { "/save_new/{name}"})
+    public ResponseEntity<String> saveNew(@PathVariable String name) {
+        if(name == null
+                || name.isEmpty())
             return ResponseEntity.badRequest().build();
-        if (exists(c.getName()))
+        if (exists(name))
             return ResponseEntity.status(403).build();
+        Collection c = new Collection(name);
         repo.saveAndFlush(c);
-        return ResponseEntity.ok(c);
+        return ResponseEntity.ok(name);
     }
 
     /**
-     * Edits an existing {@code Collection}.
-     * @param c The modified collection
+     * Edits the notes of an existing collection.
+     * @param name The modified collection
+     * @param notes List of notes to update the collection.
      * @return The modified collection.
      */
-    @PutMapping(path = {"/edit"})
-    public ResponseEntity<Collection> edit(@RequestBody Collection c) {
-        var id = c.getId();
-        if(c.getName() == null || c.getName().isEmpty())
+    @PutMapping(path = {"/edit/{name}"})
+    public ResponseEntity<String> edit(@PathVariable String name, @RequestBody List<Note> notes) {
+        if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
-        if (!repo.existsById(id))
+        if (!repo.existsByName(name))
             return ResponseEntity.status(404).build();
+        Collection c = repo.findByName(name).get();
+        c.setNotes(notes);
         repo.saveAndFlush(c);
-        return ResponseEntity.ok(c);
+        return ResponseEntity.ok(name);
     }
 
     /**

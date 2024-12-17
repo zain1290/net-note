@@ -3,7 +3,7 @@ package client;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import commons.Collection;
+import commons.CollectionMetadata;
 import org.apache.commons.io.FileUtils;
 import org.springframework.context.annotation.Configuration;
 
@@ -26,24 +26,24 @@ public class Config {
     }
 
 
-    public void write(List<Collection> collections) throws IOException {
+    public void write(List<CollectionMetadata> metadata) throws IOException {
         File file = FileUtils.getFile("src/main/resources/files/saved_collections.json");
         if(!FileUtils.directoryContains(FileUtils.current(), file))
             FileUtils.forceMkdir(new File("src/main/resources/files"));
         FileUtils.touch(file);
-        String json = om.writeValueAsString(collections);
+        String json = om.writeValueAsString(metadata);
         FileUtils.writeStringToFile(file, json, "UTF-16");
     }
 
-    public List<Collection> read() throws IOException {
-        List<Collection> collections = List.of();
+    public List<CollectionMetadata> read() throws IOException {
+        List<CollectionMetadata> metadata = List.of();
         File file = FileUtils.getFile("src/main/resources/files/saved_collections.json");
         if(!FileUtils.directoryContains(FileUtils.current(), file))
-            return collections;
+            return metadata;
         String json = FileUtils.readFileToString(
                 file, "UTF-16");
-        collections = om.readValue(json, new TypeReference<List<Collection>>() {});
-        return collections;
+        metadata = om.readValue(json, new TypeReference<List<CollectionMetadata>>() {});
+        return metadata;
     }
 
 }

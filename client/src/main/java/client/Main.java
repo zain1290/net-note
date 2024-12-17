@@ -42,8 +42,10 @@ public class Main extends Application {
 	@Override
 	public void start(Stage primaryStage) throws Exception {
 
+		var server = "http://localhost:8080/";
+
 		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
-		if (!serverUtils.isServerAvailable()) {
+		if (!serverUtils.isServerAvailable(server)) {
 			var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
 			System.err.println(msg);
 			return;

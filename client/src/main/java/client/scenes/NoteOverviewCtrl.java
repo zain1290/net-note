@@ -21,6 +21,7 @@ import client.Config;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Collection;
+import commons.CollectionMetadata;
 import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -39,6 +40,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
@@ -48,11 +50,12 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private final FiveSecSubject scheduler;
     private final Config handler;
 
-    private List<Note> localNotes;
+    private List<Note> availableNotes;
     private Note currentNote;
-    private Collection selectedCollection;
 
-    private List<Collection> localCollections = new ArrayList<>();
+    private List<CollectionMetadata> collectionMD = new ArrayList<>();
+    private CollectionMetadata currentMD = null;
+    private CollectionMetadata defaultMD = null;
 
     private ObservableList<Note> data;
 
@@ -104,7 +107,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     }
 
     public void deleteNote() {
-        server.deleteNote(currentNote);
+        server.deleteNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
 
         refresh();
     }
@@ -114,10 +117,28 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     public void refresh() {
         //Get notes from server and open the first, if the server's empty, add an Untitled Note automatically and open that
-        localNotes = server.getNotes();
-        if (localNotes == null || localNotes.isEmpty()) {
+        if(currentMD == null)
+            availableNotes = server.getAllNotes(collectionMD);
+        else
+            availableNotes = server.getNotesCollection(currentMD);
+
+        if(defaultMD == null){
+           if(!collectionMD.isEmpty()){
+               defaultMD = collectionMD.getFirst();
+               CollectionMetadata temp = collectionMD.getFirst();
+               temp.setDefault(true);
+               collectionMD.set(0, temp);
+           }
+           else
+               noDefaultCollection();
+        }
+
+        if (availableNotes == null) {
             try {
-                server.addNote(new Note("Untitled Note"));
+                if(currentMD == null)
+                    server.addNote(new Note("Untitled Note"), defaultMD);
+                else
+                    server.addNote(new Note("Untitled Note"), currentMD);
             } catch (ResponseStatusException e) {
                 var alert = new Alert(Alert.AlertType.ERROR);
                 alert.initModality(Modality.APPLICATION_MODAL);
@@ -125,21 +146,21 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                 alert.showAndWait();
                 return;
             }
-
-            localNotes = server.getNotes();
+            if(currentMD == null)
+                availableNotes = server.getAllNotes(collectionMD);
+            else
+                availableNotes = server.getNotesCollection(currentMD);
         }
-        if(!localNotes.contains(currentNote) || currentNote == null) {
-            currentNote = localNotes.getFirst();
+        if(!availableNotes.contains(currentNote) || currentNote == null) {
+            currentNote = availableNotes.getFirst();
         }
         
         noteContent.setText(currentNote.getContent());
         noteName.setText(currentNote.getName());
 
-        data = FXCollections.observableList(localNotes);
+        data = FXCollections.observableList(availableNotes);
         table.setItems(data);
         table.refresh();
-
-        //localCollections = server.getCollections(); Doesn't seem to work right now.
 
         collectionChoice.getItems().clear();
         collectionChoice.getItems().add("All");
@@ -147,16 +168,16 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         collectionViewEdit.getItems().clear();
         collectionViewEdit.getItems().add("All");
 
-        for (Collection collection : localCollections) {
-            collectionChoice.getItems().add(collection.getName());
-            collectionViewEdit.getItems().add(collection.getName());
+        for (CollectionMetadata md : collectionMD) {
+            collectionChoice.getItems().add(md.getLocalName());
+            collectionViewEdit.getItems().add(md.getLocalName());
         }
         collectionViewEdit.getItems().add("Edit Collections");
         collectionViewEdit.getSelectionModel().select("All");
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
         if(currentNote.getCollection() != null) {
-            collectionChoice.getSelectionModel().select(currentNote.getCollection().getName());
+            collectionChoice.getSelectionModel().select(findByName(currentNote.getCollectionName()).getLocalName());
         }
         else{ //If the currentNote is unassigned, default to All
             collectionChoice.getSelectionModel().select("All");
@@ -165,6 +186,34 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         if (Thread.currentThread().getName().equals("main")) {
             noteMarkdown.getEngine().loadContent(parseString(currentNote.getContent()), "text/html");
         }
+    }
+
+    /**
+     * Finds metadata of some collection by its server name
+     * @param name server name of the collection
+     * @return on success, return metadata
+     */
+    private CollectionMetadata findByName(String name){
+        Optional<CollectionMetadata> res = collectionMD.stream().
+                filter(md -> md.getServerName().equals(name)).
+                findFirst();
+        return onMetadataNotFound(res);
+    }
+
+    /**
+     * Creates a default collection if no collection is available, and notifies the user.
+     */
+    private void noDefaultCollection() {
+        CollectionMetadata newCollection = new CollectionMetadata("Default Collection", "default",
+                "http://localhost:8080/");
+        newCollection.setDefault(true);
+        defaultMD = newCollection;
+        collectionMD.add(newCollection);
+        var alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.initModality(Modality.APPLICATION_MODAL);
+        alert.setContentText("You have no collections.\n " +
+                "A default collection is created");
+        alert.showAndWait();
     }
 
     /**
@@ -212,18 +261,19 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
         collectionChoice.setOnAction((event) -> {
+            CollectionMetadata oldCollection = findByName(currentNote.getCollectionName());
             int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
-            int selectedCollectionIndex = selectedIndex - 1; //Since the ChoiceBox has one extra option on the top: All, and then lists all the collections in localCollections
+            int selectedCollectionIndex = selectedIndex - 1; //Since the ChoiceBox has one extra option on the top: All, and then lists all the collections in collectionMD
 
             //Safeguard for if the event really is a valid click
-            if(selectedCollectionIndex >= 0 && selectedCollectionIndex < localCollections.size()) {
-                Collection selectedCollection = localCollections.get(selectedCollectionIndex);
+            if(selectedCollectionIndex >= 0 && selectedCollectionIndex < collectionMD.size()) {
+                CollectionMetadata selectedCollection = collectionMD.get(selectedCollectionIndex);
 
                 //Change the note's collection to the selected collection
-                changeCollectionOfNote(currentNote, selectedCollection);
+                changeCollectionOfNote(currentNote, oldCollection, selectedCollection);
 
                 //Save the note
-                server.saveNote(currentNote);
+                server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
             }
 
         });
@@ -233,8 +283,37 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                 if (newValue.equals("Edit Collections")) {
                     mainCtrl.showEdit();
                 }
+                else if(newValue.equals("All")){
+                    currentMD = null;
+                    server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
+                    refresh();
+                }
+                else{
+                    currentMD = findByLocalName(newValue);
+                    server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
+                    refresh();
+                }
             }
         });
+    }
+
+    private CollectionMetadata findByLocalName(String name) {
+        Optional<CollectionMetadata> res = collectionMD.stream().
+                filter(md -> md.getLocalName().equals(name)).
+                findFirst();
+        return onMetadataNotFound(res);
+    }
+
+    private CollectionMetadata onMetadataNotFound(Optional<CollectionMetadata> res) {
+        if(res.isEmpty()){
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText("The collection you were working with somehow disappeared from our radars.\n" +
+                    "Let's just pretend we know default directory is always right.");
+            alert.showAndWait();
+            return defaultMD;
+        }
+        return res.get();
     }
 
     /**
@@ -243,7 +322,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     @Override
     public void onFiveSec() {
         try {
-            server.saveNote(currentNote);
+            server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
         }
         catch (ResponseStatusException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -255,8 +334,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     public void save(){
         try{
-            for(Note note : localNotes)
-                note = server.saveNote(note);
+            for(Note note : availableNotes)
+                server.saveNote(note, findByName(currentNote.getCollectionName()).getServerAddress());
         }
         catch (ResponseStatusException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -276,10 +355,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void searchFilterList(String s) {
         refresh();
         if (!s.isBlank()) {
-            localNotes = localNotes.stream()
+            availableNotes = availableNotes.stream()
                     .filter(note -> note.getName().contains(s)
                             || note.getContent().contains(s)).toList();
-            data = FXCollections.observableList(localNotes);
+            data = FXCollections.observableList(availableNotes);
             table.setItems(data);
         }
     }
@@ -287,56 +366,54 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     /**
      * Change the collection of a note
      * @param note The note to change the collection of
-     * @param newCollection The collection to add the note to
+     * @param newCollection The collection to add the note to (rather, its metadata)
      */
-    public void changeCollectionOfNote(Note note, Collection newCollection){
-        //Get the old collection of the note
-        Collection oldCollection = note.getCollection();
-
-        //Set the new collection of the note
-        note.setCollection(newCollection);
-
-        //Remove the note from the old collection's note list
-        List<Note> oldCollectionList = oldCollection.getNotes();
-
-        oldCollectionList.remove(note);
-        oldCollection.setNotes(oldCollectionList);
-
-        //Add the note to the new collection's note list
-        List<Note> newCollectionList = newCollection.getNotes();
-
-        newCollectionList.add(note);
-        newCollection.setNotes(newCollectionList);
+    public void changeCollectionOfNote(Note note, CollectionMetadata oldCollection, CollectionMetadata newCollection){
+//        //Get the old collection of the note
+//        Collection oldCollection = note.getCollection();
+//
+//        //Set the new collection of the note
+//        note.setCollection(newCollection);
+//
+//        //Remove the note from the old collection's note list
+//        List<Note> oldCollectionList = oldCollection.getNotes();
+//
+//        oldCollectionList.remove(note);
+//        oldCollection.setNotes(oldCollectionList);
+//
+//        //Add the note to the new collection's note list
+//        List<Note> newCollectionList = newCollection.getNotes();
+//
+//        newCollectionList.add(note);
+//        newCollection.setNotes(newCollectionList);
+        server.changeNoteCollection(note, oldCollection, newCollection);
     }
 
     public void readCollections(){
         try{
-            localCollections = handler.read();
+            collectionMD = handler.read();
         } catch (IOException e) {
             System.out.println(e.getMessage());
             System.out.println(e.getStackTrace());
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText("Error encountered while fetching the collection database." +
+            alert.setContentText("Error encountered while getting your collections.\n" +
                     "We do not know exactly why.");
             alert.showAndWait();
         }
-        if(localCollections.isEmpty()){
-            var alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText("There were no collections to fetch.");
-            alert.showAndWait();
+        if(collectionMD.isEmpty()){
+            noDefaultCollection();
         }
     }
 
     public void mockCollections(){
-        localCollections = List.of(new Collection("kek"), new Collection("cheburek"));
+        collectionMD = List.of(new CollectionMetadata("kek", "kek", "http://localhost:8080"));
     }
 
     public void saveCollections() {
         mockCollections();//for testing purposes only!
         try{
-            handler.write(localCollections);
+            handler.write(collectionMD);
         } catch (IOException e) {
             System.out.println(e.getMessage());
             System.out.println(e.getStackTrace());

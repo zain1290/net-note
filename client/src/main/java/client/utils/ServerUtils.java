@@ -16,7 +16,7 @@
 package client.utils;
 
 import com.google.inject.Inject;
-import commons.Collection;
+import commons.CollectionMetadata;
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import org.springframework.core.ParameterizedTypeReference;
@@ -26,12 +26,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.net.ConnectException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ServerUtils {
 
-	private static final String SERVER = "http://localhost:8080/";
 	RestClient client;
 
 	@Inject
@@ -39,16 +39,19 @@ public class ServerUtils {
 
 	@Inject
 	public ServerUtils(){
-		client = RestClient.create(SERVER);
+		client = RestClient.create();
 	}
 
 	/**
-	 * Creates a GET request for all the notes on the server.
+	 * Creates a GET request for all the notes in a specific collection.
+	 * @param md metadata of the specified collection.
 	 * @return list of notes from the server
 	 */
-	public List<Note> getNotes() {
+	public List<Note> getNotesCollection(CollectionMetadata md) {
+		String server = md.getServerAddress();
+		String name = md.getServerName();
 		return client.get()
-				.uri(SERVER+"api/notes/")
+				.uri(server+"api/collections/"+name)
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.onStatus(statusHandler.isBad(),
@@ -60,14 +63,18 @@ public class ServerUtils {
 				.body(new ParameterizedTypeReference<>() {});
 	}
 
+	// TODO Think again
 	/**
-	 * Creates a request to the server to add a note to the server.
+	 * Creates a request to the server to add a note to the specified collection.
 	 * @param note the specified note
+	 * @param md metadata of the specified collection
 	 * @return in case of success, returns the returned added note.
 	 */
-	public Note addNote(Note note){
+	public Note addNote(Note note, CollectionMetadata md){
+		String server = md.getServerAddress();
+		String name = md.getServerName();
         return client.post()
-                        .uri(SERVER+"api/notes/")
+                        .uri(server+"api/notes/")
                         .accept(MediaType.APPLICATION_JSON)
                         .body(note)
                         .retrieve()
@@ -81,23 +88,13 @@ public class ServerUtils {
 	}
 
 	/**
-	 * Creates a request to the server to delete the selected notes, one by one.
-	 * @param toDelete list of notes to be deleted
-	 */
-	public void deleteSelected(List<Note> toDelete) {
-		for(Note note : toDelete)
-			deleteNote(note);
-	}
-
-
-	/**
 	 * Deletes a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
 	 */
-	public void deleteNote(Note note) {
+	public void deleteNote(Note note, String server) {
 		Long id = note.getId();
 		ResponseEntity<Void> ignore = client.delete()
-				.uri(SERVER+"api/notes/delete/"+id)
+				.uri(server+"api/notes/delete/"+id)
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.onStatus(statusHandler.isBad(),
@@ -114,9 +111,9 @@ public class ServerUtils {
 	 * @param note A {@code Note} that is already in the database.
 	 * @return the new version of the {@code Note}.
 	 */
-	public Note saveNote(Note note) {
+	public Note saveNote(Note note, String server) {
 		ResponseEntity<Void> ignore = client.put()
-				.uri(SERVER+"api/notes/edit/")
+				.uri(server+"api/notes/edit/")
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(note)
 				.retrieve()
@@ -131,13 +128,44 @@ public class ServerUtils {
 	}
 
 	/**
+	 * Changes the collection of note from an old collection to a new collection.
+	 * If something goes wrong, the operation is reversed.
+	 * @param note a note to be transferred.
+	 * @param oldServerMD metadata of the old collection
+	 * @param newServerMD metadata of the new collection
+	 * @return the note (the collection attribute might have changed)
+	 */
+	public Note changeNoteCollection(Note note, CollectionMetadata oldServerMD, CollectionMetadata newServerMD){
+		String oldServer = oldServerMD.getServerAddress();
+		String newServer = newServerMD.getServerAddress();
+		Note finalNote = note;
+		try{
+			deleteNote(note, oldServer);
+			finalNote = addNote(note, newServerMD);
+		} catch (Exception e) {
+			// TODO create an exception for refusing operation
+			try{
+				finalNote = addNote(note, oldServerMD);
+			} catch (Exception ex) {
+
+			}
+			try{
+				deleteNote(note, newServer);
+			} catch (Exception ex) {
+
+			}
+		}
+		return finalNote;
+	}
+
+	/**
 	 * Tests server availability.
 	 * @return true if available, false if otherwise
 	 */
-	public boolean isServerAvailable() {
+	public boolean isServerAvailable(String server) {
 		try {
 			client.get()
-					.uri(SERVER+"api/notes/")
+					.uri(server+"api/notes/")
 					.accept(MediaType.APPLICATION_JSON)
 					.retrieve();
 		} catch (ProcessingException e) {
@@ -150,33 +178,42 @@ public class ServerUtils {
 
 	//TODO I am not sure if this how we are gonna be getting the collections from the database as not everyone has every collection?
 	/**
-	 * Creates a GET request for all the collections on the server.
+	 * Creates a GET request for all the notes of all the available collections on the server.
 	 * @return list of collections from the server
 	 */
-	public List<Collection> getCollections() {
-		return client.get()
-				.uri(SERVER+"api/collections/")
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.noteNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameNoteName())
-				.body(new ParameterizedTypeReference<>() {});
+	public List<Note> getAllNotes(List<CollectionMetadata> mdList) {
+		ArrayList<Note> notes = new ArrayList<>();
+		for(CollectionMetadata md : mdList){
+			String server = md.getServerAddress();
+			String name = md.getServerName();
+			List<Note> temp = List.of(client.get()
+					.uri(server+"api/collections/"+name)
+					.accept(MediaType.APPLICATION_JSON)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.noteNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.sameNoteName())
+					.body(new ParameterizedTypeReference<>() {}));
+			if(temp!=null)
+				notes.addAll(temp);
+		}
+		return notes;
 	}
 
 	/**
 	 * Creates a request to the server to add a collection to the server.
-	 * @param collection the specified collection
+	 * @param md the specified collection
 	 * @return in case of success, returns the returned added collection.
 	 */
-	public Collection addCollection(Collection collection){
+	public String addCollection(CollectionMetadata md){
+		String server = md.getServerAddress();
 		return client.post()
-				.uri(SERVER+"api/collections/save_new/")
+				.uri(server+"api/collections/save_new/"+md.getServerName())
 				.accept(MediaType.APPLICATION_JSON)
-				.body(collection)
+				.body(md.getServerName())
 				.retrieve()
 				.onStatus(statusHandler.isBad(),
 						statusHandler.invalidCollectionName())
@@ -184,17 +221,18 @@ public class ServerUtils {
 						statusHandler.collectionNotFound())
 				.onStatus(statusHandler.violatesConstraints(),
 						statusHandler.sameCollectionName())
-				.body(Collection.class);
+				.body(String.class);
 	}
 
 	/**
-	 * Deletes a {@code Collection} that is already in the database with a new version of it.
-	 * @param collection A {@code Collection} that is already in the database.
+	 * Deletes a collection that is already in the database with a new version of it.
+	 * @param md Metadata of a collection that is already in the database.
 	 */
-	public void deleteCollection(Collection collection) {
-		String name = collection.getName();
+	public void deleteCollection(CollectionMetadata md) {
+		String server = md.getServerAddress();
+		String name = md.getServerName();
 		ResponseEntity<Void> ignore = client.delete()
-				.uri(SERVER+"api/collections/delete/"+name)
+				.uri(server+"api/collections/delete/"+name)
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.onStatus(statusHandler.isBad(),
@@ -207,36 +245,18 @@ public class ServerUtils {
 	}
 
 	/**
-	 * Saves a {@code Collection} that is not already in the database to the database.
-	 * @param collection The collection to be saved
-	 * @return The saved collection.
-	 */
-	public Collection saveCollection(Collection collection) {
-		ResponseEntity<Void> ignore = client.put()
-				.uri(SERVER+"api/collections/save_new/")
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(collection)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.toBodilessEntity();
-		return collection;
-	}
-
-	/**
 	 * Replaces a {@code Collection} that is already in the database with a new version of it.
-	 * @param collection A {@code Collection} that is already in the database.
+	 * @param md Metadata of the collection to be edited.
+	 * @param notes Notes to be edited in the collection.
 	 * @return the new version of the {@code Collection}.
 	 */
-	public Collection editCollection(Collection collection) {
+	public void editCollection(CollectionMetadata md, List<Note> notes) {
+		String server = md.getServerAddress();
+		String name = md.getServerName();
 		ResponseEntity<Void> ignore = client.put()
-				.uri(SERVER+"api/collections/edit/")
+				.uri(server+"api/collections/edit/"+name)
 				.contentType(MediaType.APPLICATION_JSON)
-				.body(collection)
+				.body(notes)
 				.retrieve()
 				.onStatus(statusHandler.isBad(),
 						statusHandler.invalidNoteName())
@@ -245,6 +265,5 @@ public class ServerUtils {
 				.onStatus(statusHandler.violatesConstraints(),
 						statusHandler.sameCollectionName())
 				.toBodilessEntity();
-		return collection;
 	}
 }

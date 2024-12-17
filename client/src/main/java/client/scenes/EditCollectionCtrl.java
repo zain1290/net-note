@@ -2,7 +2,8 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Collection;
+//import commons.Collection;
+import commons.CollectionMetadata;
 import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ObservableList;
@@ -22,13 +23,13 @@ public class EditCollectionCtrl implements Initializable {
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
 
-    private List<Collection> localNoteCollections = new ArrayList<>();
-    private Collection currentNoteCollection;
+    private List<CollectionMetadata> localNoteCollections = new ArrayList<>();
+    private CollectionMetadata currentCollectionMD;
 
-    private ObservableList<Collection> data;
+    private ObservableList<CollectionMetadata> data;
 
     @FXML
-    private TableView<Collection> table;
+    private TableView<CollectionMetadata> table;
     @FXML
     private TextField titleC;
     @FXML
@@ -58,7 +59,7 @@ public class EditCollectionCtrl implements Initializable {
     }
 
     public void deleteCollection() {
-        server.deleteCollection(currentNoteCollection);    }
+        server.deleteCollection(currentCollectionMD);    }
 
     public void refresh() {
         //to be implemented
@@ -66,8 +67,8 @@ public class EditCollectionCtrl implements Initializable {
 
     public void save(){
         try{
-            for(Collection nc : localNoteCollections)
-                nc = server.saveCollection(nc);
+            for(CollectionMetadata md : localNoteCollections)
+                server.addCollection(md);
             mainCtrl.showOverview();
         }
         catch (ResponseStatusException e) {

@@ -14,9 +14,11 @@ import java.util.List;
 public class NoteController {
 
     private final NoteRepository repo;
+    private final CollectionController collectionController;
 
-    public NoteController(NoteRepository repo) {
+    public NoteController(NoteRepository repo, CollectionController collectionController) {
         this.repo = repo;
+        this.collectionController = collectionController;
     }
 
     /**
@@ -77,12 +79,14 @@ public class NoteController {
      * @param note note to save
      * @return saved note
      */
-    @PostMapping(path = { "", "/" })
-    public ResponseEntity<Note> add(@RequestBody Note note) {
+    @PostMapping(path = { "/collection/{name}"})
+    public ResponseEntity<Note> add(@PathVariable String name, @RequestBody Note note) {
         if(isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
         if (isInDB(note.getName()))
             return ResponseEntity.status(403).build();
+        note.setCollection(collectionController.getCollection(name)
+                .getBody());
         Note saved = repo.save(note);
         return ResponseEntity.ok(saved);
     }

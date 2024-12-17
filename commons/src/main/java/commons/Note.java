@@ -21,7 +21,7 @@ public class Note {
     private String content = "";
 
     @ManyToOne
-    @JoinColumn(name = "collection_id")
+    @JoinColumn(name = "collection_name")
     private Collection collection;
 
     @SuppressWarnings("unused")
@@ -64,6 +64,10 @@ public class Note {
 
     public void setCollection(Collection collection) {
         this.collection = collection;
+    }
+
+    public String getCollectionName(){
+        return this.collection.getName();
     }
 
     /**
