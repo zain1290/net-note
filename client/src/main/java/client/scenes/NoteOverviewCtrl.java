@@ -69,6 +69,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private TextField searchBar;
     @FXML
     private ChoiceBox<String> collectionChoice;
+    @FXML
+    private ChoiceBox<String> collectionViewEdit;
 
 
     @Inject
@@ -138,9 +140,15 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         collectionChoice.getItems().clear();
         collectionChoice.getItems().add("All");
 
+        collectionViewEdit.getItems().clear();
+        collectionViewEdit.getItems().add("All");
+
         for (Collection collection : localCollections) {
             collectionChoice.getItems().add(collection.getName());
+            collectionViewEdit.getItems().add(collection.getName());
         }
+        collectionViewEdit.getItems().add("Edit Collections");
+        collectionViewEdit.getSelectionModel().select("All");
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
         if(currentNote.getCollection() != null) {
@@ -214,6 +222,14 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                 server.saveNote(currentNote);
             }
 
+        });
+
+        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if(newValue != null) {
+                if (newValue.equals("Edit Collections")) {
+                    mainCtrl.showEdit();
+                }
+            }
         });
     }
 
