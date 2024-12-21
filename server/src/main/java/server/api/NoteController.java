@@ -1,5 +1,6 @@
 package server.api;
 
+import com.google.inject.Inject;
 import commons.Note;
 
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ public class NoteController {
     private final NoteRepository repo;
     private final CollectionController collectionController;
 
+    @Inject
     public NoteController(NoteRepository repo, CollectionController collectionController) {
         this.repo = repo;
         this.collectionController = collectionController;
@@ -76,6 +78,7 @@ public class NoteController {
 
     /**
      * save a note to the database
+     * @param name name of the collection to save
      * @param note note to save
      * @return saved note
      */
@@ -85,8 +88,7 @@ public class NoteController {
             return ResponseEntity.badRequest().build();
         if (isInDB(note.getName()))
             return ResponseEntity.status(403).build();
-        note.setCollection(collectionController.getCollection(name)
-                .getBody());
+        System.out.println("tried looking for a collection");
         Note saved = repo.save(note);
         return ResponseEntity.ok(saved);
     }
@@ -121,6 +123,22 @@ public class NoteController {
         Note note = repo.findById(id).get();
         repo.delete(note);
         return ResponseEntity.ok(note);
+    }
+
+    /**
+     * Gets all notes in the repository by the collections name
+     * @param name name of the repository
+     * @return all the names belonging to that repository
+     */
+    @GetMapping("/get/collection/{name}")
+    public ResponseEntity<List<Note>> get(@PathVariable String name) {
+        if(name == null || name.isEmpty())
+            return ResponseEntity.badRequest().build();
+        if(!repo.existsByName(name))
+            return ResponseEntity.status(404).build();
+        List<Note> notes = repo.getAllByCollectionName(name);
+        System.out.println(notes);
+        return ResponseEntity.ok(notes);
     }
 
     /**
