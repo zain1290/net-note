@@ -5,9 +5,6 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
 @Entity
@@ -20,9 +17,6 @@ public class Collection{
     @Column(unique = true, nullable = false)
     private String name;
 
-    @OneToMany(mappedBy = "collection", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Note> notes = new ArrayList<>();
-
     @SuppressWarnings("unused")
     private Collection() {
         //for object mapping
@@ -30,11 +24,6 @@ public class Collection{
 
     public Collection(String name){
         this.name = name;
-    }
-
-    public Collection(String name, List<Note> notes) {
-        this.name = name;
-        this.notes = notes;
     }
 
     public long getId() {
@@ -47,22 +36,6 @@ public class Collection{
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public List<Note> getNotes() {
-        return notes;
-    }
-
-    public void setNotes(List<Note> notes) {
-        this.notes = notes;
-    }
-
-    public void addNote(Note note) {
-        notes.add(note);
-    }
-
-    public void removeNote(Note note) {
-        notes.remove(note);
     }
 
     /**

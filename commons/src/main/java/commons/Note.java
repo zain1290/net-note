@@ -20,9 +20,8 @@ public class Note {
     @Column(columnDefinition = "LONGTEXT")
     private String content = "";
 
-    @ManyToOne
-    @JoinColumn(name = "collection_name")
-    private Collection collection;
+    @Column(updatable = true)
+    private String collectionName;
 
     @SuppressWarnings("unused")
     private Note() {
@@ -58,16 +57,12 @@ public class Note {
         this.content = content;
     }
 
-    public Collection getCollection() {
-        return collection;
+    public String getCollectionName() {
+        return collectionName;
     }
 
-    public void setCollection(Collection collection) {
-        this.collection = collection;
-    }
-
-    public String getCollectionName(){
-        return this.collection.getName();
+    public void setCollectionName(String collectionName) {
+        this.collectionName = collectionName;
     }
 
     /**

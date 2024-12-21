@@ -4,13 +4,18 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
+import java.io.Serializable;
+
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
-public class CollectionMetadata {
+public class CollectionMetadata implements Serializable {
     private String localName;
     private String serverName;
     private String serverAddress;
     private boolean isDefault;
+
+    @SuppressWarnings("unused")
+    public CollectionMetadata(){}
 
     public CollectionMetadata(String localName, String serverName, String serverAddress){
         this.localName = localName;
