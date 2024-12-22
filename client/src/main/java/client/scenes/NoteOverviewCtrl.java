@@ -87,6 +87,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void initialize(URL location, ResourceBundle resources) {
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
 
+        noteMarkdown.getEngine().setUserStyleSheetLocation(getClass().getResource("/style.css").toString());
+
         scheduler.addObserver(this);
         scheduler.start();
         refresh();

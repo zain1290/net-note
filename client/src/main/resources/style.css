@@ -1,5 +1,6 @@
-html{
+*{
     /* Style for the overall markdown preview */
+    font-family: Arial;
 }
 
 h1{
