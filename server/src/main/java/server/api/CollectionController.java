@@ -1,18 +1,15 @@
 package server.api;
 
 import commons.Collection;
-import commons.Note;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.CollectionRepository;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/collections")
 public class CollectionController {
 
-    private final CollectionRepository repo;
+    protected final CollectionRepository repo;
 
     /**
      * Constructor for {@code CollectionController}.
@@ -20,21 +17,6 @@ public class CollectionController {
      */
     public CollectionController(CollectionRepository repo) {
         this.repo = repo;
-    }
-
-    /**
-     * Fetches a {@code Collection} from the database by its name.
-     * @param name The name of the collection. Throws 404 if
-     *             no collection with that name is in the database
-     * @return The collection
-     */
-    @GetMapping("/get/{name}")
-    public ResponseEntity<List<Note>> get(@PathVariable String name) {
-        if(name == null || name.isEmpty())
-            return ResponseEntity.badRequest().build();
-        if(!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
-        return ResponseEntity.ok(repo.findByName(name).get().getNotes());
     }
 
     @GetMapping("get/collection/{name}")
@@ -74,21 +56,22 @@ public class CollectionController {
     }
 
     /**
-     * Edits the notes of an existing collection.
+     * Edits the name of an existing collection.
      * @param name The modified collection
-     * @param notes List of notes to update the collection.
-     * @return The modified collection.
+     * @param newName A new name for the collection
+     * @return The new collection.
      */
     @PutMapping(path = {"/edit/{name}"})
-    public ResponseEntity<String> edit(@PathVariable String name, @RequestBody List<Note> notes) {
+    public ResponseEntity<Collection> edit(@PathVariable String name, @RequestBody String newName) {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if (!repo.existsByName(name))
             return ResponseEntity.status(404).build();
         Collection c = repo.findByName(name).get();
-        c.setNotes(notes);
-        repo.saveAndFlush(c);
-        return ResponseEntity.ok(name);
+        c.setName(newName);
+        //c.setNotes(notes);
+        c = repo.saveAndFlush(c);
+        return ResponseEntity.ok(c);
     }
 
     /**
