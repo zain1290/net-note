@@ -87,9 +87,9 @@ public class NoteController {
         if(isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
         if (isInDB(note.getName()))
-            return ResponseEntity.status(403).build();
+            return ResponseEntity.status(480).build();
         System.out.println("tried looking for a collection");
-        Note saved = repo.save(note);
+        Note saved = repo.saveAndFlush(note);
         return ResponseEntity.ok(saved);
     }
 
@@ -122,6 +122,7 @@ public class NoteController {
             return ResponseEntity.status(404).build();
         Note note = repo.findById(id).get();
         repo.delete(note);
+        repo.flush();
         return ResponseEntity.ok(note);
     }
 
@@ -130,12 +131,12 @@ public class NoteController {
      * @param name name of the repository
      * @return all the names belonging to that repository
      */
-    @GetMapping("/get/collection/{name}")
+    @GetMapping("/getc/{name}")
     public ResponseEntity<List<Note>> get(@PathVariable String name) {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
-        if(!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
+        if(!collectionController.exists(name))
+            return ResponseEntity.status(480).build();
         List<Note> notes = repo.getAllByCollectionName(name);
         System.out.println(notes);
         return ResponseEntity.ok(notes);

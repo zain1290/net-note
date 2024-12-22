@@ -3,6 +3,7 @@ package server.database;
 import org.springframework.data.jpa.repository.JpaRepository;
 import commons.Note;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface NoteRepository extends
@@ -24,4 +25,11 @@ public interface NoteRepository extends
     void deleteAllInBatch(Iterable<Note> notes);
 
     Note saveAndFlush(Note note);
+
+    /**
+     * Gets all notes with a given name of the collection
+     * @param name name of the collection
+     * @return List of Notes
+     */
+    List<Note> getAllByCollectionName(String name);
 }
