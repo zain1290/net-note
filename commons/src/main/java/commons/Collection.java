@@ -12,13 +12,12 @@ public class Collection{
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
+    private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, columnDefinition = "TEXT")
     private String name;
 
-    @SuppressWarnings("unused")
-    private Collection() {
+    public Collection() {
         //for object mapping
     }
 

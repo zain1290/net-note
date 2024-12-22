@@ -12,7 +12,7 @@ public class Note {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private long id;
+    private Long id;
 
     @Column(unique = true, nullable = false)
     private String name;
@@ -20,11 +20,10 @@ public class Note {
     @Column(columnDefinition = "LONGTEXT")
     private String content = "";
 
-    @Column(updatable = true)
+    @Column(columnDefinition = "TEXT")
     private String collectionName;
 
-    @SuppressWarnings("unused")
-    private Note() {
+    public Note() {
         //for object mapping
     }
 
