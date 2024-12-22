@@ -2,9 +2,9 @@ package client.utils;
 
 import client.Config;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import commons.Collection;
+import commons.CollectionMetadata;
+import javafx.collections.ObservableList;
 import org.apache.commons.io.FileUtils;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,19 +24,13 @@ class ConfigTest {
         config = new Config(om);
     }
 
-    @AfterAll
-    static void recover() throws IOException {
-        ObjectMapper o = new ObjectMapper();
-        Config config = new Config(o);
-        List<Collection> collections = List.of(new Collection("kek"), new Collection("cheburek"));
-        config.write(collections);
-    }
-
     @Test
     void testWrite() throws IOException {
-        List<Collection> collections = List.of(new Collection("kek"), new Collection("cheburek"));
+        List<CollectionMetadata> collections = List.of(
+                new CollectionMetadata("kek", "kek", "http://localhost:8080"),
+                new CollectionMetadata("cheburek", "cheburek", "http://localhost:8080"));
         config.write(collections);
-        List<Collection> collections1 =  config.read();
+        ObservableList<CollectionMetadata> collections1 =  config.read();
         assertEquals(collections, collections1);
 
     }
@@ -44,9 +38,11 @@ class ConfigTest {
     @Test
     void testWriteNoDir() throws IOException{
         FileUtils.deleteDirectory(FileUtils.getFile("src/main/resources/files"));
-        List<Collection> collections = List.of(new Collection("kek"), new Collection("cheburek"));
+        List<CollectionMetadata> collections = List.of(
+                new CollectionMetadata("kek", "kek", "http://localhost:8080"),
+                new CollectionMetadata("cheburek", "cheburek", "http://localhost:8080"));
         config.write(collections);
-        List<Collection> collections1 =  config.read();
+        ObservableList<CollectionMetadata> collections1 =  config.read();
         assertEquals(collections, collections1);
     }
 

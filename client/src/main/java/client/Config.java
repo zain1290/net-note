@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import org.apache.commons.io.FileUtils;
 import org.springframework.context.annotation.Configuration;
 
@@ -35,15 +37,15 @@ public class Config {
         FileUtils.writeStringToFile(file, json, "UTF-16");
     }
 
-    public List<CollectionMetadata> read() throws IOException {
+    public ObservableList<CollectionMetadata> read() throws IOException {
         List<CollectionMetadata> metadata = List.of();
         File file = FileUtils.getFile("src/main/resources/files/saved_collections.json");
         if(!FileUtils.directoryContains(FileUtils.current(), file))
-            return metadata;
+            return FXCollections.observableArrayList();
         String json = FileUtils.readFileToString(
                 file, "UTF-16");
         metadata = om.readValue(json, new TypeReference<List<CollectionMetadata>>() {});
-        return metadata;
+        return FXCollections.observableArrayList(metadata);
     }
 
 }
