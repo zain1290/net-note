@@ -51,7 +51,7 @@ public class ServerUtils {
 		String server = md.getServerAddress();
 		String name = md.getServerName();
 		return client.get()
-				.uri(server+"api/collections/"+name)
+				.uri(server+"api/notes/getc/"+name)
 				.accept(MediaType.APPLICATION_JSON)
 				.retrieve()
 				.onStatus(statusHandler.isBad(),
@@ -73,8 +73,10 @@ public class ServerUtils {
 	public Note addNote(Note note, CollectionMetadata md){
 		String server = md.getServerAddress();
 		String name = md.getServerName();
+		note.setCollectionName(name);
+		System.out.println("client-serverutils: sending add request");
         return client.post()
-                        .uri(server+"api/notes/")
+                        .uri(server+"api/notes/collection/"+name)
                         .accept(MediaType.APPLICATION_JSON)
                         .body(note)
                         .retrieve()
@@ -90,6 +92,7 @@ public class ServerUtils {
 	/**
 	 * Deletes a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
+	 * @param server Address of the server
 	 */
 	public void deleteNote(Note note, String server) {
 		Long id = note.getId();
@@ -109,22 +112,22 @@ public class ServerUtils {
 	/**
 	 * Replaces a {@code Note} that is already in the database with a new version of it.
 	 * @param note A {@code Note} that is already in the database.
+	 * @param server Address of the server
 	 * @return the new version of the {@code Note}.
 	 */
 	public Note saveNote(Note note, String server) {
-		ResponseEntity<Void> ignore = client.put()
-				.uri(server+"api/notes/edit/")
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(note)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.noteNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameNoteName())
-				.toBodilessEntity();
-		return note;
+        return client.put()
+                .uri(server+"api/notes/edit/")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(note)
+                .retrieve()
+                .onStatus(statusHandler.isBad(),
+                        statusHandler.invalidNoteName())
+                .onStatus(statusHandler.isNotFound(),
+                        statusHandler.noteNotFound())
+                .onStatus(statusHandler.violatesConstraints(),
+                        statusHandler.sameNoteName())
+                .body(new ParameterizedTypeReference<>(){});
 	}
 
 	/**
@@ -160,6 +163,7 @@ public class ServerUtils {
 
 	/**
 	 * Tests server availability.
+	 * @param server server to test the availability of.
 	 * @return true if available, false if otherwise
 	 */
 	public boolean isServerAvailable(String server) {
@@ -176,9 +180,11 @@ public class ServerUtils {
 		return true;
 	}
 
-	//TODO I am not sure if this how we are gonna be getting the collections from the database as not everyone has every collection?
+	//TODO I am not sure if this how we are gonna be getting the collections from the database as not everyone has every collection
+	// TODO This warning looks scary
 	/**
 	 * Creates a GET request for all the notes of all the available collections on the server.
+	 * @param mdList List of all collections (its metadata) that user has access to.
 	 * @return list of collections from the server
 	 */
 	public List<Note> getAllNotes(List<CollectionMetadata> mdList) {
@@ -187,13 +193,13 @@ public class ServerUtils {
 			String server = md.getServerAddress();
 			String name = md.getServerName();
 			List<Note> temp = List.of(client.get()
-					.uri(server+"api/collections/"+name)
+					.uri(server+"api/notes/getc/"+name)
 					.accept(MediaType.APPLICATION_JSON)
 					.retrieve()
 					.onStatus(statusHandler.isBad(),
 							statusHandler.invalidNoteName())
-					.onStatus(statusHandler.isNotFound(),
-							statusHandler.noteNotFound())
+					//.onStatus(statusHandler.isNotFound(),
+					//		statusHandler.noteNotFound())
 					.onStatus(statusHandler.violatesConstraints(),
 							statusHandler.sameNoteName())
 					.body(new ParameterizedTypeReference<>() {}));
@@ -248,7 +254,6 @@ public class ServerUtils {
 	 * Replaces a {@code Collection} that is already in the database with a new version of it.
 	 * @param md Metadata of the collection to be edited.
 	 * @param notes Notes to be edited in the collection.
-	 * @return the new version of the {@code Collection}.
 	 */
 	public void editCollection(CollectionMetadata md, List<Note> notes) {
 		String server = md.getServerAddress();
