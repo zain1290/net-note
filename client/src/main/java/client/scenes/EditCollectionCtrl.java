@@ -2,10 +2,9 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-//import commons.Collection;
 import commons.CollectionMetadata;
-import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -39,7 +38,7 @@ public class EditCollectionCtrl implements Initializable {
     @FXML
     private Label statusC;
     @FXML
-    private TableColumn<Note, String> nameCol;
+    private TableColumn<CollectionMetadata, String> nameCol;
 
 
     @Inject
@@ -51,18 +50,27 @@ public class EditCollectionCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getName()));
+        nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getLocalName()));
     }
+
+    public void initializeCollections(ObservableList<CollectionMetadata> collectionMD){
+        System.out.println(mainCtrl.overviewCtrl.collectionMD);
+        data = FXCollections.observableArrayList();
+        data.setAll(mainCtrl.overviewCtrl.collectionMD);
+        table.setItems(data);
+    }
+
 
     public void addCollection() {
         //needs to be implemented
     }
 
     public void deleteCollection() {
-        server.deleteCollection(currentCollectionMD);    }
+        server.deleteCollection(currentCollectionMD);
+    }
 
     public void refresh() {
-        //to be implemented
+
     }
 
     public void save(){

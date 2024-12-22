@@ -24,7 +24,7 @@ public class MainCtrl {
 
     private Stage primaryStage;
 
-    private NoteOverviewCtrl overviewCtrl;
+    NoteOverviewCtrl overviewCtrl;
     private Scene overview;
 
     private AddNoteCtrl addCtrl;
@@ -69,5 +69,6 @@ public class MainCtrl {
     public void showEdit() {
         primaryStage.setTitle("Edit Collection");
         primaryStage.setScene(editCollection);
+        editCollectionCtrl.initializeCollections(overviewCtrl.collectionMD);
     }
 }

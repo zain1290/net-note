@@ -29,8 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 public class AddNoteCtrl {
 
-    private final ServerUtils server;
-    private final MainCtrl mainCtrl;
+    final ServerUtils server;
+    final MainCtrl mainCtrl;
 
     @FXML
     private TextField name;
@@ -49,7 +49,8 @@ public class AddNoteCtrl {
 
     public void ok() {
         try {
-            server.addNote(getNote());
+            Note note = server.addNote(getNote(), mainCtrl.overviewCtrl.defaultMD);
+            mainCtrl.overviewCtrl.currentNote = note;
         } catch (ResponseStatusException e) {
 
             var alert = new Alert(Alert.AlertType.ERROR);
