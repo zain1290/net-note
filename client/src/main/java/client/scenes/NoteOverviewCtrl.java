@@ -18,8 +18,6 @@ package client.scenes;
 import client.observer.FiveSecObserver;
 import client.scenesBackend.NoteBackend;
 import client.subject.FiveSecSubject;
-import client.Config;
-import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
@@ -37,26 +35,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.List;
 import java.util.ResourceBundle;
 
 
 public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
-    private final ServerUtils server;
     private final MainCtrl mainCtrl;
     private final FiveSecSubject scheduler;
-    private final Config handler;
     final NoteBackend backend;
 
-    private List<Note> availableNotes;
     protected Note currentNote;
 
     protected ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
-    private CollectionMetadata currentMD = null;
-    CollectionMetadata defaultMD = null;
-
-    private ObservableList<Note> data;
 
     private FiveSecSubject syncEventGenerator;
 
@@ -79,12 +69,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
 
     @Inject
-    public NoteOverviewCtrl(ServerUtils server, MainCtrl mainCtrl, FiveSecSubject scheduler,
-                            Config handler, NoteBackend backend) {
-        this.server = server;
+    public NoteOverviewCtrl(MainCtrl mainCtrl, FiveSecSubject scheduler,
+                            NoteBackend backend) {
         this.mainCtrl = mainCtrl;
         this.scheduler = scheduler;
-        this.handler = handler;
         this.backend = backend;
     }
 
