@@ -28,9 +28,9 @@ public class NoteBackend {
     private final Config handler;
 
     private List<Note> availableNotes = List.of();
-    protected Note currentNote;
+    private Note currentNote;
 
-    protected ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
+    private ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
     private CollectionMetadata currentMD = null;
     CollectionMetadata defaultMD = null;
 
@@ -102,6 +102,10 @@ public class NoteBackend {
 //    public void setData(ObservableList<Note> data) {
 //        this.data = data;
 //    }
+
+    public CollectionMetadata getAddMD() {
+        return (currentMD == null ? defaultMD : currentMD);
+    }
 
 
     //// FINDER METHODS

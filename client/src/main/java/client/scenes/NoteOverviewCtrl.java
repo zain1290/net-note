@@ -153,7 +153,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      * Adds listeners to observe changes in the note content and name fields.
      * Updates the WebView and the current note's content and name whenever the text changes.
      */
-    public void editNoteFunctionality() {;
+    public void editNoteFunctionality() {
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
             noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");

@@ -41,7 +41,7 @@ public class MainCtrl {
 
         primaryStage.setOnCloseRequest(event -> {
             System.out.println("System is closing");
-            this.overviewCtrl.saveCollections();
+            this.overviewCtrl.writeCollections();
         });
 
         this.addCtrl = add.getKey();
@@ -63,12 +63,12 @@ public class MainCtrl {
     public void showAdd() {
         primaryStage.setTitle("New Note");
         primaryStage.setScene(add);
+        addCtrl.backend.setCollection(overviewCtrl.backend.getAddMD());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }
 
     public void showEdit() {
         primaryStage.setTitle("Edit Collection");
         primaryStage.setScene(editCollection);
-        editCollectionCtrl.initializeCollections(overviewCtrl.collectionMD);
     }
 }
