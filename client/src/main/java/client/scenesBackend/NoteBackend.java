@@ -191,7 +191,6 @@ public class NoteBackend {
             else{
                 noDefaultCollection();
             }
-
         }
 
         if (availableNotes == null || availableNotes.isEmpty()) {
@@ -252,14 +251,13 @@ public class NoteBackend {
             CollectionMetadata selectedCollection = collectionMD.get(selectedIndex);
             //Change the note's collection to the selected collection
             currentNote = server.changeNoteCollection(currentNote, oldCollection, selectedCollection);
-            //Save the note
-            currentNote = server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
+            refresh();
         }
     }
 
     public void saveNote(){
-        for(Note note : availableNotes)
-            server.saveNote(note, findByName(currentNote.getCollectionName()).getServerAddress());
+        System.out.println("tried saving notes");
+        currentNote = server.saveNote(currentNote, currentNote.getHost());
     }
 
     /**
@@ -271,8 +269,8 @@ public class NoteBackend {
     public ObservableList<Note> searchFilterList(String s) {
         if (!s.isBlank()) {
             data = FXCollections.observableArrayList(availableNotes.stream()
-                    .filter(note -> note.getName().toLowerCase().contains(s)
-                            || note.getContent().contains(s.toLowerCase())).toList());
+                    .filter(note -> note.getName().toLowerCase().contains(s.toLowerCase())
+                            || note.getContent().toLowerCase().contains(s.toLowerCase())).toList());
         }
         return data;
     }

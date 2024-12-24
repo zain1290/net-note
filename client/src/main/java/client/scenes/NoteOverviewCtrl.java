@@ -21,7 +21,6 @@ import client.subject.FiveSecSubject;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -37,18 +36,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
-
 public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private final MainCtrl mainCtrl;
     private final FiveSecSubject scheduler;
     final NoteBackend backend;
-
-    protected Note currentNote;
-
-    protected ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
-
-    private FiveSecSubject syncEventGenerator;
 
     @FXML
     private WebView noteMarkdown;
@@ -161,22 +153,19 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      * Adds listeners to observe changes in the note content and name fields.
      * Updates the WebView and the current note's content and name whenever the text changes.
      */
-    public void editNoteFunctionality() {
+    public void editNoteFunctionality() {;
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
             noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
             backend.changeCurrentNoteContent(newValue);
         });
-
         // Add listener to update current note name when TextField content changes
         noteName.textProperty().addListener((observable, oldValue, newValue) -> {
             backend.changeCurrentNoteName(newValue);
         });
-
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
             searchFilterList(newValue);
         });
-
         // Add a listener to the TableView's selection model to handle changes in the selected item
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
@@ -252,8 +241,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      * @param s The search string used to filter the notes. If the string is blank, all notes are displayed.
      */
     public void searchFilterList(String s) {
+        saveNote();
         refresh();
         table.setItems(backend.searchFilterList(s));
+        table.refresh();
     }
 
     public void readCollections(){
