@@ -1,10 +1,9 @@
 package client.scenes;
 
-import client.utils.ServerUtils;
+import client.scenesBackend.EditCollectionBackend;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -13,19 +12,11 @@ import javafx.stage.Modality;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.ResourceBundle;
 
 public class EditCollectionCtrl implements Initializable {
-
-    private final ServerUtils server;
     private final MainCtrl mainCtrl;
-
-    private List<CollectionMetadata> localNoteCollections = new ArrayList<>();
-    private CollectionMetadata currentCollectionMD;
-
-    private ObservableList<CollectionMetadata> data;
+    private final EditCollectionBackend backend;
 
     @FXML
     private TableView<CollectionMetadata> table;
@@ -42,9 +33,9 @@ public class EditCollectionCtrl implements Initializable {
 
 
     @Inject
-    public EditCollectionCtrl(ServerUtils server, MainCtrl mainCtrl) {
+    public EditCollectionCtrl(MainCtrl mainCtrl, EditCollectionBackend backend) {
         this.mainCtrl = mainCtrl;
-        this.server = server;
+        this.backend = backend;
 
     }
 
@@ -54,29 +45,36 @@ public class EditCollectionCtrl implements Initializable {
     }
 
     public void initializeCollections(ObservableList<CollectionMetadata> collectionMD){
-        System.out.println(mainCtrl.overviewCtrl.collectionMD);
-        data = FXCollections.observableArrayList();
-        data.setAll(mainCtrl.overviewCtrl.collectionMD);
-        table.setItems(data);
+        backend.setCollections(collectionMD);
+        refresh();
     }
 
+    public void refresh() {
+
+        serverC.textProperty().addListener(((observableValue, oldValue, newValue) -> {
+            String url = newValue + collectionC.getText();
+            statusC.setText(backend.collectionStatusHandler(url));
+        }));
+        collectionC.textProperty().addListener(((observableValue, oldValue, newValue) -> {
+            String url = serverC.getText() + newValue;
+            backend.collectionStatusHandler(url);
+        }));
+
+        table.setItems(backend.getCollections());
+        table.refresh();
+    }
 
     public void addCollection() {
         //needs to be implemented
     }
 
     public void deleteCollection() {
-        server.deleteCollection(currentCollectionMD);
-    }
-
-    public void refresh() {
-
+        // to be implemented
     }
 
     public void save(){
         try{
-            for(CollectionMetadata md : localNoteCollections)
-                server.addCollection(md);
+            // to be implemented
             mainCtrl.showOverview();
         }
         catch (ResponseStatusException e) {
@@ -84,7 +82,6 @@ public class EditCollectionCtrl implements Initializable {
             alert.initModality(Modality.APPLICATION_MODAL);
             alert.setContentText(e.getReason());
             alert.showAndWait();
-            return;
         }
     }
 

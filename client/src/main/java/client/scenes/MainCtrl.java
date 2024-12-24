@@ -30,7 +30,7 @@ public class MainCtrl {
     private AddNoteCtrl addCtrl;
     private Scene add;
 
-    private EditCollectionCtrl editCollectionCtrl;
+    EditCollectionCtrl editCollectionCtrl;
     private Scene editCollection;
 
     public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> overview,
@@ -57,12 +57,14 @@ public class MainCtrl {
     public void showOverview() {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
+        primaryStage.setResizable(true);
         overviewCtrl.refresh();
     }
 
     public void showAdd() {
         primaryStage.setTitle("New Note");
         primaryStage.setScene(add);
+        primaryStage.setResizable(false);
         addCtrl.backend.setCollection(overviewCtrl.backend.getAddMD());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }
@@ -70,5 +72,7 @@ public class MainCtrl {
     public void showEdit() {
         primaryStage.setTitle("Edit Collection");
         primaryStage.setScene(editCollection);
+        primaryStage.setResizable(false);
+        editCollectionCtrl.initializeCollections(overviewCtrl.backend.getCollectionMD());
     }
 }

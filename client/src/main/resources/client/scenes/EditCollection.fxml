@@ -12,7 +12,7 @@
 <?import javafx.scene.shape.Line?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="284.0" prefWidth="553.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.EditCollectionCtrl">
+<AnchorPane maxHeight="284.0" maxWidth="553.0" minHeight="284.0" minWidth="553.0" prefHeight="284.0" prefWidth="553.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.EditCollectionCtrl">
     <children>
         <SplitPane dividerPositions="0.3295947901591895" prefHeight="283.0" prefWidth="554.0">
             <items>
