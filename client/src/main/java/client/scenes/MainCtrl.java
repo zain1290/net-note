@@ -42,7 +42,6 @@ public class MainCtrl {
         this.overview = new Scene(overview.getValue());
 
         primaryStage.setOnCloseRequest(event -> {
-            System.out.println("System is closing");
             this.overviewCtrl.writeCollections();
         });
 

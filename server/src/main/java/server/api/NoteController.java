@@ -74,7 +74,6 @@ public class NoteController {
             return ResponseEntity.badRequest().build();
         if (isInDB(note.getName(), name))
             return ResponseEntity.status(403).build();
-        System.out.println("tried looking for a collection");
         Note saved = repo.saveAndFlush(note);
         return ResponseEntity.ok(saved);
     }
@@ -124,7 +123,6 @@ public class NoteController {
         if(!collectionController.exists(name))
             return ResponseEntity.status(410).build();
         List<Note> notes = repo.getAllByCollectionName(name);
-        System.out.println(notes);
         return ResponseEntity.ok(notes);
     }
 

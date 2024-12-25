@@ -176,7 +176,6 @@ public class NoteBackend {
     }
 
     public void writeCollections() throws IOException {
-        System.out.println("tried writing");
         handler.write(collectionMD);
     }
 
@@ -195,8 +194,6 @@ public class NoteBackend {
         }
         boolean result = false;
         //Get notes from server and open the first, if the server's empty, add an Untitled Note automatically and open that
-        System.out.println("tried fetching notes");
-        //System.out.println(collectionMD);
         if(currentMD == null)
             availableNotes = FXCollections.observableArrayList(server.getAllNotes(collectionMD));
         else
@@ -214,9 +211,6 @@ public class NoteBackend {
 
         if (availableNotes == null || availableNotes.isEmpty()) {
             try {
-                System.out.println("tried adding note");
-                System.out.println(currentMD);
-                System.out.println(defaultMD);
                 if(currentMD == null){
                     server.addNote(new Note("Untitled Note"), defaultMD);
                 }
@@ -232,27 +226,18 @@ public class NoteBackend {
                 alert.showAndWait();
                 return result;
             }
-            System.out.println("tried getting notes again");
             if(currentMD == null){
-                System.out.println("no current collection");
                 availableNotes = FXCollections.observableArrayList(server.getAllNotes(collectionMD));
             }
             else{
                 availableNotes = FXCollections.observableArrayList(server.getNotesCollection(currentMD));
-                System.out.println("yes current collection");
             }
         }
-        System.out.println("Available Notes:");
-        System.out.println(availableNotes);
         if(currentNote == null || !availableNotes.contains(currentNote)) {
             currentNote = availableNotes.getFirst();
         }
 
         data = FXCollections.observableArrayList(availableNotes);
-
-        //If the note is assigned a collection, then that collection should show up as selected for this note
-        System.out.println("tried selecting appropriate collection based on note\n\n");
-        //System.out.println(currentNote);
 
         return result;
     }
@@ -279,7 +264,6 @@ public class NoteBackend {
     }
 
     public void saveNote(){
-        System.out.println("tried saving current note");
         currentNote = server.saveNote(currentNote, currentNote.getHost());
     }
 
@@ -299,9 +283,6 @@ public class NoteBackend {
     }
 
     public void selectCollection(String oldValue, String newValue) {
-        System.out.println("This the Collection View change");
-        System.out.println(oldValue);
-        System.out.println(newValue);
         if(newValue.equals("All") && !oldValue.equals(newValue))
             currentMD = null;
         else
@@ -326,7 +307,6 @@ public class NoteBackend {
                     server.addCollection(newCollection);
                     newCollection.setDefault(true);
                     defaultMD = newCollection;
-                    System.out.println(collectionMD.getClass());
                     collectionMD.add(newCollection);
                     break;
                 }
@@ -381,7 +361,6 @@ public class NoteBackend {
                 server.addCollection(newCollection);
                 newCollection.setDefault(true);
                 defaultMD = newCollection;
-                System.out.println(collectionMD.getClass());
                 collectionMD.add(newCollection);
             }
             catch (ResponseStatusException e){

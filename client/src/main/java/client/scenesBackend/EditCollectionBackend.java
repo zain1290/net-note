@@ -147,8 +147,6 @@ public class EditCollectionBackend {
                 unsavedMD.remove(currentIndex-collectionMD.size());
                 collectionMD.add(newCollection);
             }
-            System.out.println(collectionMD);
-
         }
     }
 
@@ -172,14 +170,12 @@ public class EditCollectionBackend {
     }
 
     public void deleteCollection() {
-        System.out.println("entered");
         if(currentIndex >=0){
             if(currentIndex < collectionMD.size())
                 collectionMD.remove(currentIndex);
             else
                 unsavedMD.remove(currentIndex-collectionMD.size());
         }
-        System.out.println("exited");
     }
 
     public void makeDefault() {
@@ -202,11 +198,7 @@ public class EditCollectionBackend {
      * @return true if button should be enabled, false otherwise
      */
     public boolean enableMKDF(String localTitle, String host, String serverName) {
-        System.out.println("make default");
-        System.out.println(currentIndex);
-        System.out.println(currentCollectionMD);
         return currentIndex<collectionMD.size() && currentIndex>=0;
-
     }
 
     /**

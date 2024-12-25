@@ -113,9 +113,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             noDefaultCollection();
             initializeChoiceBoxes();
         }
-        System.out.println(backend.findByName(backend.getCurrentNote().getHost(),
-                backend.getCurrentNote().getCollectionName()).getLocalName());
 
+        //If the note is assigned a collection, then that collection should show up as selected for this note
         collectionChoice.getSelectionModel().select(
                 backend.findByName(backend.getCurrentNote().getHost(),
                         backend.getCurrentNote().getCollectionName()).getLocalName());
@@ -188,14 +187,11 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
         collectionChoice.setOnAction((event) -> {
-            System.out.println("entered collectionChoice listener");
             int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
-            System.out.println(selectedIndex);
             backend.changeCollectionOfNote(selectedIndex);
         });
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            System.out.println(oldValue + " "+ newValue);
             if(newValue != null && oldValue!=null) {
                 if (newValue.equals("Edit Collections")) {
                     mainCtrl.showEdit();
@@ -274,8 +270,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         try{
             backend.readCollections();
         } catch (IOException e) {
-            System.out.println(e.getMessage());
-            System.out.println(e.getStackTrace());
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
             alert.setContentText("Error encountered while getting your collections.\n" +
@@ -289,8 +283,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             backend.writeCollections();
         }
         catch (IOException e) {
-            System.out.println(e.getMessage());
-            System.out.println(e.getStackTrace());
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
             alert.setContentText("Error encountered while saving your collections.\n" +

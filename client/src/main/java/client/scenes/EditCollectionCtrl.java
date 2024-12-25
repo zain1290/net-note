@@ -116,7 +116,6 @@ public class EditCollectionCtrl implements Initializable {
         alert.showAndWait();
         if(alert.getResult().equals(ButtonType.OK)){
             try{
-                System.out.println("yes delete");
                 backend.deleteCollection();
             }
             catch (Exception e){

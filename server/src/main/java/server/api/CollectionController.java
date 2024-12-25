@@ -69,7 +69,6 @@ public class CollectionController {
             return ResponseEntity.status(410).build();
         Collection c = repo.findByName(name).get();
         c.setName(newName);
-        //c.setNotes(notes);
         c = repo.saveAndFlush(c);
         return ResponseEntity.ok(c);
     }
