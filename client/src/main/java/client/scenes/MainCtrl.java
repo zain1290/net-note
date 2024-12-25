@@ -15,6 +15,8 @@
  */
 package client.scenes;
 
+import commons.CollectionMetadata;
+import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -59,6 +61,16 @@ public class MainCtrl {
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
         overviewCtrl.refresh();
+    }
+
+    public void editToOverview(ObservableList<CollectionMetadata> collectionMD){
+        primaryStage.setTitle("NetNote");
+        primaryStage.setScene(overview);
+        primaryStage.setResizable(true);
+        overviewCtrl.backend.setCollectionMD(collectionMD);
+        overviewCtrl.initializeChoiceBoxes();
+        overviewCtrl.refresh();
+
     }
 
     public void showAdd() {
