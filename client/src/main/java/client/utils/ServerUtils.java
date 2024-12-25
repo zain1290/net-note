@@ -63,7 +63,6 @@ public class ServerUtils {
 				.body(new ParameterizedTypeReference<>() {});
 	}
 
-	// TODO Think again
 	/**
 	 * Creates a request to the server to add a note to the specified collection.
 	 * @param note the specified note
@@ -74,7 +73,7 @@ public class ServerUtils {
 		String server = md.getServerAddress();
 		String name = md.getServerName();
 		note.setCollectionName(name);
-		System.out.println("client-serverutils: sending add request");
+		note.setHost(server);
         return client.post()
                         .uri(server+"api/notes/collection/"+name)
                         .accept(MediaType.APPLICATION_JSON)
@@ -95,7 +94,7 @@ public class ServerUtils {
 	 * @param server Address of the server
 	 */
 	public void deleteNote(Note note, String server) {
-		Long id = note.getId();
+		long id = note.getId();
 		ResponseEntity<Void> ignore = client.delete()
 				.uri(server+"api/notes/delete/"+id)
 				.accept(MediaType.APPLICATION_JSON)
@@ -180,8 +179,7 @@ public class ServerUtils {
 		return true;
 	}
 
-	//TODO I am not sure if this how we are gonna be getting the collections from the database as not everyone has every collection
-	// TODO This warning looks scary
+
 	/**
 	 * Creates a GET request for all the notes of all the available collections on the server.
 	 * @param mdList List of all collections (its metadata) that user has access to.
@@ -198,8 +196,8 @@ public class ServerUtils {
 					.retrieve()
 					.onStatus(statusHandler.isBad(),
 							statusHandler.invalidNoteName())
-					//.onStatus(statusHandler.isNotFound(),
-					//		statusHandler.noteNotFound())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.noteNotFound())
 					.onStatus(statusHandler.violatesConstraints(),
 							statusHandler.sameNoteName())
 					.body(new ParameterizedTypeReference<>() {}));
@@ -248,6 +246,27 @@ public class ServerUtils {
 				.onStatus(statusHandler.violatesConstraints(),
 						statusHandler.sameCollectionName())
 				.toBodilessEntity();
+	}
+
+	/**
+	 * Checks if a collection already exists
+	 * @param md metadata of the collection
+	 * @return true if exists, false otherwise
+	 */
+	public boolean checkCollection(CollectionMetadata md){
+		String server = md.getServerAddress();
+		String name = md.getServerName();
+		return client.get()
+				.uri(server+"api/collections/exists/"+name)
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.onStatus(statusHandler.isBad(),
+						statusHandler.invalidNoteName())
+				.onStatus(statusHandler.isNotFound(),
+						statusHandler.collectionNotFound())
+				.onStatus(statusHandler.violatesConstraints(),
+						statusHandler.sameCollectionName())
+				.body(Boolean.class);
 	}
 
 	/**
