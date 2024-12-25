@@ -29,6 +29,7 @@ public class NoteBackend {
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
+    private int index;
 
     private ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
     private CollectionMetadata currentMD = null;
@@ -75,9 +76,9 @@ public class NoteBackend {
         return collectionMD;
     }
 
-//    public void setCollectionMD(ObservableList<CollectionMetadata> collectionMD) {
-//        this.collectionMD = collectionMD;
-//    }
+    public void setCollectionMD(ObservableList<CollectionMetadata> collectionMD) {
+        this.collectionMD = FXCollections.observableArrayList(collectionMD);
+    }
 
     public CollectionMetadata getCurrentMD() {
         return currentMD;
@@ -111,13 +112,15 @@ public class NoteBackend {
     //// FINDER METHODS
 
     /**
-     * Finds metadata of some collection by its server name
-     * @param name server name of the collection
+     * Finds metadata of some collection by its host address and server name.
+     * It turns out that simply server name is not enough.
+     * @param host host address of the collection
+     * @param serverName server name of the collection
      * @return on success, return metadata
      */
-    public CollectionMetadata findByName(String name){
+    public CollectionMetadata findByName(String host, String serverName){
         Optional<CollectionMetadata> res = collectionMD.stream().
-                filter(md -> md.getServerName().equals(name)).
+                filter(md -> md.getServerAddress().equals(host) && md.getServerName().equals(serverName)).
                 findFirst();
         return res.orElseGet(this::onMetadataNotFound);
     }
@@ -129,6 +132,12 @@ public class NoteBackend {
         return res.orElseGet(this::onMetadataNotFound);
     }
 
+    /**
+     * IT SHOULD NEVER COME TO THIS!
+     * A method "handling" the case when the correct collection was not found.
+     * Was also supposed to get an error message to the user, but it was decided unnecessary.
+     * @return null
+     */
     public CollectionMetadata onMetadataNotFound() {
 //        var alert = new Alert(Alert.AlertType.ERROR);
 //        alert.initModality(Modality.APPLICATION_MODAL);
@@ -176,25 +185,31 @@ public class NoteBackend {
 
     /**
      * refresh from Note server
+     * @return if the default collection was created (used for notifying the user)
      */
-    public void refresh() {
+    public boolean refresh() {
+        if(currentNote == null || findByName(currentNote.getHost(),
+                currentNote.getCollectionName())==null){
+            currentMD = null;
+            currentNote = null;
+        }
+        boolean result = false;
         //Get notes from server and open the first, if the server's empty, add an Untitled Note automatically and open that
         System.out.println("tried fetching notes");
-        System.out.println(collectionMD);
+        //System.out.println(collectionMD);
         if(currentMD == null)
             availableNotes = FXCollections.observableArrayList(server.getAllNotes(collectionMD));
         else
             availableNotes = FXCollections.observableArrayList(server.getNotesCollection(currentMD));
 
-        if(defaultMD == null){
-            if(!collectionMD.isEmpty()){
-                for(CollectionMetadata md: collectionMD)
-                    if(md.isDefault())
-                        defaultMD = md;
-            }
-            else{
-                noDefaultCollection();
-            }
+        if(!collectionMD.isEmpty()){
+            for(CollectionMetadata md: collectionMD)
+                if(md.isDefault())
+                    defaultMD = md;
+        }
+        else{
+            noDefaultCollection();
+            result = true;
         }
 
         if (availableNotes == null || availableNotes.isEmpty()) {
@@ -207,12 +222,15 @@ public class NoteBackend {
                 }
                 else
                     server.addNote(new Note("Untitled Note"), currentMD);
-            } catch (ResponseStatusException e) {
+            }
+            // Since we deal with an empty collection, I believe this block will never be used.
+            // This should be (re)moved because it's frontend inside a logic class.
+            catch (ResponseStatusException e) {
                 var alert = new Alert(Alert.AlertType.ERROR);
                 alert.initModality(Modality.APPLICATION_MODAL);
                 alert.setContentText(e.getMessage());
                 alert.showAndWait();
-                return;
+                return result;
             }
             System.out.println("tried getting notes again");
             if(currentMD == null){
@@ -226,23 +244,24 @@ public class NoteBackend {
         }
         System.out.println("Available Notes:");
         System.out.println(availableNotes);
-        if(!availableNotes.contains(currentNote) || currentNote == null) {
+        if(currentNote == null || !availableNotes.contains(currentNote)) {
             currentNote = availableNotes.getFirst();
         }
 
         data = FXCollections.observableArrayList(availableNotes);
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
-        System.out.println("tried selecting appropriate collection based on note");
-        System.out.println(currentNote);
+        System.out.println("tried selecting appropriate collection based on note\n\n");
+        //System.out.println(currentNote);
 
+        return result;
     }
 
     /**
      * Deletes the current Note.
      */
     public void deleteNote() {
-        server.deleteNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
+        server.deleteNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
     /**
@@ -250,7 +269,7 @@ public class NoteBackend {
      * @param selectedIndex index of the new selected collection in the list.
      */
     public void changeCollectionOfNote(int selectedIndex) {
-        CollectionMetadata oldCollection = findByName(currentNote.getCollectionName());
+        CollectionMetadata oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
         if(selectedIndex >= 0 && selectedIndex < collectionMD.size()) {
             CollectionMetadata selectedCollection = collectionMD.get(selectedIndex);
             //Change the note's collection to the selected collection
@@ -260,7 +279,7 @@ public class NoteBackend {
     }
 
     public void saveNote(){
-        System.out.println("tried saving notes");
+        System.out.println("tried saving current note");
         currentNote = server.saveNote(currentNote, currentNote.getHost());
     }
 
@@ -287,8 +306,7 @@ public class NoteBackend {
             currentMD = null;
         else
             currentMD = findByLocalName(newValue);
-        currentNote = server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
-        refresh();
+        currentNote = server.saveNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
     //// CREATE UNTIL SUCCESSFUL
@@ -300,9 +318,9 @@ public class NoteBackend {
     private void tryDefaultCollectionUntilSuccess() {
         int iterator = 1;
         while(true){
-            // TODO what if the host is not localhost:8080 anymore?
+            // TODO what if the "main" host is not localhost:8080 anymore?
             CollectionMetadata newCollection = new CollectionMetadata("Default Collection-"+iterator,
-                    "default-"+iterator, "http://localhost:8080/");
+                    "http://localhost:8080/", "default-"+iterator);
             if(findByLocalName("Default Collection-"+iterator)==null){
                 try{
                     server.addCollection(newCollection);
@@ -331,7 +349,7 @@ public class NoteBackend {
     public SimpleStringProperty namingNotes(TableColumn.CellDataFeatures<Note, String> n) {
         Note note = n.getValue();
         if(findNoteByName(note.getName()).getValue())
-            return new SimpleStringProperty(findByName(currentNote.getCollectionName()).getLocalName()
+            return new SimpleStringProperty(findByName(note.getHost(), note.getCollectionName()).getLocalName()
                     +"/"+note.getName());
         else
             return new SimpleStringProperty(note.getName());
@@ -346,16 +364,18 @@ public class NoteBackend {
      * Saves the note to the server every five seconds.
      */
     public void onFiveSec() {
-        currentNote = server.saveNote(currentNote, findByName(currentNote.getCollectionName()).getServerAddress());
+        CollectionMetadata md = findByName(currentNote.getHost(), currentNote.getCollectionName());
+        if(md!=null)
+            currentNote = server.saveNote(currentNote, md.getServerAddress());
     }
 
     /**
      * Creates a default collection if no collection is available, and notifies the user.
      */
     private void noDefaultCollection() {
-        // TODO what if the host is not localhost:8080 anymore?
-        CollectionMetadata newCollection = new CollectionMetadata("Default Collection", "default",
-                "http://localhost:8080/");
+        // TODO what if the "main" host is not localhost:8080 anymore?
+        CollectionMetadata newCollection = new CollectionMetadata("Default Collection", "http://localhost:8080/",
+                "default");
         if(findByLocalName("Default Collection")==null){
             try{
                 server.addCollection(newCollection);

@@ -77,7 +77,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         nameCol.setCellValueFactory(backend::namingNotes);
         scheduler.addObserver(this);
         scheduler.start();
+        initializeChoiceBoxes();
         refresh();
+        collectionViewEdit.getSelectionModel().select("All");
         editNoteFunctionality();
     }
 
@@ -91,7 +93,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         collectionViewEdit.getItems().addFirst("All");
         collectionViewEdit.getItems().add("Edit Collections");
-
         collectionViewEdit.getSelectionModel().select("All");
     }
 
@@ -108,10 +109,16 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      * refresh from Note server
      */
     public void refresh() {
-        backend.refresh();
-        initializeChoiceBoxes();
+        if(backend.refresh()){
+            noDefaultCollection();
+            initializeChoiceBoxes();
+        }
+        System.out.println(backend.findByName(backend.getCurrentNote().getHost(),
+                backend.getCurrentNote().getCollectionName()).getLocalName());
+
         collectionChoice.getSelectionModel().select(
-                backend.findByName(backend.getCurrentNote().getCollectionName()).getLocalName());
+                backend.findByName(backend.getCurrentNote().getHost(),
+                        backend.getCurrentNote().getCollectionName()).getLocalName());
 
         noteContent.setText(backend.getCurrentNote().getContent());
         noteName.setText(backend.getCurrentNote().getName());
@@ -173,20 +180,30 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                 noteContent.setText(backend.getCurrentNote().getContent());
                 noteName.setText(backend.getCurrentNote().getName());
                 noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
+                collectionChoice.getSelectionModel().select(
+                        backend.findByName(backend.getCurrentNote().getHost(),
+                                backend.getCurrentNote().getCollectionName()).getLocalName());
             }
         });
 
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
         collectionChoice.setOnAction((event) -> {
+            System.out.println("entered collectionChoice listener");
             int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
+            System.out.println(selectedIndex);
             backend.changeCollectionOfNote(selectedIndex);
         });
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            System.out.println(oldValue + " "+ newValue);
             if(newValue != null && oldValue!=null) {
                 if (newValue.equals("Edit Collections")) {
                     mainCtrl.showEdit();
                     collectionViewEdit.getSelectionModel().select(oldValue);
+                }
+                else if(newValue.equals("All")){
+                    backend.setCurrentMD(null);
+                    refresh();
                 }
                 else{
                     backend.selectCollection(oldValue, newValue);
@@ -196,6 +213,12 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         });
     }
 
+    /**
+     * IT SHOULD NEVER COME TO THIS!
+     * A supposed error provider for not finding some collection.
+     * It is considered that enough safeguards were put in place to avoid this at all.
+     * @return ignore the return
+     */
     private CollectionMetadata onMetadataNotFound() {
         var alert = new Alert(Alert.AlertType.ERROR);
         alert.initModality(Modality.APPLICATION_MODAL);
