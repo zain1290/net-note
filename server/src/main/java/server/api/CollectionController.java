@@ -24,7 +24,7 @@ public class CollectionController {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if(!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         return ResponseEntity.ok(repo.findByName(name).get());
     }
 
@@ -66,7 +66,7 @@ public class CollectionController {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if (!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         Collection c = repo.findByName(name).get();
         c.setName(newName);
         //c.setNotes(notes);
@@ -84,7 +84,7 @@ public class CollectionController {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if (!exists(name))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         Collection c = repo.findByName(name).get();
         repo.delete(c);
         return ResponseEntity.ok(c);

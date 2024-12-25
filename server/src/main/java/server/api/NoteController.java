@@ -90,7 +90,7 @@ public class NoteController {
         if(id<0 || isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
         if (!repo.existsById(id))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         repo.saveAndFlush(note);
         return ResponseEntity.ok(note);
     }
@@ -105,7 +105,7 @@ public class NoteController {
         if(id<0)
             return ResponseEntity.badRequest().build();
         if (!repo.existsById(id))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         Note note = repo.findById(id).get();
         repo.delete(note);
         repo.flush();
@@ -122,7 +122,7 @@ public class NoteController {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if(!collectionController.exists(name))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         List<Note> notes = repo.getAllByCollectionName(name);
         System.out.println(notes);
         return ResponseEntity.ok(notes);

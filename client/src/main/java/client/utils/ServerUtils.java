@@ -50,17 +50,24 @@ public class ServerUtils {
 	public List<Note> getNotesCollection(CollectionMetadata md) {
 		String server = md.getServerAddress();
 		String name = md.getServerName();
-		return client.get()
-				.uri(server+"api/notes/getc/"+name)
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.noteNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameNoteName())
-				.body(new ParameterizedTypeReference<>() {});
+		try{
+			return client.get()
+					.uri(server+"api/notes/getc/"+name)
+					.accept(MediaType.APPLICATION_JSON)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.noteNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.unknownServerProblem())
+					.body(new ParameterizedTypeReference<>() {});
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+		return List.of();
 	}
 
 	/**
@@ -74,18 +81,25 @@ public class ServerUtils {
 		String name = md.getServerName();
 		note.setCollectionName(name);
 		note.setHost(server);
-        return client.post()
-                        .uri(server+"api/notes/collection/"+name)
-                        .accept(MediaType.APPLICATION_JSON)
-                        .body(note)
-                        .retrieve()
-                        .onStatus(statusHandler.isBad(),
-                                statusHandler.invalidNoteName())
-                        .onStatus(statusHandler.isNotFound(),
-                                statusHandler.noteNotFound())
-                        .onStatus(statusHandler.violatesConstraints(),
-                                statusHandler.sameNoteName())
-                        .body(Note.class);
+		try{
+			return client.post()
+					.uri(server+"api/notes/collection/"+name)
+					.accept(MediaType.APPLICATION_JSON)
+					.body(note)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.noteNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.sameNoteName())
+					.body(Note.class);
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+		return note;
 	}
 
 	/**
@@ -95,17 +109,24 @@ public class ServerUtils {
 	 */
 	public void deleteNote(Note note, String server) {
 		long id = note.getId();
-		ResponseEntity<Void> ignore = client.delete()
-				.uri(server+"api/notes/delete/"+id)
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.noteNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameNoteName())
-				.toBodilessEntity();
+		try{
+			ResponseEntity<Void> ignore = client.delete()
+					.uri(server+"api/notes/delete/"+id)
+					.accept(MediaType.APPLICATION_JSON)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.noteNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.unknownServerProblem())
+					.toBodilessEntity();
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+
 	}
 
 	/**
@@ -115,18 +136,25 @@ public class ServerUtils {
 	 * @return the new version of the {@code Note}.
 	 */
 	public Note saveNote(Note note, String server) {
-        return client.put()
-                .uri(server+"api/notes/edit/")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(note)
-                .retrieve()
-                .onStatus(statusHandler.isBad(),
-                        statusHandler.invalidNoteName())
-                .onStatus(statusHandler.isNotFound(),
-                        statusHandler.noteNotFound())
-                .onStatus(statusHandler.violatesConstraints(),
-                        statusHandler.sameNoteName())
-                .body(new ParameterizedTypeReference<>(){});
+		try{
+			return client.put()
+					.uri(server+"api/notes/edit/")
+					.contentType(MediaType.APPLICATION_JSON)
+					.body(note)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.noteNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.sameNoteName())
+					.body(new ParameterizedTypeReference<>(){});
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+		return note;
 	}
 
 	/**
@@ -145,17 +173,14 @@ public class ServerUtils {
 			deleteNote(note, oldServer);
 			finalNote = addNote(note, newServerMD);
 		} catch (Exception e) {
-			// TODO create an exception for refusing operation
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
 			try{
 				finalNote = addNote(note, oldServerMD);
-			} catch (Exception ex) {
-
-			}
+			} catch (Exception ex) {}
 			try{
 				deleteNote(note, newServer);
-			} catch (Exception ex) {
-
-			}
+			} catch (Exception ex) {}
 		}
 		return finalNote;
 	}
@@ -186,25 +211,32 @@ public class ServerUtils {
 	 * @return list of collections from the server
 	 */
 	public List<Note> getAllNotes(List<CollectionMetadata> mdList) {
-		ArrayList<Note> notes = new ArrayList<>();
-		for(CollectionMetadata md : mdList){
-			String server = md.getServerAddress();
-			String name = md.getServerName();
-			List<Note> temp = List.of(client.get()
-					.uri(server+"api/notes/getc/"+name)
-					.accept(MediaType.APPLICATION_JSON)
-					.retrieve()
-					.onStatus(statusHandler.isBad(),
-							statusHandler.invalidNoteName())
-					.onStatus(statusHandler.isNotFound(),
-							statusHandler.noteNotFound())
-					.onStatus(statusHandler.violatesConstraints(),
-							statusHandler.sameNoteName())
-					.body(new ParameterizedTypeReference<>() {}));
-			if(temp!=null)
-				notes.addAll(temp);
+		try{
+			ArrayList<Note> notes = new ArrayList<>();
+			for(CollectionMetadata md : mdList){
+				String server = md.getServerAddress();
+				String name = md.getServerName();
+				List<Note> temp = List.of(client.get()
+						.uri(server+"api/notes/getc/"+name)
+						.accept(MediaType.APPLICATION_JSON)
+						.retrieve()
+						.onStatus(statusHandler.isBad(),
+								statusHandler.invalidCollectionName())
+						.onStatus(statusHandler.isNotFound(),
+								statusHandler.collectionNotFound())
+						.onStatus(statusHandler.violatesConstraints(),
+								statusHandler.unknownServerProblem())
+						.body(new ParameterizedTypeReference<>() {}));
+				if(temp!=null)
+					notes.addAll(temp);
+			}
+			return notes;
 		}
-		return notes;
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+		return List.of();
 	}
 
 	/**
@@ -213,81 +245,110 @@ public class ServerUtils {
 	 * @return in case of success, returns the returned added collection.
 	 */
 	public String addCollection(CollectionMetadata md){
-		String server = md.getServerAddress();
-		return client.post()
-				.uri(server+"api/collections/save_new/"+md.getServerName())
-				.accept(MediaType.APPLICATION_JSON)
-				.body(md.getServerName())
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidCollectionName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.body(String.class);
+		try{
+			String server = md.getServerAddress();
+			return client.post()
+					.uri(server+"api/collections/save_new/"+md.getServerName())
+					.accept(MediaType.APPLICATION_JSON)
+					.body(md.getServerName())
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidCollectionName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.collectionNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.sameCollectionName())
+					.body(String.class);
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+		return md.getServerName();
 	}
 
 	/**
+	 * UNUSED, FOR REMOVAL (we never really delete collections)
 	 * Deletes a collection that is already in the database with a new version of it.
 	 * @param md Metadata of a collection that is already in the database.
 	 */
 	public void deleteCollection(CollectionMetadata md) {
-		String server = md.getServerAddress();
-		String name = md.getServerName();
-		ResponseEntity<Void> ignore = client.delete()
-				.uri(server+"api/collections/delete/"+name)
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.toBodilessEntity();
+		try{
+			String server = md.getServerAddress();
+			String name = md.getServerName();
+			ResponseEntity<Void> ignore = client.delete()
+					.uri(server+"api/collections/delete/"+name)
+					.accept(MediaType.APPLICATION_JSON)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.collectionNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.sameCollectionName())
+					.toBodilessEntity();
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
 	}
 
 	/**
+	 *
 	 * Checks if a collection already exists
 	 * @param md metadata of the collection
 	 * @return true if exists, false otherwise
 	 */
 	public boolean checkCollection(CollectionMetadata md){
-		String server = md.getServerAddress();
-		String name = md.getServerName();
-		return client.get()
-				.uri(server+"api/collections/exists/"+name)
-				.accept(MediaType.APPLICATION_JSON)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.body(Boolean.class);
+		try{
+			String server = md.getServerAddress();
+			String name = md.getServerName();
+			return client.get()
+					.uri(server+"api/collections/exists/"+name)
+					.accept(MediaType.APPLICATION_JSON)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.collectionNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.unknownServerProblem())
+					.body(Boolean.class);
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
+		return false;
 	}
 
 	/**
+	 * UNUSED, FOR REMOVAL (collection's path should not change, and it has no other parameters)
 	 * Replaces a {@code Collection} that is already in the database with a new version of it.
 	 * @param md Metadata of the collection to be edited.
 	 * @param notes Notes to be edited in the collection.
 	 */
 	public void editCollection(CollectionMetadata md, List<Note> notes) {
-		String server = md.getServerAddress();
-		String name = md.getServerName();
-		ResponseEntity<Void> ignore = client.put()
-				.uri(server+"api/collections/edit/"+name)
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(notes)
-				.retrieve()
-				.onStatus(statusHandler.isBad(),
-						statusHandler.invalidNoteName())
-				.onStatus(statusHandler.isNotFound(),
-						statusHandler.collectionNotFound())
-				.onStatus(statusHandler.violatesConstraints(),
-						statusHandler.sameCollectionName())
-				.toBodilessEntity();
+		try{
+			String server = md.getServerAddress();
+			String name = md.getServerName();
+			ResponseEntity<Void> ignore = client.put()
+					.uri(server+"api/collections/edit/"+name)
+					.contentType(MediaType.APPLICATION_JSON)
+					.body(notes)
+					.retrieve()
+					.onStatus(statusHandler.isBad(),
+							statusHandler.invalidNoteName())
+					.onStatus(statusHandler.isNotFound(),
+							statusHandler.collectionNotFound())
+					.onStatus(statusHandler.violatesConstraints(),
+							statusHandler.sameCollectionName())
+					.toBodilessEntity();
+		}
+		catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException)
+				statusHandler.failedConnection();
+		}
 	}
 }

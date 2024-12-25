@@ -30,7 +30,7 @@
 
 <h4>*Collections*</h4>
 - The collections will be a server side object with a list of note ids.
-- The local config file will have the collection url which you can give whatever name you want.
+- The local config file will have the collectionName url which you can give whatever name you want.
 
 <h4>*Auto saving:*</h4>
 - The application saves every 5 seconds, even while typing. this makes the cursor go back to the start. This might be fixable by using multiple refresh functions.
