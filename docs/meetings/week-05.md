@@ -1,8 +1,8 @@
 | Key          | Value                                                                   |
 |--------------|-------------------------------------------------------------------------|
-| Date         | 3 December 2024                                                         |
+| Date         | 18 December 2024                                                        |
 | Time         | Starting 14:45                                                          |
-| Location     | Drebbelweg PC Hall 1                                                    |
+| Location     | Drebbelweg PC Hall 1 & Online                                           |
 | Chair        | Klaus Preining                                                          |
 | Minute Taker | Flint Broer                                                             |
 | Attendees    | Marko Jevtić<br/>Fiodar Prystauka<br/>Yixiang Cai Zhou<br/>Zain Qureshi |
