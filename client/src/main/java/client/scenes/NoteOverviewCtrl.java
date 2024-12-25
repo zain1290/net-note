@@ -278,6 +278,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         }
     }
 
+    /**
+     * At the close request, writes collections into a file.
+     */
     public void writeCollections(){
         try{
             backend.writeCollections();

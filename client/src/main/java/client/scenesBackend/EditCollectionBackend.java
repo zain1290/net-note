@@ -169,6 +169,9 @@ public class EditCollectionBackend {
         }
     }
 
+    /**
+     * Deletes the current collections.
+     */
     public void deleteCollection() {
         if(currentIndex >=0){
             if(currentIndex < collectionMD.size())
@@ -178,6 +181,9 @@ public class EditCollectionBackend {
         }
     }
 
+    /**
+     * Makes the current collection default.
+     */
     public void makeDefault() {
         int index = currentIndex;
         for(int i=0; i<collectionMD.size(); i++){
@@ -250,6 +256,10 @@ public class EditCollectionBackend {
         return enableSave(localTitle, host, serverName) || currentIndex<0;
     }
 
+    /**
+     * Decides if the warning of unsaved changes should be given to a user upon exiting.
+     * @return true if warning is deemed necessary, false otherwise
+     */
     public int warningExit(){
         if(!unsavedMD.isEmpty())
             return 0;
@@ -258,6 +268,9 @@ public class EditCollectionBackend {
 
     //// REFRESH
 
+    /**
+     * Refreshes the internal state of the controller.
+     */
     public void refresh(){
         currentIndex = -1;
         currentCollectionMD = null;
@@ -265,6 +278,9 @@ public class EditCollectionBackend {
 
     //// TRY UNTIL SUCCESS
 
+    /**
+     * Tries adding a new collection by different names, until it succeeds.
+     */
     public void tryAddingUntilSuccess(){
         int iter = 1;
         while(true){

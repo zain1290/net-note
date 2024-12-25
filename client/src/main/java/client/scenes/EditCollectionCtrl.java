@@ -56,6 +56,9 @@ public class EditCollectionCtrl implements Initializable {
         refresh();
     }
 
+    /**
+     * Refreshes the view!
+     */
     public void refresh() {
         backend.refresh();
 
@@ -98,6 +101,12 @@ public class EditCollectionCtrl implements Initializable {
 
     }
 
+    /**
+     * Decides whether the buttons should be unlocked or not.
+     * @param localTitle local title of the current collection
+     * @param host host address of the current collection
+     * @param serverName server name of the current collection
+     */
     private void enablingButtons(String localTitle, String host, String serverName) {
         makeDefaultButton.setDisable(!backend.enableMKDF(localTitle, host, serverName));
         saveButton.setDisable(!backend.enableSave(localTitle, host, serverName));
@@ -109,6 +118,9 @@ public class EditCollectionCtrl implements Initializable {
         refresh();
     }
 
+    /**
+     * Actions on clicking "Delete" button.
+     */
     public void deleteCollection() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
                 "The reference to the collection will be deleted.\n" +
@@ -128,11 +140,17 @@ public class EditCollectionCtrl implements Initializable {
         }
     }
 
+    /**
+     * Actions on pressing the "Make Default" button.
+     */
     public void makeDefault(){
         backend.makeDefault();
         refresh();
     }
 
+    /**
+     * Actions on pressing the "Save" button.
+     */
     public void save(){
         try{
             backend.saveCollection(titleC.getText(), serverC.getText(), collectionC.getText());
@@ -169,6 +187,9 @@ public class EditCollectionCtrl implements Initializable {
 
     }
 
+    /**
+     * Actions on clicking "Apply & Exit".
+     */
     public void ok(){
         if(backend.warningExit()==0){
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION,

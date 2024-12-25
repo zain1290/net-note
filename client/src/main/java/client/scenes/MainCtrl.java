@@ -62,6 +62,10 @@ public class MainCtrl {
         overviewCtrl.refresh();
     }
 
+    /**
+     * Transfers data from EditCollection to NoteOverview.
+     * @param collectionMD the list of "stable" collections.
+     */
     public void editToOverview(ObservableList<CollectionMetadata> collectionMD){
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);

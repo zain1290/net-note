@@ -125,6 +125,11 @@ public class NoteBackend {
         return res.orElseGet(this::onMetadataNotFound);
     }
 
+    /**
+     * Finds the collection by its local title.
+     * @param name local title of a collection
+     * @return the collection metadata, or (most probably) null if not found.
+     */
     private CollectionMetadata findByLocalName(String name) {
         Optional<CollectionMetadata> res = collectionMD.stream().
                 filter(md -> md.getLocalName().equals(name)).
@@ -282,6 +287,11 @@ public class NoteBackend {
         return data;
     }
 
+    /**
+     * Selects a given collection of notes in CollectionViewEdit choicebox.
+     * @param oldValue old collection
+     * @param newValue new collection
+     */
     public void selectCollection(String oldValue, String newValue) {
         if(newValue.equals("All") && !oldValue.equals(newValue))
             currentMD = null;
