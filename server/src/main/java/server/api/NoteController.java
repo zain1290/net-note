@@ -48,32 +48,18 @@ public class NoteController {
         return ResponseEntity.ok(repo.findById(id).get());
     }
 
-    /**
-     * Getter for a note by name.
-     * @param name name of the note to get
-     * @return If a note with a certain name exists,
-     * returns the response body with a name.
-     * Otherwise, returns a bad request.
-     */
-    @GetMapping("/get/{name}/")
-    public ResponseEntity<Note> getByName(
-            @PathVariable ("name") String name){
-        if(isNullOrEmpty(name))
-            return ResponseEntity.badRequest().build();
-        if(!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
-        return ResponseEntity.ok(repo.findByName(name).get());
-    }
+
 
     /**
-     * check if a note with a specific name already exists or not
+     * check if a note with a specific name already exists or not on the specific collection
      *
      * @param name name of note to check
+     * @param cname name of the collection
      * @return true or false
      */
-    @GetMapping("/exists/{name}")
-    public boolean isInDB(@PathVariable String name) {
-        return repo.existsByName(name);
+    @GetMapping("/exists/{name}/collection/{cname}")
+    public boolean isInDB(@PathVariable String name, @PathVariable String cname) {
+        return repo.existsByNameAndCollectionName(name, cname);
     }
 
     /**
@@ -86,8 +72,8 @@ public class NoteController {
     public ResponseEntity<Note> add(@PathVariable String name, @RequestBody Note note) {
         if(isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
-        if (isInDB(note.getName()))
-            return ResponseEntity.status(480).build();
+        if (isInDB(note.getName(), name))
+            return ResponseEntity.status(403).build();
         System.out.println("tried looking for a collection");
         Note saved = repo.saveAndFlush(note);
         return ResponseEntity.ok(saved);
@@ -136,7 +122,7 @@ public class NoteController {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if(!collectionController.exists(name))
-            return ResponseEntity.status(480).build();
+            return ResponseEntity.status(404).build();
         List<Note> notes = repo.getAllByCollectionName(name);
         System.out.println(notes);
         return ResponseEntity.ok(notes);

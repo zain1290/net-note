@@ -8,8 +8,14 @@ import java.util.Optional;
 
 public interface NoteRepository extends
         JpaRepository<Note, Long> {
-    // Method to check if a note with a given name exists
-    boolean existsByName(String name);
+
+    /**
+     * Checks if there's a note with the given name and the given collection in the database
+     * @param name name of the note
+     * @param collectionName name of the collection
+     * @return true if exists, false otherwise
+     */
+    boolean existsByNameAndCollectionName(String name, String collectionName);
 
     /**
      * Returns a note with a given name.
@@ -24,6 +30,7 @@ public interface NoteRepository extends
     */
     void deleteAllInBatch(Iterable<Note> notes);
 
+    @Override
     Note saveAndFlush(Note note);
 
     /**
