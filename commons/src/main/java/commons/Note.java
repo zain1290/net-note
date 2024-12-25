@@ -8,13 +8,14 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
 @Entity
+@Table(uniqueConstraints = {@UniqueConstraint(name = "noteConstraint", columnNames = {"name", "collection_name", "host"})})
 public class Note {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
+    private long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false, unique = false)
     private String name;
 
     @Column(columnDefinition = "LONGTEXT")
@@ -22,6 +23,9 @@ public class Note {
 
     @Column(columnDefinition = "TEXT")
     private String collectionName;
+
+    @Column(columnDefinition = "TEXT")
+    private String host;
 
     public Note() {
         //for object mapping
@@ -62,6 +66,14 @@ public class Note {
 
     public void setCollectionName(String collectionName) {
         this.collectionName = collectionName;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
     }
 
     /**

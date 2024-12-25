@@ -17,7 +17,7 @@ public class CollectionMetadata implements Serializable {
     @SuppressWarnings("unused")
     public CollectionMetadata(){}
 
-    public CollectionMetadata(String localName, String serverName, String serverAddress){
+    public CollectionMetadata(String localName, String serverAddress, String serverName){
         this.localName = localName;
         this.serverAddress = serverAddress;
         this.serverName = serverName;
