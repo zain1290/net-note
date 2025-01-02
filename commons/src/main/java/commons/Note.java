@@ -8,24 +8,26 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
 @Entity
+@Table(uniqueConstraints = {@UniqueConstraint(name = "noteConstraint", columnNames = {"name", "collection_name", "host"})})
 public class Note {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false, unique = false)
     private String name;
 
     @Column(columnDefinition = "LONGTEXT")
     private String content = "";
 
-    @ManyToOne
-    @JoinColumn(name = "collection_id")
-    private Collection collection;
+    @Column(columnDefinition = "TEXT")
+    private String collectionName;
 
-    @SuppressWarnings("unused")
-    private Note() {
+    @Column(columnDefinition = "TEXT")
+    private String host;
+
+    public Note() {
         //for object mapping
     }
 
@@ -58,12 +60,20 @@ public class Note {
         this.content = content;
     }
 
-    public Collection getCollection() {
-        return collection;
+    public String getCollectionName() {
+        return collectionName;
     }
 
-    public void setCollection(Collection collection) {
-        this.collection = collection;
+    public void setCollectionName(String collectionName) {
+        this.collectionName = collectionName;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
     }
 
     /**

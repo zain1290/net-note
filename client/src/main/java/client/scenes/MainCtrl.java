@@ -15,6 +15,8 @@
  */
 package client.scenes;
 
+import commons.CollectionMetadata;
+import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -24,13 +26,13 @@ public class MainCtrl {
 
     private Stage primaryStage;
 
-    private NoteOverviewCtrl overviewCtrl;
+    NoteOverviewCtrl overviewCtrl;
     private Scene overview;
 
     private AddNoteCtrl addCtrl;
     private Scene add;
 
-    private EditCollectionCtrl editCollectionCtrl;
+    EditCollectionCtrl editCollectionCtrl;
     private Scene editCollection;
 
     public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> overview,
@@ -38,6 +40,10 @@ public class MainCtrl {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
+
+        primaryStage.setOnCloseRequest(event -> {
+            this.overviewCtrl.writeCollections();
+        });
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
@@ -52,17 +58,36 @@ public class MainCtrl {
     public void showOverview() {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
+        primaryStage.setResizable(true);
         overviewCtrl.refresh();
+    }
+
+    /**
+     * Transfers data from EditCollection to NoteOverview.
+     * @param collectionMD the list of "stable" collections.
+     */
+    public void editToOverview(ObservableList<CollectionMetadata> collectionMD){
+        primaryStage.setTitle("NetNote");
+        primaryStage.setScene(overview);
+        primaryStage.setResizable(true);
+        overviewCtrl.backend.setCollectionMD(collectionMD);
+        overviewCtrl.initializeChoiceBoxes();
+        overviewCtrl.refresh();
+
     }
 
     public void showAdd() {
         primaryStage.setTitle("New Note");
         primaryStage.setScene(add);
+        primaryStage.setResizable(false);
+        addCtrl.backend.setCollection(overviewCtrl.backend.getAddMD());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }
 
     public void showEdit() {
         primaryStage.setTitle("Edit Collection");
         primaryStage.setScene(editCollection);
+        primaryStage.setResizable(false);
+        editCollectionCtrl.initializeCollections(overviewCtrl.backend.getCollectionMD());
     }
 }

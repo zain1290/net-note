@@ -1,5 +1,6 @@
 package server.api;
 
+import com.google.inject.Inject;
 import commons.Note;
 
 import org.springframework.http.ResponseEntity;
@@ -14,9 +15,12 @@ import java.util.List;
 public class NoteController {
 
     private final NoteRepository repo;
+    private final CollectionController collectionController;
 
-    public NoteController(NoteRepository repo) {
+    @Inject
+    public NoteController(NoteRepository repo, CollectionController collectionController) {
         this.repo = repo;
+        this.collectionController = collectionController;
     }
 
     /**
@@ -44,46 +48,33 @@ public class NoteController {
         return ResponseEntity.ok(repo.findById(id).get());
     }
 
-    /**
-     * Getter for a note by name.
-     * @param name name of the note to get
-     * @return If a note with a certain name exists,
-     * returns the response body with a name.
-     * Otherwise, returns a bad request.
-     */
-    @GetMapping("/get/{name}/")
-    public ResponseEntity<Note> getByName(
-            @PathVariable ("name") String name){
-        if(isNullOrEmpty(name))
-            return ResponseEntity.badRequest().build();
-        if(!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
-        return ResponseEntity.ok(repo.findByName(name).get());
-    }
+
 
     /**
-     * check if a note with a specific name already exists or not
+     * check if a note with a specific name already exists or not on the specific collection
      *
      * @param name name of note to check
+     * @param cname name of the collection
      * @return true or false
      */
-    @GetMapping("/exists/{name}")
-    public boolean isInDB(@PathVariable String name) {
-        return repo.existsByName(name);
+    @GetMapping("/exists/{name}/collection/{cname}")
+    public boolean isInDB(@PathVariable String name, @PathVariable String cname) {
+        return repo.existsByNameAndCollectionName(name, cname);
     }
 
     /**
      * save a note to the database
+     * @param name name of the collection to save
      * @param note note to save
      * @return saved note
      */
-    @PostMapping(path = { "", "/" })
-    public ResponseEntity<Note> add(@RequestBody Note note) {
+    @PostMapping(path = { "/collection/{name}"})
+    public ResponseEntity<Note> add(@PathVariable String name, @RequestBody Note note) {
         if(isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
-        if (isInDB(note.getName()))
+        if (isInDB(note.getName(), name))
             return ResponseEntity.status(403).build();
-        Note saved = repo.save(note);
+        Note saved = repo.saveAndFlush(note);
         return ResponseEntity.ok(saved);
     }
 
@@ -98,7 +89,7 @@ public class NoteController {
         if(id<0 || isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
         if (!repo.existsById(id))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         repo.saveAndFlush(note);
         return ResponseEntity.ok(note);
     }
@@ -113,10 +104,26 @@ public class NoteController {
         if(id<0)
             return ResponseEntity.badRequest().build();
         if (!repo.existsById(id))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         Note note = repo.findById(id).get();
         repo.delete(note);
+        repo.flush();
         return ResponseEntity.ok(note);
+    }
+
+    /**
+     * Gets all notes in the repository by the collections name
+     * @param name name of the repository
+     * @return all the names belonging to that repository
+     */
+    @GetMapping("/getc/{name}")
+    public ResponseEntity<List<Note>> get(@PathVariable String name) {
+        if(name == null || name.isEmpty())
+            return ResponseEntity.badRequest().build();
+        if(!collectionController.exists(name))
+            return ResponseEntity.status(410).build();
+        List<Note> notes = repo.getAllByCollectionName(name);
+        return ResponseEntity.ok(notes);
     }
 
     /**

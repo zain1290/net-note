@@ -15,11 +15,9 @@
  */
 package client.scenes;
 
-import client.utils.ServerUtils;
+import client.scenesBackend.AddNoteBackend;
 import com.google.inject.Inject;
 
-
-import commons.Note;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
@@ -29,16 +27,16 @@ import org.springframework.web.server.ResponseStatusException;
 
 public class AddNoteCtrl {
 
-    private final ServerUtils server;
+    final AddNoteBackend backend;
     private final MainCtrl mainCtrl;
 
     @FXML
     private TextField name;
 
     @Inject
-    public AddNoteCtrl(ServerUtils server, MainCtrl mainCtrl) {
+    public AddNoteCtrl(MainCtrl mainCtrl, AddNoteBackend backend) {
         this.mainCtrl = mainCtrl;
-        this.server = server;
+        this.backend = backend;
 
     }
 
@@ -49,7 +47,7 @@ public class AddNoteCtrl {
 
     public void ok() {
         try {
-            server.addNote(getNote());
+            backend.addNote(name.getText());
         } catch (ResponseStatusException e) {
 
             var alert = new Alert(Alert.AlertType.ERROR);
@@ -61,11 +59,6 @@ public class AddNoteCtrl {
 
         clearFields();
         mainCtrl.showOverview();
-    }
-
-    private Note getNote() {
-        var n = name.getText();
-        return new Note(n, "");
     }
 
     private void clearFields() {

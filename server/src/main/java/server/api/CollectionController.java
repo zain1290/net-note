@@ -9,7 +9,7 @@ import server.database.CollectionRepository;
 @RequestMapping("/api/collections")
 public class CollectionController {
 
-    private final CollectionRepository repo;
+    protected final CollectionRepository repo;
 
     /**
      * Constructor for {@code CollectionController}.
@@ -19,18 +19,12 @@ public class CollectionController {
         this.repo = repo;
     }
 
-    /**
-     * Fetches a {@code Collection} from the database by its name.
-     * @param name The name of the collection. Throws 404 if
-     *             no collection with that name is in the database
-     * @return The collection
-     */
-    @GetMapping("/get/{name}")
-    public ResponseEntity<Collection> get(@PathVariable String name) {
+    @GetMapping("get/collection/{name}")
+    public ResponseEntity<Collection> getCollection(@PathVariable String name){
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if(!repo.existsByName(name))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         return ResponseEntity.ok(repo.findByName(name).get());
     }
 
@@ -46,34 +40,36 @@ public class CollectionController {
 
     /**
      * Saves a {@code Collection} that is not already in the database to the database.
-     * @param c The collection to be saved
+     * @param name The server name of a new collection.
      * @return The saved collection.
      */
-    @PostMapping(path = { "/save_new"})
-    public ResponseEntity<Collection> saveNew(@RequestBody Collection c) {
-        if(c == null
-                || c.getName() == null
-                || c.getName().isEmpty())
+    @PostMapping(path = { "/save_new/{name}"})
+    public ResponseEntity<String> saveNew(@PathVariable String name) {
+        if(name == null
+                || name.isEmpty())
             return ResponseEntity.badRequest().build();
-        if (exists(c.getName()))
+        if (exists(name))
             return ResponseEntity.status(403).build();
+        Collection c = new Collection(name);
         repo.saveAndFlush(c);
-        return ResponseEntity.ok(c);
+        return ResponseEntity.ok(name);
     }
 
     /**
-     * Edits an existing {@code Collection}.
-     * @param c The modified collection
-     * @return The modified collection.
+     * Edits the name of an existing collection.
+     * @param name The modified collection
+     * @param newName A new name for the collection
+     * @return The new collection.
      */
-    @PutMapping(path = {"/edit"})
-    public ResponseEntity<Collection> edit(@RequestBody Collection c) {
-        var id = c.getId();
-        if(c.getName() == null || c.getName().isEmpty())
+    @PutMapping(path = {"/edit/{name}"})
+    public ResponseEntity<Collection> edit(@PathVariable String name, @RequestBody String newName) {
+        if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
-        if (!repo.existsById(id))
-            return ResponseEntity.status(404).build();
-        repo.saveAndFlush(c);
+        if (!repo.existsByName(name))
+            return ResponseEntity.status(410).build();
+        Collection c = repo.findByName(name).get();
+        c.setName(newName);
+        c = repo.saveAndFlush(c);
         return ResponseEntity.ok(c);
     }
 
@@ -87,7 +83,7 @@ public class CollectionController {
         if(name == null || name.isEmpty())
             return ResponseEntity.badRequest().build();
         if (!exists(name))
-            return ResponseEntity.status(404).build();
+            return ResponseEntity.status(410).build();
         Collection c = repo.findByName(name).get();
         repo.delete(c);
         return ResponseEntity.ok(c);
