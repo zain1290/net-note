@@ -1,0 +1,30 @@
+public class en extends ListResourceBundle {
+    protected Object[][] getContents() {
+        return new Object[][] {
+                // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
+                {"NotesLabel", "Notes"},
+                {"CollectionsLabel", "Collections"},
+                {"DefaultCollectionLabel", "Default Collection"},
+                {"EditCollectionsLabel", "Edit Collections"},
+                {"TitleLabel", "Title"},
+                {"ServerLabel", "Server"},
+                {"CollectionLabel", "Collection"},
+                {"MakeDefaultLabel", "Make Default"},
+                {"SaveLabel", "Save"},
+                {"ApplyExitLabel", "Apply & Exit"},
+                {"AllLabel", "All"},
+
+                //ERRORS & ALERTS
+                {"NoCollectionError", "You have no collections.\nA default collection is created"},
+                {"MetaDataNotFoundError", "The collection you were working with somehow disappeared from our radars.\nLet's see if we can fix it. Maybe your default collection can help..."},
+                {"ReadCollectionError", "Error encountered while getting your collections.\nWe do not know exactly why."},
+                {"WriteCollectionError", "Error encountered while saving your collections.\nWe do not know exactly why."},
+                {"DeleteCollectionAlert", "The reference to the collection will be deleted.\nDo you wish to proceed?"},
+                {"DeleteCollectionError", "\nHowever, this action will be completed at the client side."},
+                {"SaveCollectionError", "Most likely, the URL is very wrong.\nThat's strange, because we wouldn't let you.\nTry a different URL."},
+                {"CloseCollectionsAlert", "There are unsaved collections.\nExiting now means discarding changes.\nDo you wish to proceed?"}
+
+                // END OF MATERIAL TO LOCALIZE
+        };
+    }
+}

@@ -1,19 +1,28 @@
-public class en extends ListResourceBundle {
+public class nl extends ListResourceBundle {
     protected Object[][] getContents() {
         return new Object[][] {
                 // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
-                {"NotesLabel", "Notes"},
-                {"CollectionsLabel", "Collections"},
-                {"DefaultCollectionLabel", "Default Collection"},
-                {"EditCollectionsLabel", "Edit Collections"},
-                {"TitleLabel", "Title"},
+                {"NotesLabel", "Notities"},
+                {"CollectionsLabel", "Collecties"},
+                {"DefaultCollectionLabel", "Standaard Collectie"},
+                {"EditCollectionsLabel", "Bewerk Collectie"},
+                {"TitleLabel", "Titel"},
                 {"ServerLabel", "Server"},
-                {"CollectionLabel", "Collection"},
-                {"MakeDefaultLabel", "MakeDefault"},
-                {"SaveLabel", "Save"},
-                {"ApplyExitLabel", "Apply & Exit"},
+                {"CollectionLabel", "Collectie"},
+                {"MakeDefaultLabel", "Maak standaard"},
+                {"SaveLabel", "Opslaan"},
+                {"ApplyExitLabel", "Opslaan & Sluiten"},
+                {"AllLabel", "Alle"},
 
-                //ERRORS
+                //ERRORS & ALERTS
+                {"NoCollectionError", "U heeft geen collecties.\nEen standaard collectie is gecreëerd"},
+                {"MetaDataNotFoundError", "De collectie waarmee u werkt is mmysterieus verdwenen van onze radar.\nLaten we kijken of we dit op kunnen lossen. Misschien kan uw standaard collectie helpen..."},
+                {"ReadCollectionError", "Fout opgetreden bij het ophalen van uw collecties.\nWe weten niet precies waarom."},
+                {"WriteCollectionError", "Fout opgetreden bij het opslaan van uw collecties.\nWe weten niet precies waarom."},
+                {"DeleteCollectionAlert", "De verwijzing naar de collectie zal worden verwijderd.\nWilt u doorgaan?"},
+                {"DeleteCollectionError", "\nDeze actie zal echter worden voltooid aan de clientzijde."},
+                {"SaveCollectionError", "Waarschijnlijk is de URL erg fout.\nDat is vreemd, want dat zouden we niet toestaan.\nProbeer een andere URL."},
+                {"CloseCollectionsAlert", "Er zijn niet-opgeslagen verzamelingen.\nNu afsluiten betekent dat de wijzigingen worden verwijderd.\nWilt u doorgaan?"}
                 
                 // END OF MATERIAL TO LOCALIZE
         };
