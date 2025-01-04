@@ -1,7 +1,13 @@
+package client.languages;
+
+import java.util.ListResourceBundle;
+
 public class de extends ListResourceBundle {
     protected Object[][] getContents() {
         return new Object[][] {
                 // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
+                {"Flag", "\uD83C\uDDE9\uD83C\uDDEA"},
+
                 {"NotesLabel", "Notizen"},
                 {"CollectionsLabel", "Kollektionen"},
                 {"DefaultCollectionLabel", "Standardkollektion"},
@@ -13,6 +19,9 @@ public class de extends ListResourceBundle {
                 {"SaveLabel", "Speichern"},
                 {"ApplyExitLabel", "Speichern & Schließen"},
                 {"AllLabel", "Alle"},
+                {"NameOfNoteLabel", "Name der Notiz"},
+                {"CancelLabel", "Stornieren"},
+                {"OKLabel", "OK"},
 
                 //ERRORS
                 {"NoCollectionError", "Sie haben keine Kollektionen.\nEs wurde eine Standardkollektion erstellt."},

@@ -33,14 +33,14 @@
                   </ButtonBar>
                   <TableView fx:id="table" maxWidth="5000.0" prefHeight="466.0" prefWidth="180.0" AnchorPane.bottomAnchor="40.799999999999955" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                     <columns>
-                      <TableColumn fx:id="nameCol" minWidth="100.0" prefWidth="183.19999998807907" text="Notes" />
+                      <TableColumn fx:id="nameCol" minWidth="100.0" prefWidth="183.19999998807907" text="%NotesLabel" />
                     </columns>
                   </TableView>
                </children>
             </AnchorPane>
           <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="398.0" prefWidth="147.0">
                <children>
-                  <TextField fx:id="noteName" layoutY="1.0" prefHeight="10.0" prefWidth="346.0" promptText="Title" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
+                  <TextField fx:id="noteName" layoutY="1.0" prefHeight="10.0" prefWidth="346.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
                   <TextArea fx:id="noteContent" layoutY="26.4" prefHeight="466.0" prefWidth="346.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="26.0" />
                   <ChoiceBox fx:id="collectionChoice" layoutX="245.0" layoutY="1.0" prefHeight="26.0" prefWidth="100.0" AnchorPane.rightAnchor="0.0" />
                </children>
@@ -52,12 +52,13 @@
             </AnchorPane>
         </items>
       </SplitPane>
-      <TextField fx:id="searchBar" layoutX="12.0" layoutY="14.0" prefHeight="26.0" prefWidth="524.0" promptText="🔎 Search" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="238.0" />
-      <Text layoutX="542.0" layoutY="32.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Collections" AnchorPane.rightAnchor="158.63984374999995">
+      <TextField fx:id="searchBar" layoutX="12.0" layoutY="14.0" prefHeight="26.0" prefWidth="408.0" promptText="🔎" AnchorPane.leftAnchor="10.0" AnchorPane.rightAnchor="354.0" />
+      <Text layoutX="474.0" layoutY="32.0" strokeType="OUTSIDE" strokeWidth="0.0" text="%CollectionsLabel" AnchorPane.rightAnchor="226.63984374999995">
          <font>
             <Font name="System Bold" size="14.0" />
          </font>
       </Text>
-      <ChoiceBox fx:id="collectionViewEdit" layoutX="620.0" layoutY="14.0" prefHeight="26.0" prefWidth="144.0" AnchorPane.rightAnchor="9.0" />
+      <ChoiceBox fx:id="collectionViewEdit" layoutX="554.0" layoutY="14.0" prefHeight="26.0" prefWidth="144.0" AnchorPane.rightAnchor="74.79999999999995" />
+      <ChoiceBox fx:id="languageChoice" layoutX="712.0" layoutY="14.0" prefHeight="26.0" prefWidth="47.0" />
    </children>
 </AnchorPane>

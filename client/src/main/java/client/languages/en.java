@@ -1,7 +1,13 @@
+package client.languages;
+
+import java.util.ListResourceBundle;
+
 public class en extends ListResourceBundle {
     protected Object[][] getContents() {
         return new Object[][] {
                 // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
+                {"Flag", "\uD83C\uDDFA\uD83C\uDDF8"},
+
                 {"NotesLabel", "Notes"},
                 {"CollectionsLabel", "Collections"},
                 {"DefaultCollectionLabel", "Default Collection"},
@@ -13,6 +19,9 @@ public class en extends ListResourceBundle {
                 {"SaveLabel", "Save"},
                 {"ApplyExitLabel", "Apply & Exit"},
                 {"AllLabel", "All"},
+                {"NameOfNoteLabel", "Name of Note"},
+                {"CancelLabel", "Cancel"},
+                {"OKLabel", "OK"},
 
                 //ERRORS & ALERTS
                 {"NoCollectionError", "You have no collections.\nA default collection is created"},

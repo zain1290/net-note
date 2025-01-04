@@ -7,9 +7,9 @@
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="99.0" prefWidth="470.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.AddNoteCtrl">
    <children>
-      <Button layoutX="417.0" layoutY="60.0" mnemonicParsing="false" onAction="#ok" text="Ok" />
-      <Button layoutX="350.0" layoutY="60.0" mnemonicParsing="false" onAction="#cancel" text="Cancel" />
+      <Button layoutX="417.0" layoutY="60.0" mnemonicParsing="false" onAction="#ok" text="%OKLabel" />
+      <Button layoutX="350.0" layoutY="60.0" mnemonicParsing="false" onAction="#cancel" text="%CancelLabel" />
       <TextField fx:id="name" layoutX="109.0" layoutY="24.0" prefHeight="26.0" prefWidth="346.0" />
-      <Label layoutX="28.0" layoutY="29.0" text="Name of note" />
+      <Label layoutX="28.0" layoutY="29.0" text="%NameOfNoteLabel" />
    </children>
 </AnchorPane>

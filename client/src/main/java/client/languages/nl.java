@@ -1,11 +1,17 @@
+package client.languages;
+
+import java.util.ListResourceBundle;
+
 public class nl extends ListResourceBundle {
     protected Object[][] getContents() {
         return new Object[][] {
                 // LOCALIZE THE SECOND STRING OF EACH ARRAY (e.g., "OK")
+                {"Flag", "\uD83C\uDDF3\uD83C\uDDF1"},
+
                 {"NotesLabel", "Notities"},
                 {"CollectionsLabel", "Collecties"},
                 {"DefaultCollectionLabel", "Standaard Collectie"},
-                {"EditCollectionsLabel", "Bewerk Collectie"},
+                {"EditCollectionsLabel", "Bewerk Collecties"},
                 {"TitleLabel", "Titel"},
                 {"ServerLabel", "Server"},
                 {"CollectionLabel", "Collectie"},
@@ -13,6 +19,9 @@ public class nl extends ListResourceBundle {
                 {"SaveLabel", "Opslaan"},
                 {"ApplyExitLabel", "Opslaan & Sluiten"},
                 {"AllLabel", "Alle"},
+                {"NameOfNoteLabel", "Naam van Notitie"},
+                {"CancelLabel", "Annuleer"},
+                {"OKLabel", "OK"},
 
                 //ERRORS & ALERTS
                 {"NoCollectionError", "U heeft geen collecties.\nEen standaard collectie is gecreëerd"},
