@@ -125,9 +125,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         table.setItems(backend.getData());
         table.refresh();
 
-        if (Thread.currentThread().getName().equals("main")) {
-            noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
-        }
+        noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
     }
 
     /**
