@@ -41,8 +41,15 @@
           <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="398.0" prefWidth="147.0">
                <children>
                   <TextField fx:id="noteName" layoutY="1.0" prefHeight="10.0" prefWidth="346.0" promptText="Title" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
-                  <TextArea fx:id="noteContent" layoutY="26.4" prefHeight="466.0" prefWidth="346.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="26.0" />
+                  <TextArea fx:id="noteContent" layoutY="26.4" prefHeight="425.0" prefWidth="347.0" AnchorPane.bottomAnchor="41.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="26.0" />
                   <ChoiceBox fx:id="collectionChoice" layoutX="245.0" layoutY="1.0" prefHeight="26.0" prefWidth="100.0" AnchorPane.rightAnchor="0.0" />
+                  <Button layoutX="314.0" layoutY="459.0" mnemonicParsing="false" onAction="#addFiles" text="+" AnchorPane.bottomAnchor="7.399999999999999" AnchorPane.rightAnchor="8.399999999999988" />
+                  <Text layoutX="14.0" layoutY="472.0" strokeType="OUTSIDE" strokeWidth="0.0" />
+                  <Text layoutX="7.0" layoutY="477.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Added Files:" AnchorPane.bottomAnchor="11.7373046875" AnchorPane.leftAnchor="7.0">
+                     <font>
+                        <Font name="System Bold" size="13.0" />
+                     </font>
+                  </Text>
                </children>
             </AnchorPane>
           <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="160.0" prefWidth="100.0">

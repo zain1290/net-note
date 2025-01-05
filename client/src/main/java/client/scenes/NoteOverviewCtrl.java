@@ -291,4 +291,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             alert.showAndWait();
         }
     }
+
+    public void addFiles(){
+
+    }
 }
