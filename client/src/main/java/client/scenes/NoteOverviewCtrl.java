@@ -16,6 +16,7 @@
 package client.scenes;
 
 import client.observer.FiveSecObserver;
+import client.scenesBackend.FileCtrlBackend;
 import client.scenesBackend.NoteBackend;
 import client.subject.FiveSecSubject;
 import com.google.inject.Inject;
@@ -41,6 +42,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private final MainCtrl mainCtrl;
     private final FiveSecSubject scheduler;
     final NoteBackend backend;
+    private FileCtrlBackend fileBackend;
+
 
     @FXML
     private WebView noteMarkdown;
@@ -66,6 +69,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         this.mainCtrl = mainCtrl;
         this.scheduler = scheduler;
         this.backend = backend;
+        this.fileBackend = new FileCtrlBackend();
     }
 
     /**
@@ -290,5 +294,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                     "We do not know exactly why.");
             alert.showAndWait();
         }
+    }
+
+    public void addFiles(){
+        fileBackend.setNote(backend.getCurrentNote());
+        fileBackend.addFiles();
     }
 }
