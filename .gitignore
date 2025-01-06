@@ -13,7 +13,7 @@ build/
 **/*.swp
 **/*.trace.db
 
-**/saved_collections.json
+**/src/main/resources/files/*.json
 
 ### STS ###
 .apt_generated
