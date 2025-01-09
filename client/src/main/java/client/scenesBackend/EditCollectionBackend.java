@@ -328,7 +328,7 @@ public class EditCollectionBackend {
             && temp.getServerName().equals(currentCollectionMD.getServerName()))
             return "";
         if(existsByURL(host, serverName, currentIndex)!=-1)
-            return "YOu have a collection pointing at the same URL";
+            return "You have a collection pointing at the same URL";
         if(serverName.equalsIgnoreCase("default"))
             return "Server name \"default\" is reserved";
         try{
