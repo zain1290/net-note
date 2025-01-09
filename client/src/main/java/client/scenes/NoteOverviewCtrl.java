@@ -25,6 +25,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.control.skin.ChoiceBoxSkin;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import org.commonmark.node.Node;
@@ -186,7 +187,26 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
         collectionChoice.setOnAction((event) -> {
             int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
-            backend.changeCollectionOfNote(selectedIndex);
+            int code = backend.changeCollectionOfNote(selectedIndex);
+            if(code == 404){
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText("The server is not accessible. The operation is reversed.");
+                alert.showAndWait();
+                collectionChoice.getSelectionModel().select(
+                        backend.findByName(backend.getCurrentNote().getHost(),
+                                backend.getCurrentNote().getCollectionName()).getLocalName());
+            }
+            if(code == 403){
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText("There is a note with the same name in the target collection.\n" +
+                        "The operation is reversed.");
+                alert.showAndWait();
+                collectionChoice.getSelectionModel().select(
+                        backend.findByName(backend.getCurrentNote().getHost(),
+                                backend.getCurrentNote().getCollectionName()).getLocalName());
+            }
         });
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
