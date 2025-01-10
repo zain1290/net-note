@@ -25,7 +25,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.control.skin.ChoiceBoxSkin;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import org.commonmark.node.Node;
@@ -159,6 +158,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      * Updates the WebView and the current note's content and name whenever the text changes.
      */
     public void editNoteFunctionality() {
+
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
             noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
@@ -173,40 +173,45 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         });
         // Add a listener to the TableView's selection model to handle changes in the selected item
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
-            if (newSelection != null) {
-                backend.setCurrentNote(newSelection);
-                noteContent.setText(backend.getCurrentNote().getContent());
-                noteName.setText(backend.getCurrentNote().getName());
-                noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
-                collectionChoice.getSelectionModel().select(
-                        backend.findByName(backend.getCurrentNote().getHost(),
-                                backend.getCurrentNote().getCollectionName()).getLocalName());
+            synchronized (this){
+                if (newSelection != null) {
+                    collectionChoice.getSelectionModel().select(-1);
+                    backend.setCurrentNote(newSelection);
+                    noteContent.setText(backend.getCurrentNote().getContent());
+                    noteName.setText(backend.getCurrentNote().getName());
+                    noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
             }
         });
 
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
-        collectionChoice.setOnAction((event) -> {
-            int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
-            int code = backend.changeCollectionOfNote(selectedIndex);
-            if(code == 404){
-                var alert = new Alert(Alert.AlertType.ERROR);
-                alert.initModality(Modality.APPLICATION_MODAL);
-                alert.setContentText("The server is not accessible. The operation is reversed.");
-                alert.showAndWait();
-                collectionChoice.getSelectionModel().select(
-                        backend.findByName(backend.getCurrentNote().getHost(),
-                                backend.getCurrentNote().getCollectionName()).getLocalName());
+        collectionChoice.getSelectionModel().selectedItemProperty().addListener((event, oldsel, newsel) -> {
+            if(oldsel!=null && newsel!=null){
+                int code = backend.changeCollectionOfNote(newsel);
+                if(code == 404){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("The server is not accessible. The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
+                if(code == 403){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("There is a note with the same name in the target collection.\n" +
+                            "The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
             }
-            if(code == 403){
-                var alert = new Alert(Alert.AlertType.ERROR);
-                alert.initModality(Modality.APPLICATION_MODAL);
-                alert.setContentText("There is a note with the same name in the target collection.\n" +
-                        "The operation is reversed.");
-                alert.showAndWait();
-                collectionChoice.getSelectionModel().select(
-                        backend.findByName(backend.getCurrentNote().getHost(),
-                                backend.getCurrentNote().getCollectionName()).getLocalName());
-            }
+
         });
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {

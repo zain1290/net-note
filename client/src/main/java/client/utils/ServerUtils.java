@@ -177,7 +177,8 @@ public class ServerUtils {
 				return new Pair<>(finalNote, 404);
 			try{
 				finalNote = addNote(note, oldServerMD);
-			} catch (Exception ex) {}
+			} catch (Exception ex) {
+			}
 			try{
 				deleteNote(note, newServer);
 			} catch (Exception ex) {}
