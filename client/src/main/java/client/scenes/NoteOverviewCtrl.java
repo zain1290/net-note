@@ -212,8 +212,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
                             backend.findByName(backend.getCurrentNote().getHost(),
                                     backend.getCurrentNote().getCollectionName()).getLocalName());
                 }
+                refresh();
             }
-
         });
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
