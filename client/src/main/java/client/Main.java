@@ -25,6 +25,8 @@ import java.util.ListResourceBundle;
 import java.util.Map;
 
 import client.scenes.EditCollectionCtrl;
+import com.fasterxml.jackson.core.exc.StreamReadException;
+import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Injector;
 
@@ -66,37 +68,41 @@ public class Main extends Application {
 
 		ObjectMapper objectMapper = new ObjectMapper();
 
+		File language_config_file = new File("client/src/main/resources/files/saved_language.json");
+
 		try {
-			Map<String, String> language_config = objectMapper.readValue(new File("client/src/main/resources/files/saved_language.json"), Map.class);
-			String language_string = language_config.get("language");
-			switch(language_string) {
-				case "en":
-					language = new en();
-					break;
-				case "nl":
-					language = new nl();
-					break;
-				case "de":
-					language = new de();
-					break;
-			}
-		}
-		catch (IOException e) {
-			Map<String, String> language_config = new HashMap<>();
-			language_config.put("language", "en");
+			if (language_config_file.createNewFile()) {
+				Map<String, String> language_config = new HashMap<>();
+				language_config.put("language", "en");
 
-			ObjectMapper objectmapper = new ObjectMapper();
+				ObjectMapper objectmapper = new ObjectMapper();
 
-			try {
-				File file = new File("client/src/main/resources/files/saved_language.json");
-				objectmapper.writeValue(file, language_config);
+				try {
+					File file = new File("client/src/main/resources/files/saved_language.json");
+					objectmapper.writeValue(file, language_config);
+				} catch (IOException e1) {
+					e1.printStackTrace();
+				}
+			} else {
+				Map<String, String> language_config = objectMapper.readValue(language_config_file, Map.class);
+				String language_string = language_config.get("language");
+				switch (language_string) {
+					case "en":
+						language = new en();
+						break;
+					case "nl":
+						language = new nl();
+						break;
+					case "de":
+						language = new de();
+						break;
+				}
 			}
-			catch (IOException e1) {
-				e1.printStackTrace();
-			}
-		}
+		} catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
-		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
+        var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
 		mainCtrl.resources = language;
 		mainCtrl.restart = () -> {
 			mainCtrl.overviewCtrl.scheduler.stop();
