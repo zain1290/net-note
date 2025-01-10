@@ -21,6 +21,7 @@ import client.subject.FiveSecSubject;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -167,6 +168,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         // Add listener to update current note name when TextField content changes
         noteName.textProperty().addListener((observable, oldValue, newValue) -> {
             backend.changeCurrentNoteName(newValue);
+            saveNote();
         });
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
             searchFilterList(newValue);
@@ -256,10 +258,11 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             backend.onFiveSec();
         }
         catch (ResponseStatusException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getReason());
-            alert.showAndWait();
+            Platform.runLater(()->{
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText("Error while autosaving:\n" + e.getReason());
+                alert.showAndWait();});
         }
     }
 
