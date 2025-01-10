@@ -399,7 +399,7 @@ public class NoteBackend {
         ObjectMapper objectmapper = new ObjectMapper();
 
         try {
-            File file = new File("client/src/main/resources/files/saved_language.json");
+            File file = new File("src/main/resources/files/saved_language.json");
             objectmapper.writeValue(file, language_config);
         }
         catch (IOException e) {

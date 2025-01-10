@@ -66,7 +66,7 @@ public class Main extends Application {
 
 		ObjectMapper objectMapper = new ObjectMapper();
 
-		File language_config_file = new File("client/src/main/resources/files/saved_language.json");
+		File language_config_file = new File("src/main/resources/files/saved_language.json");
 
 		try {
 			if (language_config_file.createNewFile()) {
@@ -76,8 +76,7 @@ public class Main extends Application {
 				ObjectMapper objectmapper = new ObjectMapper();
 
 				try {
-					File file = new File("client/src/main/resources/files/saved_language.json");
-					objectmapper.writeValue(file, language_config);
+					objectmapper.writeValue(language_config_file, language_config);
 				} catch (IOException e1) {
 					e1.printStackTrace();
 				}
