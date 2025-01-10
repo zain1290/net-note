@@ -40,6 +40,7 @@ public class MainCtrl {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
+        this.overview.getStylesheets().add("style.css");
 
         primaryStage.setOnCloseRequest(event -> {
             this.overviewCtrl.writeCollections();
@@ -50,6 +51,7 @@ public class MainCtrl {
 
         this.editCollectionCtrl = editCollection.getKey();
         this.editCollection = new Scene(editCollection.getValue());
+        this.editCollection.getStylesheets().add("style.css");
 
         showOverview();
         primaryStage.show();
