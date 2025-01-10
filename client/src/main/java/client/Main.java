@@ -25,8 +25,6 @@ import java.util.ListResourceBundle;
 import java.util.Map;
 
 import client.scenes.EditCollectionCtrl;
-import com.fasterxml.jackson.core.exc.StreamReadException;
-import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Injector;
 
