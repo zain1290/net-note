@@ -22,11 +22,13 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
+import java.util.ResourceBundle;
+
 public class MainCtrl {
 
-    private Stage primaryStage;
+    public static Stage primaryStage;
 
-    NoteOverviewCtrl overviewCtrl;
+    public NoteOverviewCtrl overviewCtrl;
     private Scene overview;
 
     private AddNoteCtrl addCtrl;
@@ -35,9 +37,12 @@ public class MainCtrl {
     EditCollectionCtrl editCollectionCtrl;
     private Scene editCollection;
 
+    public ResourceBundle resources;
+    public Runnable restart;
+
     public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> overview,
             Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
-        this.primaryStage = primaryStage;
+        MainCtrl.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
 

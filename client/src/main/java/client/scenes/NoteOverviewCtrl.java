@@ -39,7 +39,7 @@ import java.util.ResourceBundle;
 public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
     private final MainCtrl mainCtrl;
-    private final FiveSecSubject scheduler;
+    public final FiveSecSubject scheduler;
     final NoteBackend backend;
 
     @FXML
@@ -57,6 +57,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     @FXML
     private ChoiceBox<String> collectionChoice;
     @FXML
+    public ChoiceBox<String> languageChoice;
+    @FXML
     private ChoiceBox<String> collectionViewEdit;
 
 
@@ -73,27 +75,36 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+    }
+
+    public void setup(){
         readCollections();
         nameCol.setCellValueFactory(backend::namingNotes);
         scheduler.addObserver(this);
         scheduler.start();
         initializeChoiceBoxes();
         refresh();
-        collectionViewEdit.getSelectionModel().select("All");
         editNoteFunctionality();
     }
 
     void initializeChoiceBoxes(){
         collectionChoice.getItems().clear();
         collectionViewEdit.getItems().clear();
+        languageChoice.getItems().clear();
 
         ObservableList<String> result = backend.getListNamesCollections();
         collectionViewEdit.getItems().setAll(result);
         collectionChoice.getItems().setAll(result);
 
-        collectionViewEdit.getItems().addFirst("All");
-        collectionViewEdit.getItems().add("Edit Collections");
-        collectionViewEdit.getSelectionModel().select("All");
+        collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
+        collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
+        collectionViewEdit.getSelectionModel().select(mainCtrl.resources.getString("AllLabel"));
+
+        languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
+        languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
+        languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
+        languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+
     }
 
     public void addNote() {
@@ -126,6 +137,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         table.refresh();
 
         noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
+
+        if(mainCtrl.resources != null){
+            languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+        }
     }
 
     /**
@@ -135,8 +150,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         var alert = new Alert(Alert.AlertType.INFORMATION);
         alert.initModality(Modality.APPLICATION_MODAL);
-        alert.setContentText("You have no collections.\n " +
-                "A default collection is created");
+        alert.setContentText(mainCtrl.resources.getString("NoCollectionError"));
         alert.showAndWait();
     }
 
@@ -191,17 +205,28 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if(newValue != null && oldValue!=null) {
-                if (newValue.equals("Edit Collections")) {
+                if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
                     mainCtrl.showEdit();
                     collectionViewEdit.getSelectionModel().select(oldValue);
                 }
-                else if(newValue.equals("All")){
+                else if(newValue.equals(mainCtrl.resources.getString("AllLabel"))){
                     backend.setCurrentMD(null);
                     refresh();
                 }
                 else{
                     backend.selectCollection(oldValue, newValue);
                     refresh();
+                }
+            }
+        });
+
+        languageChoice.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if(newValue != null && oldValue!=null) {
+                backend.selectLanguage(newValue);
+                try {
+                    mainCtrl.restart.run();
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
             }
         });
@@ -216,8 +241,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     private CollectionMetadata onMetadataNotFound() {
         var alert = new Alert(Alert.AlertType.ERROR);
         alert.initModality(Modality.APPLICATION_MODAL);
-        alert.setContentText("The collection you were working with somehow disappeared from our radars.\n" +
-                "Let's see if we can fix it. Maybe your default collection can help...");
+        alert.setContentText(mainCtrl.resources.getString("MetaDataNotFoundError"));
         alert.showAndWait();
         return backend.onMetadataNotFound();
     }
@@ -270,8 +294,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         } catch (IOException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText("Error encountered while getting your collections.\n" +
-                    "We do not know exactly why.");
+            alert.setContentText(mainCtrl.resources.getString("ReadCollectionError"));
             alert.showAndWait();
         }
     }
@@ -286,9 +309,10 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         catch (IOException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText("Error encountered while saving your collections.\n" +
-                    "We do not know exactly why.");
+            alert.setContentText(mainCtrl.resources.getString("WriteCollectionError"));
             alert.showAndWait();
         }
     }
+
+
 }

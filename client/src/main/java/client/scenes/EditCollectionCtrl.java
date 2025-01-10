@@ -123,8 +123,7 @@ public class EditCollectionCtrl implements Initializable {
      */
     public void deleteCollection() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
-                "The reference to the collection will be deleted.\n" +
-                        "Do you wish to proceed?");
+                mainCtrl.resources.getString("DeleteCollectionAlert"));
         alert.showAndWait();
         if(alert.getResult().equals(ButtonType.OK)){
             try{
@@ -133,7 +132,7 @@ public class EditCollectionCtrl implements Initializable {
             catch (Exception e){
                 var alert2 = new Alert(Alert.AlertType.ERROR);
                 alert2.initModality(Modality.APPLICATION_MODAL);
-                alert2.setContentText(e.getMessage()+"\nHowever, this action will be completed at the client side.");
+                alert2.setContentText(e.getMessage()+mainCtrl.resources.getString("DeleteCollectionError"));
                 alert2.showAndWait();
             }
             refresh();
@@ -180,8 +179,7 @@ public class EditCollectionCtrl implements Initializable {
         catch (IllegalArgumentException e){
             var alert2 = new Alert(Alert.AlertType.ERROR);
             alert2.initModality(Modality.APPLICATION_MODAL);
-            alert2.setContentText("Most likely, the URL is very wrong.\nThat's strange, because we wouldn't" +
-                    "let you.\nTry a different URL.");
+            alert2.setContentText(mainCtrl.resources.getString("SaveCollectionError"));
             alert2.showAndWait();
         }
 
@@ -193,8 +191,7 @@ public class EditCollectionCtrl implements Initializable {
     public void ok(){
         if(backend.warningExit()==0){
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
-                    "There are unsaved collections.\nExiting now means discarding changes.\n" +
-                            "Do you wish to proceed?");
+                    mainCtrl.resources.getString("CloseCollectionsAlert"));
             alert.showAndWait();
             if(alert.getResult()==ButtonType.OK)
                 mainCtrl.editToOverview(backend.getCollections());

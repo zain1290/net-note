@@ -3,6 +3,7 @@ package client.scenesBackend;
 import client.Config;
 import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
@@ -16,9 +17,9 @@ import javafx.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.File;
 import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class NoteBackend {
@@ -379,5 +380,30 @@ public class NoteBackend {
         }
         else
             tryDefaultCollectionUntilSuccess();
+    }
+
+    public void selectLanguage(String newValue) {
+        Dictionary<String, String> flagToCountry = new Hashtable<>();
+        flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
+        flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
+        flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
+
+        saveLanguage(flagToCountry.get(newValue));
+    }
+
+    private void saveLanguage(String language) {
+        //Save to json file
+        Map<String, String> language_config = new HashMap<>();
+        language_config.put("language", language);
+
+        ObjectMapper objectmapper = new ObjectMapper();
+
+        try {
+            File file = new File("src/main/resources/files/saved_language.json");
+            objectmapper.writeValue(file, language_config);
+        }
+        catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }
