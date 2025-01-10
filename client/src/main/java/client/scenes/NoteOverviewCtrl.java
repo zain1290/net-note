@@ -21,6 +21,7 @@ import client.subject.FiveSecSubject;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -172,6 +173,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
      * Updates the WebView and the current note's content and name whenever the text changes.
      */
     public void editNoteFunctionality() {
+
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
             noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
@@ -180,27 +182,54 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         // Add listener to update current note name when TextField content changes
         noteName.textProperty().addListener((observable, oldValue, newValue) -> {
             backend.changeCurrentNoteName(newValue);
+            saveNote();
         });
         searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
             searchFilterList(newValue);
         });
         // Add a listener to the TableView's selection model to handle changes in the selected item
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
-            if (newSelection != null) {
-                backend.setCurrentNote(newSelection);
-                noteContent.setText(backend.getCurrentNote().getContent());
-                noteName.setText(backend.getCurrentNote().getName());
-                noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
-                collectionChoice.getSelectionModel().select(
-                        backend.findByName(backend.getCurrentNote().getHost(),
-                                backend.getCurrentNote().getCollectionName()).getLocalName());
+            synchronized (this){
+                if (newSelection != null) {
+                    if(oldSelection!=null)
+                        backend.saveNote();
+                    collectionChoice.getSelectionModel().select(-1);
+                    backend.setCurrentNote(newSelection);
+                    noteContent.setText(backend.getCurrentNote().getContent());
+                    noteName.setText(backend.getCurrentNote().getName());
+                    noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
             }
         });
 
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
-        collectionChoice.setOnAction((event) -> {
-            int selectedIndex = collectionChoice.getSelectionModel().getSelectedIndex();
-            backend.changeCollectionOfNote(selectedIndex);
+        collectionChoice.getSelectionModel().selectedItemProperty().addListener((event, oldsel, newsel) -> {
+            if(oldsel!=null && newsel!=null){
+                int code = backend.changeCollectionOfNote(newsel);
+                if(code == 404){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("The server is not accessible. The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
+                if(code == 403){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("There is a note with the same name in the target collection.\n" +
+                            "The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
+                refresh();
+            }
         });
 
         collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
@@ -255,10 +284,11 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             backend.onFiveSec();
         }
         catch (ResponseStatusException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getReason());
-            alert.showAndWait();
+            Platform.runLater(()->{
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText("Error while autosaving:\n" + e.getReason());
+                alert.showAndWait();});
         }
     }
 

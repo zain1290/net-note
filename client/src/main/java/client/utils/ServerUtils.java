@@ -19,12 +19,12 @@ import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
+import javafx.util.Pair;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-
 import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
@@ -152,7 +152,7 @@ public class ServerUtils {
 		}
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				throw statusHandler.failedConnectionException();
 		}
 		return note;
 	}
@@ -165,7 +165,7 @@ public class ServerUtils {
 	 * @param newServerMD metadata of the new collection
 	 * @return the note (the collection attribute might have changed)
 	 */
-	public Note changeNoteCollection(Note note, CollectionMetadata oldServerMD, CollectionMetadata newServerMD){
+	public Pair<Note, Integer> changeNoteCollection(Note note, CollectionMetadata oldServerMD, CollectionMetadata newServerMD){
 		String oldServer = oldServerMD.getServerAddress();
 		String newServer = newServerMD.getServerAddress();
 		Note finalNote = note;
@@ -174,15 +174,17 @@ public class ServerUtils {
 			finalNote = addNote(note, newServerMD);
 		} catch (Exception e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				return new Pair<>(finalNote, 404);
 			try{
 				finalNote = addNote(note, oldServerMD);
-			} catch (Exception ex) {}
+			} catch (Exception ex) {
+			}
 			try{
 				deleteNote(note, newServer);
 			} catch (Exception ex) {}
+			return new Pair<>(finalNote, 403);
 		}
-		return finalNote;
+		return new Pair<>(finalNote, 200);
 	}
 
 	/**
@@ -234,7 +236,7 @@ public class ServerUtils {
 		}
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				throw statusHandler.failedConnectionException();
 		}
 		return List.of();
 	}
@@ -262,7 +264,7 @@ public class ServerUtils {
 		}
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				throw statusHandler.failedConnectionException();
 		}
 		return md.getServerName();
 	}
@@ -290,7 +292,7 @@ public class ServerUtils {
 		}
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				throw statusHandler.failedConnectionException();
 		}
 	}
 
@@ -318,7 +320,7 @@ public class ServerUtils {
 		}
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				throw statusHandler.failedConnectionException();
 		}
 		return false;
 	}
@@ -348,7 +350,7 @@ public class ServerUtils {
 		}
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
-				statusHandler.failedConnection();
+				throw statusHandler.failedConnectionException();
 		}
 	}
 }

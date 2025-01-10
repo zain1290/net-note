@@ -242,7 +242,6 @@ public class NoteBackend {
         if(currentNote == null || !availableNotes.contains(currentNote)) {
             currentNote = availableNotes.getFirst();
         }
-
         data = FXCollections.observableArrayList(availableNotes);
 
         return result;
@@ -257,17 +256,19 @@ public class NoteBackend {
 
     /**
      * Changes collection of the current note.
-     * @param selectedIndex index of the new selected collection in the list.
+     * @param newCollectionString local name of the new collection
+     * @return on successful change, true is returned, otherwise false is returned.
      */
-    public void changeCollectionOfNote(int selectedIndex) {
+    public int changeCollectionOfNote(String newCollectionString) {
         CollectionMetadata oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
-        if(selectedIndex >= 0 && selectedIndex < collectionMD.size()) {
-            CollectionMetadata selectedCollection = collectionMD.get(selectedIndex);
-            //Change the note's collection to the selected collection
-            currentNote = server.changeNoteCollection(currentNote, oldCollection, selectedCollection);
-            refresh();
-        }
+        CollectionMetadata newCollection = findByLocalName(newCollectionString);
+        //Change the note's collection to the selected collection
+        Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
+        currentNote = pair.getKey();
+        refresh();
+        return pair.getValue();
     }
+
 
     public void saveNote(){
         currentNote = server.saveNote(currentNote, currentNote.getHost());

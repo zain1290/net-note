@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.function.Predicate;
 
-/// A class providing arguments for onStatus functions.
+/// A class providing arguments for onStatus functions, as well as throwing ResponseStatusException.
 /// As of now, it handles the following main codes:
 /// HTTP 400 - Bad Request - used if a user provides an invalid request and/or item (empty name, bad id, etc.)
 /// HTTP 403 - Forbidden - used if a user tries a forbidden action (for example, adding two notes with the same name)
@@ -97,4 +97,8 @@ public class StatusHandler {
         });
     }
 
+   ResponseStatusException failedConnectionException(){
+        throw new ResponseStatusException(HttpStatusCode.valueOf(404),
+                "No connection was established. Check your Internet connection");
+    }
 }

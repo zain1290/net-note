@@ -1,7 +1,25 @@
 *{
     /* Style for the overall markdown preview */
-    font-family: Arial;
+    -fx-font-family: Cambria;
+    -fx-font-size: medium;
+    -fx-text-fill: black;
+
 }
+
+*.table-cell{
+    -fx-font-family: Cambria;
+    -fx-background-color: white;
+    -fx-text-fill: black;
+    -fx-border-color: transparent;
+}
+
+*.table-row-cell{
+    -fx-font-family: Cambria;
+    -fx-text-fill: black;
+    -fx-background-color: white;
+    -fx-border-color: transparent;
+}
+
 
 h1{
     /* Style for heading level 1 */
