@@ -66,7 +66,7 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.refresh();
+        overviewCtrl.setup();
     }
 
     /**
