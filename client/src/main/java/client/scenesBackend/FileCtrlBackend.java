@@ -1,6 +1,10 @@
 package client.scenesBackend;
 
+import client.utils.FileSelector;
 import commons.FileEntity;
+
+import commons.Note;
+import javafx.stage.Stage;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
@@ -8,10 +12,18 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
+import java.util.List;
 
 public class FileCtrlBackend {
 
+
     private final String serverUrl = "http://localhost:8080/api/files";
+
+    private Note note;
+
+    public FileCtrlBackend() {
+
+    }
 
     //Upload File
     public void uploadFile(File file, String noteId) {
@@ -76,4 +88,22 @@ public class FileCtrlBackend {
             return null;
         }
     }
+
+    public void addFiles(){
+        List<File> files = FileSelector.selectFiles(new Stage());
+        if (files != null) {
+            if(note == null){
+                System.err.println("Note not set");
+                return;
+            }
+            for (File file : files) {
+                uploadFile(file, Long.toString(note.getId()));
+            }
+        }
+    }
+
+    public void setNote (Note note){
+        this.note = note;
+    }
+
 }
