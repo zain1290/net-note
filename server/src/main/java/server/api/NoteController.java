@@ -64,15 +64,15 @@ public class NoteController {
 
     /**
      * save a note to the database
-     * @param name name of the collection to save
+     * @param colName name of the collection to save
      * @param note note to save
      * @return saved note
      */
-    @PostMapping(path = { "/collection/{name}"})
-    public ResponseEntity<Note> add(@PathVariable String name, @RequestBody Note note) {
+    @PostMapping(path = {"/collection/{colName}"})
+    public ResponseEntity<Note> add(@PathVariable String colName, @RequestBody Note note) {
         if(isNullOrEmpty(note.getName()))
             return ResponseEntity.badRequest().build();
-        if (isInDB(note.getName(), name))
+        if (isInDB(note.getName(), colName))
             return ResponseEntity.status(403).build();
         Note saved = repo.saveAndFlush(note);
         return ResponseEntity.ok(saved);
@@ -113,7 +113,7 @@ public class NoteController {
 
     /**
      * Gets all notes in the repository by the collections name
-     * @param name name of the repository
+     * @param name name of the collection
      * @return all the names belonging to that repository
      */
     @GetMapping("/getc/{name}")

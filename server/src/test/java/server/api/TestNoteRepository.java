@@ -16,14 +16,21 @@ import java.util.function.Function;
 public class TestNoteRepository implements NoteRepository {
 
     public List<Note> notes = new ArrayList<>();
-    public List<String> calledMethods = new ArrayList<>();
+    public List<String> actions = new ArrayList<>();
+    public long nextId = 0;
 
     private void call(String name) {
-        calledMethods.add(name);
+        actions.add(name);
     }
 
     @Override
     public boolean existsByNameAndCollectionName(String name, String collectionName) {
+        call("existsByNameAndCollectionName");
+        for (Note note : notes) {
+            if (note.getName().equals(name) && note.getCollectionName().equals(collectionName)) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -109,15 +116,23 @@ public class TestNoteRepository implements NoteRepository {
 
     @Override
     public Note saveAndFlush(Note note) {
-        call("saveAndFlush");
-        note.id = (long) notes.size();
-        notes.add(note);
+        call("save");
+        if (notes.contains(note)) {
+            notes.set(notes.indexOf(note), note);
+        } else {
+            note.id = nextId++;
+            notes.add(note);
+        }
         return note;
     }
 
     @Override
     public List<Note> getAllByCollectionName(String name) {
-        return List.of();
+        // TODO: this returns null
+        call("getAllByCollectionName");
+        return notes.stream()
+                .filter(n -> n.getCollectionName().equals(name))
+                .toList();
     }
 
     @Override
@@ -132,17 +147,22 @@ public class TestNoteRepository implements NoteRepository {
 
     @Override
     public Optional<Note> findById(Long aLong) {
-        return Optional.empty();
+        call("findById");
+        return notes.stream()
+                .filter(n -> n.getId() == aLong)
+                .findFirst();
     }
 
     @Override
     public boolean existsById(Long aLong) {
-        return false;
+        call("existsById");
+        return findById(aLong).isPresent();
     }
 
     @Override
     public List<Note> findAll() {
-        return List.of();
+        call("findAll");
+        return notes;
     }
 
     @Override
@@ -152,6 +172,7 @@ public class TestNoteRepository implements NoteRepository {
 
     @Override
     public long count() {
+        call("count");
         return notes.size();
     }
 
@@ -162,7 +183,8 @@ public class TestNoteRepository implements NoteRepository {
 
     @Override
     public void delete(Note entity) {
-
+        call("delete");
+        notes.remove(entity);
     }
 
     @Override
