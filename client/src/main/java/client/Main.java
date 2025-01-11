@@ -17,11 +17,20 @@ package client;
 
 import static com.google.inject.Guice.createInjector;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.HashMap;
+import java.util.ListResourceBundle;
+import java.util.Map;
 
 import client.scenes.EditCollectionCtrl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Injector;
+
+import client.languages.en;
+import client.languages.nl;
+import client.languages.de;
 
 import client.scenes.AddNoteCtrl;
 import client.scenes.MainCtrl;
@@ -34,6 +43,7 @@ public class Main extends Application {
 
 	private static final Injector INJECTOR = createInjector(new MyModule());
 	private static final MyFXML FXML = new MyFXML(INJECTOR);
+	public ListResourceBundle language = new en();
 
 	public static void main(String[] args) throws URISyntaxException, IOException {
 		launch();
@@ -41,7 +51,10 @@ public class Main extends Application {
 
 	@Override
 	public void start(Stage primaryStage) throws Exception {
+		startProgram(primaryStage);
+	}
 
+	void startProgram(Stage stage){
 		var server = "http://localhost:8080/";
 
 		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
@@ -51,11 +64,54 @@ public class Main extends Application {
 			return;
 		}
 
-		var overview = FXML.load(NoteOverviewCtrl.class, "client", "scenes", "NoteOverview.fxml");
-		var add = FXML.load(AddNoteCtrl.class, "client", "scenes", "AddNote.fxml");
-		var editCollection = FXML.load(EditCollectionCtrl.class, "client", "scenes", "EditCollection.fxml");
+		ObjectMapper objectMapper = new ObjectMapper();
 
-		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.initialize(primaryStage, overview, add, editCollection);
+		File language_config_file = new File("src/main/resources/files/saved_language.json");
+
+		try {
+			if (language_config_file.createNewFile()) {
+				Map<String, String> language_config = new HashMap<>();
+				language_config.put("language", "en");
+
+				ObjectMapper objectmapper = new ObjectMapper();
+
+				try {
+					objectmapper.writeValue(language_config_file, language_config);
+				} catch (IOException e1) {
+					e1.printStackTrace();
+				}
+			} else {
+				Map<String, String> language_config = objectMapper.readValue(language_config_file, Map.class);
+				String language_string = language_config.get("language");
+				switch (language_string) {
+					case "en":
+						language = new en();
+						break;
+					case "nl":
+						language = new nl();
+						break;
+					case "de":
+						language = new de();
+						break;
+				}
+			}
+		} catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
+		mainCtrl.resources = language;
+		mainCtrl.restart = () -> {
+			mainCtrl.overviewCtrl.scheduler.stop();
+			startProgram(stage);
+		};
+
+		var overview = FXML.load(NoteOverviewCtrl.class, language, "client", "scenes", "NoteOverview.fxml");
+		var add = FXML.load(AddNoteCtrl.class, language, "client", "scenes", "AddNote.fxml");
+		var editCollection = FXML.load(EditCollectionCtrl.class, language, "client", "scenes", "EditCollection.fxml");
+
+		mainCtrl.initialize(stage, overview, add, editCollection);
+
+		overview.getKey().setup();
 	}
 }

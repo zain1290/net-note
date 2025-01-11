@@ -3,6 +3,7 @@ package client.scenesBackend;
 import client.Config;
 import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
 import commons.Note;
@@ -16,9 +17,9 @@ import javafx.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.File;
 import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class NoteBackend {
@@ -241,7 +242,6 @@ public class NoteBackend {
         if(currentNote == null || !availableNotes.contains(currentNote)) {
             currentNote = availableNotes.getFirst();
         }
-
         data = FXCollections.observableArrayList(availableNotes);
 
         return result;
@@ -256,17 +256,19 @@ public class NoteBackend {
 
     /**
      * Changes collection of the current note.
-     * @param selectedIndex index of the new selected collection in the list.
+     * @param newCollectionString local name of the new collection
+     * @return on successful change, true is returned, otherwise false is returned.
      */
-    public void changeCollectionOfNote(int selectedIndex) {
+    public int changeCollectionOfNote(String newCollectionString) {
         CollectionMetadata oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
-        if(selectedIndex >= 0 && selectedIndex < collectionMD.size()) {
-            CollectionMetadata selectedCollection = collectionMD.get(selectedIndex);
-            //Change the note's collection to the selected collection
-            currentNote = server.changeNoteCollection(currentNote, oldCollection, selectedCollection);
-            refresh();
-        }
+        CollectionMetadata newCollection = findByLocalName(newCollectionString);
+        //Change the note's collection to the selected collection
+        Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
+        currentNote = pair.getKey();
+        refresh();
+        return pair.getValue();
     }
+
 
     public void saveNote(){
         currentNote = server.saveNote(currentNote, currentNote.getHost());
@@ -379,5 +381,30 @@ public class NoteBackend {
         }
         else
             tryDefaultCollectionUntilSuccess();
+    }
+
+    public void selectLanguage(String newValue) {
+        Dictionary<String, String> flagToCountry = new Hashtable<>();
+        flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
+        flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
+        flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
+
+        saveLanguage(flagToCountry.get(newValue));
+    }
+
+    private void saveLanguage(String language) {
+        //Save to json file
+        Map<String, String> language_config = new HashMap<>();
+        language_config.put("language", language);
+
+        ObjectMapper objectmapper = new ObjectMapper();
+
+        try {
+            File file = new File("src/main/resources/files/saved_language.json");
+            objectmapper.writeValue(file, language_config);
+        }
+        catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

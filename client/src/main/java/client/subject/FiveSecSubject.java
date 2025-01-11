@@ -44,17 +44,12 @@ public class FiveSecSubject {
      * the members of the {@code observerList} every 5000 milliseconds.
      */
     public void start() {
-        if (t != null) {
-            throw new IllegalStateException("Thread already started");
-        }
         t = Thread.ofVirtual().start(() -> {
             while (!Thread.interrupted()) {
                 try {
                     Thread.sleep(5000);
                     notifyObservers();
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
+                } catch (InterruptedException _) {}
             }
         });
     }

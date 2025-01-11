@@ -217,6 +217,10 @@ public class EditCollectionBackend {
     public boolean enableSave(String localTitle, String host, String serverName) {
         if(currentIndex < 0)
             return false;
+        if(host.isEmpty() || serverName.isEmpty())
+            return false;
+        if(!host.matches("^((http|https):\\/\\/){0,1}\\w+(\\.\\w+)*(:[0-9]+)?\\/?((\\/[.\\w]*)*)(\\/)$"))
+            return false;
         CollectionMetadata temp = new CollectionMetadata(localTitle, host, serverName);
         temp.setDefault(currentCollectionMD.isDefault());
         if(temp.equals(currentCollectionMD))
@@ -314,13 +318,17 @@ public class EditCollectionBackend {
         temp.setDefault(currentCollectionMD.isDefault());
         if(temp.equals(currentCollectionMD))
             return "";
+        if(host.isEmpty() || serverName.isEmpty())
+            return "Illegal address";
+        if(!host.matches("^((http|https):\\/\\/){0,1}\\w+(\\.\\w+)*(:[0-9]+)?\\/?((\\/[.\\w]*)*)(\\/)$"))
+            return "Illegal address";
         if(existsByLocalName(localTitle, currentIndex)!=-1)
             return "Collection with this local title already exists";
         if(temp.getServerAddress().equals(currentCollectionMD.getServerAddress())
             && temp.getServerName().equals(currentCollectionMD.getServerName()))
             return "";
         if(existsByURL(host, serverName, currentIndex)!=-1)
-            return "YOu have a collection pointing at the same URL";
+            return "You have a collection pointing at the same URL";
         if(serverName.equalsIgnoreCase("default"))
             return "Server name \"default\" is reserved";
         try{
