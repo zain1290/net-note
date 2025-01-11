@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import server.database.FileRepository;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 
 @RestController
@@ -30,14 +31,27 @@ public class FileController {
     @PostMapping("/upload")
     public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file, @RequestParam("noteId") String noteId) {
         try {
-            String fileName = System.currentTimeMillis() + "-" + file.getOriginalFilename();
-            File destFile = new File(uploadDir + File.separator + fileName);
-            file.transferTo(destFile);
+            if (file == null) {
+                return ResponseEntity.status(400).body("No file selected.");
+            }
+            File dir = new File(uploadDir + File.separator + noteId);
+            // Creates the directory if it does not exist
+            if (!dir.exists()) {
+                if (!dir.mkdirs()) {
+                    throw new IOException("Failed to create directory: " + uploadDir + File.separator + noteId);
+                }
+            }
+            File uploadFile = new File(dir, file.getOriginalFilename());
+            try (FileOutputStream fos = new FileOutputStream(uploadFile)){
+                fos.write(file.getBytes());
+            } catch (IOException e) {
+                return ResponseEntity.status(500).body("Error saving file: " + e.getMessage());
+            }
 
             FileEntity fileEntity = new FileEntity();
             fileEntity.setNoteId(noteId);
-            fileEntity.setFileName(fileName);
-            fileEntity.setFilePath(destFile.getAbsolutePath());
+            fileEntity.setFileName(System.currentTimeMillis() + "-" + file.getOriginalFilename());
+            fileEntity.setFilePath(dir.getAbsolutePath());
             fileEntity.setFileType(file.getContentType());
             fileRepository.save(fileEntity);
 
