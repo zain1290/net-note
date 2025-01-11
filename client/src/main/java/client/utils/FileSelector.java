@@ -7,6 +7,11 @@ import java.util.List;
 
 public class FileSelector {
 
+    /**
+     * Select Files from FileChooser (File Explorer)
+     * @param stage stage
+     * @return list of files
+     */
     public static List<File> selectFiles(Stage stage) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select Files");

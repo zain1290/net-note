@@ -89,6 +89,9 @@ public class FileCtrlBackend {
         }
     }
 
+    /**
+     * Add files of a specific Note to the server
+     */
     public void addFiles(){
         List<File> files = FileSelector.selectFiles(new Stage());
         if (files != null) {

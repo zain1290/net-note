@@ -34,21 +34,28 @@ public class FileController {
             if (file == null) {
                 return ResponseEntity.status(400).body("No file selected.");
             }
-            File dir = new File(uploadDir + "/" + noteId);
+            File dir = new File(uploadDir + File.separator + noteId);
             // Creates the directory if it does not exist
             if (!dir.exists()) {
                 if (!dir.mkdirs()) {
-                    throw new IOException("Failed to create directory: " + uploadDir + "/" + noteId);
+                    throw new IOException("Failed to create directory: " + uploadDir + File.separator + noteId);
                 }
             }
-
-            File serverFile = new File(dir, file.getOriginalFilename());
-            try (FileOutputStream fos = new FileOutputStream(serverFile)) {
+            File uploadFile = new File(dir, file.getOriginalFilename());
+            try (FileOutputStream fos = new FileOutputStream(uploadFile)){
                 fos.write(file.getBytes());
+            } catch (IOException e) {
+                return ResponseEntity.status(500).body("Error saving file: " + e.getMessage());
             }
 
-            return ResponseEntity.ok("File uploaded successfully: " + file.getName() + " for Note ID: " + noteId
-                    + " at " + serverFile.getAbsolutePath());
+            FileEntity fileEntity = new FileEntity();
+            fileEntity.setNoteId(noteId);
+            fileEntity.setFileName(System.currentTimeMillis() + "-" + file.getOriginalFilename());
+            fileEntity.setFilePath(dir.getAbsolutePath());
+            fileEntity.setFileType(file.getContentType());
+            fileRepository.save(fileEntity);
+
+            return ResponseEntity.ok(fileEntity); // Return FileEntity as the response
         } catch (IOException e) {
             return ResponseEntity.status(500).body("Error uploading file: " + e.getMessage());
         }
