@@ -16,7 +16,7 @@
 //        "spring.jpa.hibernate.ddl-auto=create-drop"
 //})
 //
-//public class NoteControllerSelectorTest {
+//public class OldNoteControllerSelectorTest {
 //
 //    private NoteController controller;
 //    @Autowired
