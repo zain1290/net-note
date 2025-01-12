@@ -12,6 +12,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FileCtrlBackend {
@@ -37,7 +38,6 @@ public class FileCtrlBackend {
             body.add("noteId", noteId);
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
-
             ResponseEntity<FileEntity> response = restTemplate.postForEntity(serverUrl + "/upload", requestEntity, FileEntity.class);
 
             if (response.getStatusCode() == HttpStatus.OK) {
@@ -53,9 +53,10 @@ public class FileCtrlBackend {
     //Delete File
     public void deleteFile(String fileName) {
         try {
+            String noteId = Long.toString(note.getId());
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(
-                    serverUrl + "/delete/" + fileName,
+                    serverUrl + "/delete/" + noteId + File.separator + fileName,
                     HttpMethod.DELETE,
                     null,
                     String.class
@@ -74,8 +75,10 @@ public class FileCtrlBackend {
     //Get File Metadata
     public FileEntity getFileMetadata(String fileName) {
         try {
+            String noteId = Long.toString(note.getId());
             RestTemplate restTemplate = new RestTemplate();
-            ResponseEntity<FileEntity> response = restTemplate.getForEntity(serverUrl + "/" + fileName, FileEntity.class);
+            ResponseEntity<FileEntity> response = restTemplate.getForEntity(serverUrl
+                    + File.separator + noteId + File.separator + fileName, FileEntity.class);
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 return response.getBody();
@@ -97,7 +100,6 @@ public class FileCtrlBackend {
         if (files != null) {
             if(note == null){
                 System.err.println("Note not set");
-                return;
             }
             for (File file : files) {
                 uploadFile(file, Long.toString(note.getId()));
@@ -131,5 +133,9 @@ public class FileCtrlBackend {
         } catch (Exception e) {
             System.err.println("Error deleting files: " + e.getMessage());
         }
+    }
+
+    public void editFileName(String fileName, String newFileName) {
+        // TODO: implement this method
     }
 }
