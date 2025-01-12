@@ -109,4 +109,25 @@ public class FileCtrlBackend {
         this.note = note;
     }
 
+
+    public void deleteFilesByNoteId() {
+        try {
+            String noteId = Long.toString(note.getId());
+            RestTemplate restTemplate = new RestTemplate();
+            ResponseEntity<String> response = restTemplate.exchange(
+                    serverUrl + "/deletebyNoteId/" + noteId,
+                    HttpMethod.DELETE,
+                    null,
+                    String.class
+            );
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                System.out.println("Files deleted successfully: " + response.getBody());
+            } else {
+                System.out.println("Error deleting files: " + response.getStatusCode());
+            }
+        } catch (Exception e) {
+            System.err.println("Error deleting files: " + e.getMessage());
+        }
+    }
 }

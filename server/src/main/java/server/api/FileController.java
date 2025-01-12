@@ -11,6 +11,7 @@ import server.database.FileRepository;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/files")
@@ -99,5 +100,29 @@ public class FileController {
             return ResponseEntity.status(404).body("File not found in database.");
         }
         return ResponseEntity.ok(fileEntity);
+    }
+
+    @DeleteMapping("/deletebyNoteId/{noteId}")
+    public ResponseEntity<?> deleteFilesByNoteId(@PathVariable String noteId) {
+        try {
+            File dir = new File(uploadDir + File.separator + noteId);
+            if (!dir.exists()) {
+                return ResponseEntity.status(404).body("Directory not found.");
+            }
+            for (File file : dir.listFiles()) {
+                if (!file.delete()) {
+                    return ResponseEntity.status(500).body("Error deleting file: " + file.getName());
+                }
+            }
+            if (!dir.delete()) {
+                return ResponseEntity.status(500).body("Error deleting directory: " + dir.getName());
+            }
+
+            List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+            fileRepository.deleteAll(fileEntities);
+            return ResponseEntity.ok("Files deleted successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error deleting files: " + e.getMessage());
+        }
     }
 }
