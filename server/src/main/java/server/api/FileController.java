@@ -11,6 +11,7 @@ import server.database.FileRepository;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/files")
@@ -50,7 +51,7 @@ public class FileController {
 
             FileEntity fileEntity = new FileEntity();
             fileEntity.setNoteId(noteId);
-            fileEntity.setFileName(System.currentTimeMillis() + "-" + file.getOriginalFilename());
+            fileEntity.setFileName(file.getOriginalFilename());
             fileEntity.setFilePath(dir.getAbsolutePath());
             fileEntity.setFileType(file.getContentType());
             fileRepository.save(fileEntity);
@@ -63,13 +64,16 @@ public class FileController {
 
     /**
      * Delete File Endpoint
-     * @param fileName file to delete
+     * @param noteId id of note
+     * @param fileName selected file
      * @return response message
      */
-    @DeleteMapping("/delete/{fileName}")
-    public ResponseEntity<?> deleteFile(@PathVariable String fileName) {
+    @DeleteMapping("/delete/{noteId}/{fileName}")
+    public ResponseEntity<?> deleteFile(@PathVariable String noteId, @PathVariable String fileName) {
         try {
-            FileEntity fileEntity = fileRepository.findByFileName(fileName);
+            List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+            FileEntity fileEntity = fileEntities.stream()
+                    .filter(f -> f.getFileName().equals(fileName)).findFirst().orElse(null);
             if (fileEntity == null) {
                 return ResponseEntity.status(404).body("File not found in database.");
             }
@@ -89,15 +93,87 @@ public class FileController {
 
     /**
      * Get File Metadata Endpoint
+     * @param noteId id of note
      * @param fileName selected file
      * @return metadata of the file
      */
-    @GetMapping("/{fileName}")
-    public ResponseEntity<?> getFileMetadata(@PathVariable String fileName) {
-        FileEntity fileEntity = fileRepository.findByFileName(fileName);
+    @GetMapping("/{noteId}/{fileName}")
+    public ResponseEntity<?> getFileMetadata(@PathVariable String noteId, @PathVariable String fileName) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+        FileEntity fileEntity = fileEntities.stream()
+                .filter(f -> f.getFileName().equals(fileName)).findFirst().orElse(null);
         if (fileEntity == null) {
             return ResponseEntity.status(404).body("File not found in database.");
         }
         return ResponseEntity.ok(fileEntity);
+    }
+
+    /**
+     * Delete Files by NoteId Endpoint
+     * @param noteId id of note
+     * @return response message
+     */
+    @DeleteMapping("/deleteByNoteId/{noteId}")
+    public ResponseEntity<?> deleteFilesByNoteId(@PathVariable String noteId) {
+        try {
+            File dir = new File(uploadDir + File.separator + noteId);
+            if (!dir.exists()) {
+                return ResponseEntity.status(404).body("Directory not found.");
+            }
+            for (File file : dir.listFiles()) {
+                if (!file.delete()) {
+                    return ResponseEntity.status(500).body("Error deleting file: " + file.getName());
+                }
+            }
+            if (!dir.delete()) {
+                return ResponseEntity.status(500).body("Error deleting directory: " + dir.getName());
+            }
+
+            List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+            fileRepository.deleteAll(fileEntities);
+            return ResponseEntity.ok("Files deleted successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error deleting files: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/{noteId}")
+    public ResponseEntity<?> getAllImagesByNoteId(@PathVariable String noteId) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/jpeg");
+        List<FileEntity> pngFileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/png");
+        List<FileEntity> gifFileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/gif");
+        fileEntities.addAll(gifFileEntities);
+        fileEntities.addAll(pngFileEntities);
+        return ResponseEntity.ok(fileEntities);
+    }
+
+    @GetMapping("/getFilesByNoteId/{noteId}")
+    public ResponseEntity<?> getFilesByNoteId(@PathVariable String noteId) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+        return ResponseEntity.ok(fileEntities);
+    }
+
+    @PostMapping("/editFile/{noteId}/{fileName}")
+    public ResponseEntity<?> editFileName(@PathVariable String noteId, @PathVariable String fileName,
+                                          @RequestParam("fileName") String newFileName) {
+        try {
+            List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+            FileEntity fileEntity = fileEntities.stream()
+                    .filter(f -> f.getFileName().equals(fileName)).findFirst().orElse(null);
+            if (fileEntity == null) {
+                return ResponseEntity.status(404).body("File not found in database.");
+            }
+            File file = new File(fileEntity.getFilePath());
+            File newFile = new File(file.getParent(), newFileName);
+            if (file.exists() && !file.renameTo(newFile)) {
+                return ResponseEntity.status(500).body("Error renaming file.");
+            }
+            fileEntity.setFileName(newFileName);
+            fileEntity.setFilePath(newFile.getAbsolutePath());
+            fileRepository.save(fileEntity);
+            return ResponseEntity.ok("File renamed successfully: " + fileEntity);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error renaming file: " + e.getMessage());
+        }
     }
 }

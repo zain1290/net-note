@@ -117,6 +117,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     }
 
     public void deleteNote() {
+        fileBackend.setNote(backend.getCurrentNote());
+        fileBackend.deleteFilesByNoteId();
         backend.deleteNote();
         refresh();
     }

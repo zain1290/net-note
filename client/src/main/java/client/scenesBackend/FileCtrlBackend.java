@@ -37,7 +37,6 @@ public class FileCtrlBackend {
             body.add("noteId", noteId);
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
-
             ResponseEntity<FileEntity> response = restTemplate.postForEntity(serverUrl + "/upload", requestEntity, FileEntity.class);
 
             if (response.getStatusCode() == HttpStatus.OK) {
@@ -53,9 +52,10 @@ public class FileCtrlBackend {
     //Delete File
     public void deleteFile(String fileName) {
         try {
+            String noteId = Long.toString(note.getId());
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(
-                    serverUrl + "/delete/" + fileName,
+                    serverUrl + "/delete/" + noteId + File.separator + fileName,
                     HttpMethod.DELETE,
                     null,
                     String.class
@@ -74,8 +74,10 @@ public class FileCtrlBackend {
     //Get File Metadata
     public FileEntity getFileMetadata(String fileName) {
         try {
+            String noteId = Long.toString(note.getId());
             RestTemplate restTemplate = new RestTemplate();
-            ResponseEntity<FileEntity> response = restTemplate.getForEntity(serverUrl + "/" + fileName, FileEntity.class);
+            ResponseEntity<FileEntity> response = restTemplate.getForEntity(serverUrl
+                    + File.separator + noteId + File.separator + fileName, FileEntity.class);
 
             if (response.getStatusCode() == HttpStatus.OK) {
                 return response.getBody();
@@ -97,7 +99,6 @@ public class FileCtrlBackend {
         if (files != null) {
             if(note == null){
                 System.err.println("Note not set");
-                return;
             }
             for (File file : files) {
                 uploadFile(file, Long.toString(note.getId()));
@@ -109,4 +110,31 @@ public class FileCtrlBackend {
         this.note = note;
     }
 
+    /**
+     * Delete all files of a specific Note from the server
+     */
+    public void deleteFilesByNoteId() {
+        try {
+            String noteId = Long.toString(note.getId());
+            RestTemplate restTemplate = new RestTemplate();
+            ResponseEntity<String> response = restTemplate.exchange(
+                    serverUrl + "/deletebyNoteId/" + noteId,
+                    HttpMethod.DELETE,
+                    null,
+                    String.class
+            );
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                System.out.println("Files deleted successfully: " + response.getBody());
+            } else {
+                System.out.println("Error deleting files: " + response.getStatusCode());
+            }
+        } catch (Exception e) {
+            System.err.println("Error deleting files: " + e.getMessage());
+        }
+    }
+
+    public void editFileName(String fileName, String newFileName) {
+        // TODO: implement this method
+    }
 }
