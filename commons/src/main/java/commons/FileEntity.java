@@ -2,6 +2,8 @@ package commons;
 
 import jakarta.persistence.*;
 
+import java.util.Objects;
+
 @Entity
 @Table(name = "files")
 public class FileEntity {
@@ -54,4 +56,46 @@ public class FileEntity {
     public void setFileType(String fileType) {
         this.fileType = fileType;
     }
+
+    /**
+     * to string method
+     * @return a string output of the file entity
+     */
+    @Override
+    public String toString() {
+        return "FileEntity{" +
+                "id=" + id +
+                ", noteId='" + noteId + '\'' +
+                ", fileName='" + fileName + '\'' +
+                ", filePath='" + filePath + '\'' +
+                ", fileType='" + fileType + '\'' +
+                '}';
+    }
+
+    /**
+     * equals method for two files
+     * @param o object to compare against
+     * @return true or false
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        FileEntity that = (FileEntity) o;
+        return Objects.equals(id, that.id) &&
+                Objects.equals(noteId, that.noteId) &&
+                Objects.equals(fileName, that.fileName) &&
+                Objects.equals(filePath, that.filePath) &&
+                Objects.equals(fileType, that.fileType);
+    }
+
+    /**
+     * hashcode method
+     * @return the hashcode for a file
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, noteId, fileName, filePath, fileType);
+    }
+
 }
