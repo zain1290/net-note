@@ -109,7 +109,9 @@ public class FileCtrlBackend {
         this.note = note;
     }
 
-
+    /**
+     * Delete all files of a specific Note from the server
+     */
     public void deleteFilesByNoteId() {
         try {
             String noteId = Long.toString(note.getId());

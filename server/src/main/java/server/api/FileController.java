@@ -102,6 +102,11 @@ public class FileController {
         return ResponseEntity.ok(fileEntity);
     }
 
+    /**
+     * Delete Files by NoteId Endpoint
+     * @param noteId id of note
+     * @return response message
+     */
     @DeleteMapping("/deletebyNoteId/{noteId}")
     public ResponseEntity<?> deleteFilesByNoteId(@PathVariable String noteId) {
         try {
