@@ -93,6 +93,7 @@ public class FileController {
 
     /**
      * Get File Metadata Endpoint
+     * @param noteId id of note
      * @param fileName selected file
      * @return metadata of the file
      */
