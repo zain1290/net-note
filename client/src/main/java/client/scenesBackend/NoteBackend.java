@@ -388,6 +388,10 @@ public class NoteBackend {
         flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
         flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
         flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
+        flagToCountry.put("\uD83C\uDDEB\uD83C\uDDF7", "fr");
+        flagToCountry.put("\uD83C\uDDEA\uD83C\uDDF8", "es");
+        flagToCountry.put("\uD83C\uDDF8\uD83C\uDDE6", "sa");
+
 
         saveLanguage(flagToCountry.get(newValue));
     }

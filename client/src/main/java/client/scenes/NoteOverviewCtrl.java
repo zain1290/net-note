@@ -97,6 +97,8 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         collectionViewEdit.getItems().clear();
         languageChoice.getItems().clear();
 
+        languageChoice.setStyle("-fx-font-family: 'Arial Unicode MS';");
+
         ObservableList<String> result = backend.getListNamesCollections();
         collectionViewEdit.getItems().setAll(result);
         collectionChoice.getItems().setAll(result);
@@ -108,6 +110,9 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
+        languageChoice.getItems().add("\uD83C\uDDEB\uD83C\uDDF7"); // French (fr)
+        languageChoice.getItems().add("\uD83C\uDDEA\uD83C\uDDF8"); // Spanish (es)
+        languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
 
     }

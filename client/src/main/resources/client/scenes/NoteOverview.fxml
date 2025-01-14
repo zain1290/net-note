@@ -45,7 +45,7 @@
                   <TextArea fx:id="noteContent" layoutY="26.4" prefHeight="426.0" prefWidth="347.0" AnchorPane.bottomAnchor="40.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="26.0" />
                   <ChoiceBox fx:id="collectionChoice" layoutX="245.0" layoutY="1.0" prefHeight="26.0" prefWidth="100.0" AnchorPane.rightAnchor="0.0" />
                   <Button layoutX="314.0" layoutY="459.0" mnemonicParsing="false" onAction="#addFiles" text="+" AnchorPane.bottomAnchor="8.0" AnchorPane.rightAnchor="5.0" />
-                  <Text layoutX="5.0" layoutY="477.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Added files:" AnchorPane.bottomAnchor="11.98828125" AnchorPane.leftAnchor="5.0">
+                  <Text layoutX="5.0" layoutY="477.0" strokeType="OUTSIDE" strokeWidth="0.0" text="%AddedFilesLabel" AnchorPane.bottomAnchor="11.98828125" AnchorPane.leftAnchor="5.0">
                      <font>
                         <Font name="System Bold" size="12.0" />
                      </font>
@@ -67,6 +67,6 @@
          </font>
       </Text>
       <ChoiceBox fx:id="collectionViewEdit" layoutX="554.0" layoutY="14.0" prefHeight="26.0" prefWidth="144.0" AnchorPane.rightAnchor="75.0" AnchorPane.topAnchor="14.0" />
-      <ChoiceBox fx:id="languageChoice" layoutX="712.0" layoutY="14.0" prefHeight="26.0" prefWidth="47.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0" />
+      <ChoiceBox fx:id="languageChoice" accessibleRole="COMBO_BOX" layoutX="712.0" layoutY="14.0" prefHeight="26.0" prefWidth="47.0" AnchorPane.rightAnchor="14.0" AnchorPane.topAnchor="14.0" />
    </children>
 </AnchorPane>

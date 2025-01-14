@@ -22,6 +22,7 @@ public class nl extends ListResourceBundle {
                 {"NameOfNoteLabel", "Naam van Notitie"},
                 {"CancelLabel", "Annuleer"},
                 {"OKLabel", "OK"},
+                {"AddedFilesLabel", "Toegevoegde bestanden:"},
 
                 //ERRORS & ALERTS
                 {"NoCollectionError", "U heeft geen collecties.\nEen standaard collectie is gecreëerd"},
