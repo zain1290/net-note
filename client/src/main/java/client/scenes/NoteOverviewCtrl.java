@@ -92,6 +92,11 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         initializeChoiceBoxes();
         refresh();
         editNoteFunctionality();
+        searchBarFunctionality();
+        selectNoteFunctionality();
+        setCollectionChoiceFunctionality();
+        viewEditCollectionFunctionality();
+        languageFunctionality();
     }
 
     void initializeChoiceBoxes(){
@@ -180,7 +185,122 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
 
 
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+    }
+    /**
+     * Adds listeners to observe changes in the note content and name fields.
+     * Updates the WebView and the current note's content and name whenever the text changes.
+     */
+    public void editNoteFunctionality() {
+        // Add listener to update WebView and current note content when TextArea content changes
+        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
+            noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
+            backend.changeCurrentNoteContent(newValue);
+        });
+        // Add listener to update current note name when TextField content changes
+        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
+            backend.changeCurrentNoteName(newValue);
+            saveNote();
+        });
+    }
 
+    /**
+     * Adds a listener to the search bar to filter the notes based on the search string.
+     */
+    public void searchBarFunctionality(){
+        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
+            searchFilterList(newValue);
+        });
+    }
+
+    /**
+     * Adds a listener to the TableView to select a note when it is clicked.
+     */
+    public void selectNoteFunctionality(){
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            synchronized (this){
+                if (newSelection != null) {
+                    backend.saveNote();
+                    collectionChoice.getSelectionModel().select(-1);
+                    backend.setCurrentNote(newSelection);
+                    noteContent.setText(backend.getCurrentNote().getContent());
+                    noteName.setText(backend.getCurrentNote().getName());
+                    noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
+            }
+        });
+    }
+
+    /**
+     * Adds a listener to the ChoiceBox of the currentNote's collection to change the collection of the current note.
+     */
+    public void setCollectionChoiceFunctionality(){
+    //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
+        collectionChoice.getSelectionModel().selectedItemProperty().addListener((event, oldsel, newsel) -> {
+            if(oldsel!=null && newsel!=null){
+                int code = backend.changeCollectionOfNote(newsel);
+                if(code == 404){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("The server is not accessible. The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
+                if(code == 403){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("There is a note with the same name in the target collection.\n" +
+                            "The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            backend.findByName(backend.getCurrentNote().getHost(),
+                                    backend.getCurrentNote().getCollectionName()).getLocalName());
+                }
+                refresh();
+            }
+        });
+    }
+
+    /**
+     * Adds a listener to the CollectionViewEdit ChoiceBox to change the collection of the current note.
+     */
+    public void viewEditCollectionFunctionality(){
+        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if(newValue != null && oldValue!=null) {
+                if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
+                    mainCtrl.showEdit();
+                    collectionViewEdit.getSelectionModel().select(oldValue);
+                }
+                else if(newValue.equals(mainCtrl.resources.getString("AllLabel"))){
+                    backend.setCurrentMD(null);
+                    refresh();
+                }
+                else{
+                    backend.selectCollection(oldValue, newValue);
+                    refresh();
+                }
+            }
+        });
+    }
+
+    /**
+     * Adds a listener to the language choice box to change the language of the application.
+     */
+    public void languageFunctionality(){
+        languageChoice.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if(newValue != null && oldValue!=null) {
+                backend.selectLanguage(newValue);
+                try {
+                    mainCtrl.restart.run();
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
     }
 
     public void addNote() {
@@ -191,6 +311,20 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
         fileBackend.setNote(backend.getCurrentNote());
         fileBackend.deleteFilesByNoteId();
         backend.deleteNote();
+        refresh();
+    }
+
+    public void saveNote(){
+        try{
+            backend.saveNote();
+        }
+        catch (ResponseStatusException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getReason());
+            alert.showAndWait();
+            return;
+        }
         refresh();
     }
 
@@ -246,143 +380,6 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     }
 
     /**
-     * Adds listeners to observe changes in the note content and name fields.
-     * Updates the WebView and the current note's content and name whenever the text changes.
-     */
-    public void editNoteFunctionality() {
-
-        // Add listener to update WebView and current note content when TextArea content changes
-        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
-            noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
-            backend.changeCurrentNoteContent(newValue);
-        });
-        // Add listener to update current note name when TextField content changes
-        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
-            backend.changeCurrentNoteName(newValue);
-            saveNote();
-        });
-        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            searchFilterList(newValue);
-        });
-        // Add a listener to the TableView's selection model to handle changes in the selected item
-        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
-            synchronized (this){
-                if (newSelection != null) {
-                    backend.saveNote();
-                    collectionChoice.getSelectionModel().select(-1);
-                    backend.setCurrentNote(newSelection);
-                    noteContent.setText(backend.getCurrentNote().getContent());
-                    noteName.setText(backend.getCurrentNote().getName());
-                    noteMarkdown.getEngine().loadContent(parseString(backend.getCurrentNote().getContent()), "text/html");
-                    collectionChoice.getSelectionModel().select(
-                            backend.findByName(backend.getCurrentNote().getHost(),
-                                    backend.getCurrentNote().getCollectionName()).getLocalName());
-                }
-            }
-        });
-
-        //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
-        collectionChoice.getSelectionModel().selectedItemProperty().addListener((event, oldsel, newsel) -> {
-            if(oldsel!=null && newsel!=null){
-                int code = backend.changeCollectionOfNote(newsel);
-                if(code == 404){
-                    var alert = new Alert(Alert.AlertType.ERROR);
-                    alert.initModality(Modality.APPLICATION_MODAL);
-                    alert.setContentText("The server is not accessible. The operation is reversed.");
-                    alert.showAndWait();
-                    collectionChoice.getSelectionModel().select(
-                            backend.findByName(backend.getCurrentNote().getHost(),
-                                    backend.getCurrentNote().getCollectionName()).getLocalName());
-                }
-                if(code == 403){
-                    var alert = new Alert(Alert.AlertType.ERROR);
-                    alert.initModality(Modality.APPLICATION_MODAL);
-                    alert.setContentText("There is a note with the same name in the target collection.\n" +
-                            "The operation is reversed.");
-                    alert.showAndWait();
-                    collectionChoice.getSelectionModel().select(
-                            backend.findByName(backend.getCurrentNote().getHost(),
-                                    backend.getCurrentNote().getCollectionName()).getLocalName());
-                }
-                refresh();
-            }
-        });
-
-        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if(newValue != null && oldValue!=null) {
-                if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
-                    mainCtrl.showEdit();
-                    collectionViewEdit.getSelectionModel().select(oldValue);
-                }
-                else if(newValue.equals(mainCtrl.resources.getString("AllLabel"))){
-                    backend.setCurrentMD(null);
-                    refresh();
-                }
-                else{
-                    backend.selectCollection(oldValue, newValue);
-                    refresh();
-                }
-            }
-        });
-
-        languageChoice.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if(newValue != null && oldValue!=null) {
-                backend.selectLanguage(newValue);
-                try {
-                    mainCtrl.restart.run();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        });
-    }
-
-    /**
-     * IT SHOULD NEVER COME TO THIS!
-     * A supposed error provider for not finding some collection.
-     * It is considered that enough safeguards were put in place to avoid this at all.
-     * @return ignore the return
-     */
-    private CollectionMetadata onMetadataNotFound() {
-        var alert = new Alert(Alert.AlertType.ERROR);
-        alert.initModality(Modality.APPLICATION_MODAL);
-        alert.setContentText(mainCtrl.resources.getString("MetaDataNotFoundError"));
-        alert.showAndWait();
-        return backend.onMetadataNotFound();
-    }
-
-    /**
-     * Saves the note to the server every five seconds.
-     */
-    @Override
-    public void onFiveSec() {
-        try {
-            backend.onFiveSec();
-        }
-        catch (ResponseStatusException e) {
-            Platform.runLater(()->{
-                var alert = new Alert(Alert.AlertType.ERROR);
-                alert.initModality(Modality.APPLICATION_MODAL);
-                alert.setContentText("Error while autosaving:\n" + e.getReason());
-                alert.showAndWait();});
-        }
-    }
-
-    public void saveNote(){
-        try{
-            backend.saveNote();
-        }
-        catch (ResponseStatusException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getReason());
-            alert.showAndWait();
-            return;
-        }
-        refresh();
-    }
-
-    /**
      * Filters the notes found in the server based on the search string and updates the table view.
      *
      * @param s The search string used to filter the notes. If the string is blank, all notes are displayed.
@@ -423,6 +420,37 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
     public void addFiles(){
         fileBackend.setNote(backend.getCurrentNote());
         fileBackend.addFiles();
+    }
+
+    /**
+     * IT SHOULD NEVER COME TO THIS!
+     * A supposed error provider for not finding some collection.
+     * It is considered that enough safeguards were put in place to avoid this at all.
+     * @return ignore the return
+     */
+    private CollectionMetadata onMetadataNotFound() {
+        var alert = new Alert(Alert.AlertType.ERROR);
+        alert.initModality(Modality.APPLICATION_MODAL);
+        alert.setContentText(mainCtrl.resources.getString("MetaDataNotFoundError"));
+        alert.showAndWait();
+        return backend.onMetadataNotFound();
+    }
+
+    /**
+     * Saves the note to the server every five seconds.
+     */
+    @Override
+    public void onFiveSec() {
+        try {
+            backend.onFiveSec();
+        }
+        catch (ResponseStatusException e) {
+            Platform.runLater(()->{
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText("Error while autosaving:\n" + e.getReason());
+                alert.showAndWait();});
+        }
     }
 
 }
