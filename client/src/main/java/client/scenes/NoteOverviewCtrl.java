@@ -224,6 +224,7 @@ public class NoteOverviewCtrl implements Initializable, FiveSecObserver {
             if(newValue != null && oldValue!=null) {
                 backend.selectLanguage(newValue);
                 try {
+                    writeCollections();
                     mainCtrl.restart.run();
                 } catch (Exception e) {
                     throw new RuntimeException(e);
