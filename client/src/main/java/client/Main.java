@@ -19,7 +19,6 @@ import static com.google.inject.Guice.createInjector;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.ListResourceBundle;
 import java.util.Map;
@@ -37,6 +36,8 @@ import client.scenes.MainCtrl;
 import client.scenes.NoteOverviewCtrl;
 import client.utils.ServerUtils;
 import javafx.application.Application;
+import javafx.scene.control.Alert;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class Main extends Application {
@@ -45,12 +46,12 @@ public class Main extends Application {
 	private static final MyFXML FXML = new MyFXML(INJECTOR);
 	public ListResourceBundle language = new en();
 
-	public static void main(String[] args) throws URISyntaxException, IOException {
+	public static void main(String[] args) {
 		launch();
 	}
 
 	@Override
-	public void start(Stage primaryStage) throws Exception {
+	public void start(Stage primaryStage) {
 		startProgram(primaryStage);
 	}
 
@@ -78,11 +79,14 @@ public class Main extends Application {
 				try {
 					objectmapper.writeValue(language_config_file, language_config);
 				} catch (IOException e1) {
-					e1.printStackTrace();
+					var alert = new Alert(Alert.AlertType.ERROR);
+					alert.initModality(Modality.APPLICATION_MODAL);
+					alert.setContentText("Error encountered while saving your preferences and configuration.\nWe do not know exactly why.");
+					alert.showAndWait();
 				}
 			} else {
-				Map<String, String> language_config = objectMapper.readValue(language_config_file, Map.class);
-				String language_string = language_config.get("language");
+                var language_config = objectMapper.readValue(language_config_file, Map.class);
+				String language_string = (String) language_config.get("language");
 				switch (language_string) {
 					case "en":
 						language = new en();
@@ -112,6 +116,6 @@ public class Main extends Application {
 
 		mainCtrl.initialize(stage, overview, add, editCollection);
 
-		overview.getKey().setup();
+		overview.getKey().backend.setup();
 	}
 }

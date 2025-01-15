@@ -30,7 +30,6 @@ public class EditCollectionCtrl implements Initializable {
     private Label statusC;
     @FXML
     private TableColumn<CollectionMetadata, String> nameCol;
-
     @FXML
     private Button makeDefaultButton;
     @FXML

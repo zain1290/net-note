@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.scenesBackend.NoteBackend;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,41 +9,47 @@ class NoteOverviewCtrlTest {
     @Test
     public void parseStringWithNoModifiers() {
         String noModifier = "text";
+        var backend = new NoteBackend(null, null, null);
         assertEquals("<p>text</p>\n",
-                NoteOverviewCtrl.parseString(noModifier));
+                backend.parseString(noModifier));
     }
 
     @Test
     public void parseStringWithBoldText() {
         String boldText = "**bold**";
+        var backend = new NoteBackend(null, null, null);
         assertEquals("<p><strong>bold</strong></p>\n",
-                NoteOverviewCtrl.parseString(boldText));
+                backend.parseString(boldText));
     }
 
     @Test
     public void parseStringWithItalicText() {
         String italicText = "*italic*";
+        var backend = new NoteBackend(null, null, null);
         assertEquals("<p><em>italic</em></p>\n",
-                NoteOverviewCtrl.parseString(italicText));
+                backend.parseString(italicText));
     }
 
     @Test
     public void parseStringWithEmptyString() {
         String emptyString = "";
-        assertEquals("", NoteOverviewCtrl.parseString(emptyString));
+        var backend = new NoteBackend(null, null, null);
+        assertEquals("", backend.parseString(emptyString));
     }
 
     @Test
     public void parseStringWithNull() {
         String nullString = null;
+        var backend = new NoteBackend(null, null, null);
         assertThrows(NullPointerException.class,
-                () -> NoteOverviewCtrl.parseString(nullString));
+                () -> backend.parseString(nullString));
     }
 
     @Test
     void parseStringWithItalicAndBoldText() {
         String italicAndBoldText = "***italic and bold***";
+        var backend = new NoteBackend(null, null, null);
         assertEquals("<p><em><strong>italic and bold</strong></em></p>\n",
-                NoteOverviewCtrl.parseString(italicAndBoldText));
+                backend.parseString(italicAndBoldText));
     }
 }

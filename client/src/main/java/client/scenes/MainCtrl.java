@@ -47,9 +47,7 @@ public class MainCtrl {
         this.overview = new Scene(overview.getValue());
         this.overview.getStylesheets().add("style.css");
 
-        primaryStage.setOnCloseRequest(event -> {
-            this.overviewCtrl.writeCollections();
-        });
+        primaryStage.setOnCloseRequest(_ -> this.overviewCtrl.backend.writeCollectionsRoutine());
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
@@ -66,7 +64,7 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.setup();
+        overviewCtrl.backend.setup();
     }
 
     /**
@@ -78,7 +76,7 @@ public class MainCtrl {
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
         overviewCtrl.backend.setCollectionMD(collectionMD);
-        overviewCtrl.initializeChoiceBoxes();
+        overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.refresh();
 
     }

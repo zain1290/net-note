@@ -1,7 +1,7 @@
 package client.scenesBackend;
 
 import client.Config;
-import client.subject.FiveSecSubject;
+import client.scenes.MainCtrl;
 import client.utils.ServerUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
@@ -10,10 +10,13 @@ import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.scene.control.Alert;
-import javafx.scene.control.TableColumn;
+import javafx.scene.control.*;
+import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.util.Pair;
+import org.commonmark.node.Node;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,13 +27,13 @@ import java.util.*;
 @Service
 public class NoteBackend {
 
+    private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    private final FiveSecSubject scheduler;
+    private final FileCtrlBackend fileBackend = new FileCtrlBackend();
     private final Config handler;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
-    private int index;
 
     private ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
     private CollectionMetadata currentMD = null;
@@ -38,14 +41,249 @@ public class NoteBackend {
 
     protected ObservableList<Note> data;
 
+    public WebView noteMarkdown;
+    public TextArea noteContent;
+    public TextField noteName;
+    public TableView<Note> table;
+    public TableColumn<Note, String> nameCol;
+    public TextField searchBar;
+    public ChoiceBox<String> collectionChoice;
+    public ChoiceBox<String> languageChoice;
+    public ChoiceBox<String> collectionViewEdit;
+
     //// CONSTRUCTORS
 
     @Inject
-    public NoteBackend(ServerUtils server, FiveSecSubject scheduler,
-                            Config handler) {
+    public NoteBackend(MainCtrl mainCtrl, ServerUtils server,
+                       Config handler) {
+        this.mainCtrl = mainCtrl;
         this.server = server;
-        this.scheduler = scheduler;
         this.handler = handler;
+    }
+
+    //// UI LOGIC
+
+
+    public void setup(){
+        readCollectionsRoutine();
+        nameCol.setCellValueFactory(this::namingNotes);
+        initializeChoiceBoxes();
+        refresh();
+        editNoteFunctionality();
+    }
+
+    public void initializeChoiceBoxes(){
+        collectionChoice.getItems().clear();
+        collectionViewEdit.getItems().clear();
+        languageChoice.getItems().clear();
+
+        ObservableList<String> result = getListNamesCollections();
+        collectionViewEdit.getItems().setAll(result);
+        collectionChoice.getItems().setAll(result);
+
+        collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
+        collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
+        collectionViewEdit.getSelectionModel().select(mainCtrl.resources.getString("AllLabel"));
+
+        languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
+        languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
+        languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
+        languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+
+    }
+
+    /**
+     * Adds listeners to observe changes in the note content and name fields.
+     * Updates the WebView and the current note's content and name whenever the text changes.
+     */
+    public void editNoteFunctionality() {
+
+        // Add listener to update WebView and current note content when TextArea content changes
+        noteContent.textProperty().addListener((_, _, newValue) -> {
+            noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
+            changeCurrentNoteContent(newValue);
+        });
+        // Add listener to update current note name when TextField content changes
+        noteName.textProperty().addListener((_, _, newValue) -> {
+            changeCurrentNoteName(newValue);
+            saveNote();
+        });
+        searchBar.textProperty().addListener((_, _, newValue) -> searchFilterListRoutine(newValue));
+        // Add a listener to the TableView's selection model to handle changes in the selected item
+        table.getSelectionModel().selectedItemProperty().addListener((_, _, newSelection) -> {
+            synchronized (this){
+                if (newSelection != null) {
+                    saveNote();
+                    collectionChoice.getSelectionModel().select(-1);
+                    setCurrentNote(newSelection);
+                    noteContent.setText(getCurrentNote().getContent());
+                    noteName.setText(getCurrentNote().getName());
+                    noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
+                    collectionChoice.getSelectionModel().select(
+                            findByName(getCurrentNote().getHost(),
+                                    getCurrentNote().getCollectionName()).getLocalName());
+                }
+            }
+        });
+
+        //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
+        collectionChoice.getSelectionModel().selectedItemProperty().addListener((_, oldCell, newCell) -> {
+            if(oldCell!=null && newCell!=null){
+                int code = changeCollectionOfNote(newCell);
+                if(code == 404){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("The server is not accessible. The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            findByName(getCurrentNote().getHost(),
+                                    getCurrentNote().getCollectionName()).getLocalName());
+                }
+                if(code == 403){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText("There is a note with the same name in the target collection.\n" +
+                            "The operation is reversed.");
+                    alert.showAndWait();
+                    collectionChoice.getSelectionModel().select(
+                            findByName(getCurrentNote().getHost(),
+                                    getCurrentNote().getCollectionName()).getLocalName());
+                }
+                refresh();
+            }
+        });
+
+        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
+            if(newValue != null && oldValue!=null) {
+                if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
+                    mainCtrl.showEdit();
+                    collectionViewEdit.getSelectionModel().select(oldValue);
+                }
+                else if(newValue.equals(mainCtrl.resources.getString("AllLabel"))){
+                    setCurrentMD(null);
+                    refresh();
+                }
+                else{
+                    selectCollection(oldValue, newValue);
+                    refresh();
+                }
+            }
+        });
+
+        languageChoice.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
+            if(newValue != null && oldValue!=null) {
+                selectLanguage(newValue);
+                try {
+                    mainCtrl.restart.run();
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
+    }
+
+    /**
+     * Converts the string from Markdown to HTML.
+     *
+     * @param string the string to be converted
+     * @return the HTML representation of the string
+     */
+    public String parseString(String string){
+        Parser parser = Parser.builder().build();
+        Node document = parser.parse(string);
+        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        return renderer.render(document);
+    }
+
+    public void deleteNoteRoutine(){
+        fileBackend.setNote(getCurrentNote());
+        fileBackend.deleteFilesByNoteId();
+        deleteNote();
+        refresh();
+    }
+
+    /**
+     * refresh from Note server
+     */
+    public void refreshRoutine(){
+        if(refresh()){
+            noDefaultCollection();
+            initializeChoiceBoxes();
+        }
+
+        //If the note is assigned a collection, then that collection should show up as selected for this note
+        collectionChoice.getSelectionModel().select(
+                findByName(getCurrentNote().getHost(),
+                        getCurrentNote().getCollectionName()).getLocalName());
+
+        noteContent.setText(getCurrentNote().getContent());
+        noteName.setText(getCurrentNote().getName());
+
+        table.setItems(getData());
+        table.refresh();
+
+        noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
+
+        if(mainCtrl.resources != null){
+            languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+        }
+    }
+
+    public void saveNoteRoutine(){
+        try{
+            saveNote();
+        }
+        catch (ResponseStatusException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(e.getReason());
+            alert.showAndWait();
+            return;
+        }
+        refresh();
+    }
+
+    /**
+     * Filters the notes found in the server based on the search string and updates the table view.
+     *
+     * @param s The search string used to filter the notes. If the string is blank, all notes are displayed.
+     */
+    public void searchFilterListRoutine(String s) {
+        saveNote();
+        refresh();
+        table.setItems(searchFilterList(s));
+        table.refresh();
+    }
+
+    public void readCollectionsRoutine(){
+        try{
+            readCollections();
+        } catch (IOException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(mainCtrl.resources.getString("ReadConfigError"));
+            alert.showAndWait();
+        }
+    }
+
+    /**
+     * At the close request, writes collections into a file.
+     */
+    public void writeCollectionsRoutine(){
+        try{
+            writeCollections();
+        }
+        catch (IOException e) {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(mainCtrl.resources.getString("WriteConfigError"));
+            alert.showAndWait();
+        }
+    }
+
+    public void addFilesRoutine(){
+        fileBackend.setNote(getCurrentNote());
+        fileBackend.addFiles();
     }
 
     //// CURRENT NOTE GETTERS - SETTERS
@@ -68,11 +306,6 @@ public class NoteBackend {
 
     //// MISC GETTERS - SETTERS
 
-
-//    public void setAvailableNotes(List<Note> availableNotes) {
-//        this.availableNotes = availableNotes;
-//    }
-
     public ObservableList<CollectionMetadata> getCollectionMD() {
         return collectionMD;
     }
@@ -81,36 +314,20 @@ public class NoteBackend {
         this.collectionMD = FXCollections.observableArrayList(collectionMD);
     }
 
-    public CollectionMetadata getCurrentMD() {
-        return currentMD;
-    }
-
     public void setCurrentMD(CollectionMetadata currentMD) {
         this.currentMD = currentMD;
-    }
-
-    public CollectionMetadata getDefaultMD() {
-        return defaultMD;
-    }
-
-    public void setDefaultMD(CollectionMetadata defaultMD) {
-        this.defaultMD = defaultMD;
     }
 
     public ObservableList<Note> getData() {
         return data;
     }
 
-//    public void setData(ObservableList<Note> data) {
-//        this.data = data;
-//    }
-
     public CollectionMetadata getAddMD() {
         return (currentMD == null ? defaultMD : currentMD);
     }
 
 
-    //// FINDER METHODS
+    // FINDER METHODS
 
     /**
      * Finds metadata of some collection by its host address and server name.
@@ -136,21 +353,6 @@ public class NoteBackend {
                 filter(md -> md.getLocalName().equals(name)).
                 findFirst();
         return res.orElseGet(this::onMetadataNotFound);
-    }
-
-    /**
-     * IT SHOULD NEVER COME TO THIS!
-     * A method "handling" the case when the correct collection was not found.
-     * Was also supposed to get an error message to the user, but it was decided unnecessary.
-     * @return null
-     */
-    public CollectionMetadata onMetadataNotFound() {
-//        var alert = new Alert(Alert.AlertType.ERROR);
-//        alert.initModality(Modality.APPLICATION_MODAL);
-//        alert.setContentText("The collection you were working with somehow disappeared from our radars.\n" +
-//                "Let's just pretend we know default directory is always right.");
-//        alert.showAndWait();
-        return null;
     }
 
     /**
@@ -186,7 +388,7 @@ public class NoteBackend {
     }
 
 
-    //// "BUTTON" METHODS (buttons and choicebox methods)
+    // "BUTTON" METHODS (buttons and choice-box methods)
 
     /**
      * refresh from Note server
@@ -290,7 +492,7 @@ public class NoteBackend {
     }
 
     /**
-     * Selects a given collection of notes in CollectionViewEdit choicebox.
+     * Selects a given collection of notes in CollectionViewEdit choice-box.
      * @param oldValue old collection
      * @param newValue new collection
      */
@@ -302,7 +504,7 @@ public class NoteBackend {
         currentNote = server.saveNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
-    //// CREATE UNTIL SUCCESSFUL
+    // CREATE UNTIL SUCCESSFUL
 
     /**
      * Tries to create a default collection under different names,
@@ -331,7 +533,21 @@ public class NoteBackend {
         }
     }
 
-    //// MISC
+    // MISC
+
+    /**
+     * IT SHOULD NEVER COME TO THIS!
+     * A supposed error provider for not finding some collection.
+     * It is considered that enough safeguards were put in place to avoid this at all.
+     * @return ignore the return
+     */
+    private CollectionMetadata onMetadataNotFound() {
+        var alert = new Alert(Alert.AlertType.ERROR);
+        alert.initModality(Modality.APPLICATION_MODAL);
+        alert.setContentText(mainCtrl.resources.getString("MetaDataNotFoundError"));
+        alert.showAndWait();
+        return null;
+    }
 
     /**
      * Creates a condition for naming notes in TableView.
@@ -350,15 +566,6 @@ public class NoteBackend {
     public ObservableList<String> getListNamesCollections(){
         return FXCollections.observableArrayList(
                 collectionMD.stream().map(CollectionMetadata::getLocalName).toList());
-    }
-
-    /**
-     * Saves the note to the server every five seconds.
-     */
-    public void onFiveSec() {
-        CollectionMetadata md = findByName(currentNote.getHost(), currentNote.getCollectionName());
-        if(md!=null)
-            currentNote = server.saveNote(currentNote, md.getServerAddress());
     }
 
     /**
@@ -404,7 +611,10 @@ public class NoteBackend {
             objectmapper.writeValue(file, language_config);
         }
         catch (IOException e) {
-            e.printStackTrace();
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.initModality(Modality.APPLICATION_MODAL);
+            alert.setContentText(mainCtrl.resources.getString("WriteConfigError"));
+            alert.showAndWait();
         }
     }
 }

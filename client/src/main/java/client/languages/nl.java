@@ -26,8 +26,8 @@ public class nl extends ListResourceBundle {
                 //ERRORS & ALERTS
                 {"NoCollectionError", "U heeft geen collecties.\nEen standaard collectie is gecreëerd"},
                 {"MetaDataNotFoundError", "De collectie waarmee u werkt is mmysterieus verdwenen van onze radar.\nLaten we kijken of we dit op kunnen lossen. Misschien kan uw standaard collectie helpen..."},
-                {"ReadCollectionError", "Fout opgetreden bij het ophalen van uw collecties.\nWe weten niet precies waarom."},
-                {"WriteCollectionError", "Fout opgetreden bij het opslaan van uw collecties.\nWe weten niet precies waarom."},
+                {"ReadConfigError", "Fout opgetreden bij het ophalen van uw voorkeuren en configuratie.\nWe weten niet precies waarom."},
+                {"WriteConfigError", "Fout opgetreden bij het opslaan van uw voorkeuren en configuratie.\nWe weten niet precies waarom."},
                 {"DeleteCollectionAlert", "De verwijzing naar de collectie zal worden verwijderd.\nWilt u doorgaan?"},
                 {"DeleteCollectionError", "\nDeze actie zal echter worden voltooid aan de clientzijde."},
                 {"SaveCollectionError", "Waarschijnlijk is de URL erg fout.\nDat is vreemd, want dat zouden we niet toestaan.\nProbeer een andere URL."},
