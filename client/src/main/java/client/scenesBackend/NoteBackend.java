@@ -68,11 +68,16 @@ public class NoteBackend {
         readCollectionsRoutine();
         nameCol.setCellValueFactory(this::namingNotes);
         initializeChoiceBoxes();
-        refresh();
+        refreshRoutine();
         editNoteFunctionality();
+        searchBarFunctionality();
+        selectNoteFunctionality();
+        setCollectionChoiceFunctionality();
+        viewEditCollectionFunctionality();
+        languageFunctionality();
     }
 
-    public void initializeChoiceBoxes(){
+    void initializeChoiceBoxes(){
         collectionChoice.getItems().clear();
         collectionViewEdit.getItems().clear();
         languageChoice.getItems().clear();
@@ -89,28 +94,38 @@ public class NoteBackend {
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
-
     }
-
     /**
      * Adds listeners to observe changes in the note content and name fields.
      * Updates the WebView and the current note's content and name whenever the text changes.
      */
     public void editNoteFunctionality() {
-
         // Add listener to update WebView and current note content when TextArea content changes
-        noteContent.textProperty().addListener((_, _, newValue) -> {
+        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
             noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
             changeCurrentNoteContent(newValue);
         });
         // Add listener to update current note name when TextField content changes
-        noteName.textProperty().addListener((_, _, newValue) -> {
+        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
             changeCurrentNoteName(newValue);
             saveNote();
         });
-        searchBar.textProperty().addListener((_, _, newValue) -> searchFilterListRoutine(newValue));
-        // Add a listener to the TableView's selection model to handle changes in the selected item
-        table.getSelectionModel().selectedItemProperty().addListener((_, _, newSelection) -> {
+    }
+
+    /**
+     * Adds a listener to the search bar to filter the notes based on the search string.
+     */
+    public void searchBarFunctionality(){
+        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
+            searchFilterList(newValue);
+        });
+    }
+
+    /**
+     * Adds a listener to the TableView to select a note when it is clicked.
+     */
+    public void selectNoteFunctionality(){
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             synchronized (this){
                 if (newSelection != null) {
                     saveNote();
@@ -125,11 +140,16 @@ public class NoteBackend {
                 }
             }
         });
+    }
 
+    /**
+     * Adds a listener to the ChoiceBox of the currentNote's collection to change the collection of the current note.
+     */
+    public void setCollectionChoiceFunctionality(){
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
-        collectionChoice.getSelectionModel().selectedItemProperty().addListener((_, oldCell, newCell) -> {
-            if(oldCell!=null && newCell!=null){
-                int code = changeCollectionOfNote(newCell);
+        collectionChoice.getSelectionModel().selectedItemProperty().addListener((event, oldsel, newsel) -> {
+            if(oldsel!=null && newsel!=null){
+                int code = changeCollectionOfNote(newsel);
                 if(code == 404){
                     var alert = new Alert(Alert.AlertType.ERROR);
                     alert.initModality(Modality.APPLICATION_MODAL);
@@ -149,11 +169,16 @@ public class NoteBackend {
                             findByName(getCurrentNote().getHost(),
                                     getCurrentNote().getCollectionName()).getLocalName());
                 }
-                refresh();
+                refreshRoutine();
             }
         });
+    }
 
-        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
+    /**
+     * Adds a listener to the CollectionViewEdit ChoiceBox to change the collection of the current note.
+     */
+    public void viewEditCollectionFunctionality(){
+        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if(newValue != null && oldValue!=null) {
                 if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
                     mainCtrl.showEdit();
@@ -161,19 +186,25 @@ public class NoteBackend {
                 }
                 else if(newValue.equals(mainCtrl.resources.getString("AllLabel"))){
                     setCurrentMD(null);
-                    refresh();
+                    refreshRoutine();
                 }
                 else{
                     selectCollection(oldValue, newValue);
-                    refresh();
+                    refreshRoutine();
                 }
             }
         });
+    }
 
-        languageChoice.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
+    /**
+     * Adds a listener to the language choice box to change the language of the application.
+     */
+    public void languageFunctionality(){
+        languageChoice.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if(newValue != null && oldValue!=null) {
                 selectLanguage(newValue);
                 try {
+                    writeCollections();
                     mainCtrl.restart.run();
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -199,7 +230,7 @@ public class NoteBackend {
         fileBackend.setNote(getCurrentNote());
         fileBackend.deleteFilesByNoteId();
         deleteNote();
-        refresh();
+        refreshRoutine();
     }
 
     /**
@@ -240,7 +271,7 @@ public class NoteBackend {
             alert.showAndWait();
             return;
         }
-        refresh();
+        refreshRoutine();
     }
 
     /**
@@ -250,7 +281,7 @@ public class NoteBackend {
      */
     public void searchFilterListRoutine(String s) {
         saveNote();
-        refresh();
+        refreshRoutine();
         table.setItems(searchFilterList(s));
         table.refresh();
     }
@@ -467,7 +498,7 @@ public class NoteBackend {
         //Change the note's collection to the selected collection
         Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
         currentNote = pair.getKey();
-        refresh();
+        refreshRoutine();
         return pair.getValue();
     }
 
