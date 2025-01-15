@@ -38,13 +38,13 @@ public class Config {
     }
 
     public ObservableList<CollectionMetadata> read() throws IOException {
-        List<CollectionMetadata> metadata = List.of();
+        List<CollectionMetadata> metadata;
         File file = FileUtils.getFile("src/main/resources/files/saved_collections.json");
         if(!FileUtils.directoryContains(FileUtils.current(), file))
             return FXCollections.observableArrayList();
         String json = FileUtils.readFileToString(
                 file, "UTF-16");
-        metadata = om.readValue(json, new TypeReference<List<CollectionMetadata>>() {});
+        metadata = om.readValue(json, new TypeReference<>(){});
         return FXCollections.observableArrayList(metadata);
     }
 

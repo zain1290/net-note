@@ -50,11 +50,8 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private ChoiceBox<String> collectionViewEdit;
 
-
-
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl,
-                            NoteBackend backend) {
+    public NoteOverviewCtrl(MainCtrl mainCtrl, NoteBackend backend) {
         this.mainCtrl = mainCtrl;
         this.backend = backend;
     }
@@ -72,16 +69,14 @@ public class NoteOverviewCtrl implements Initializable {
         backend.collectionViewEdit = collectionViewEdit;
     }
 
-    public void addNote() {
-        mainCtrl.showAdd();
-    }
+    public void addNote(){mainCtrl.showAdd();}
 
-    public void deleteNote() { backend.deleteNoteRoutine(); }
+    public void deleteNote(){backend.deleteNoteRoutine();}
 
-    public void refresh() { backend.refreshRoutine(); }
+    public void refresh(){backend.refreshRoutine();}
 
-    public void saveNote(){ backend.saveNoteRoutine(); }
+    public void saveNote(){backend.saveNoteRoutine();}
 
-    public void addFiles(){ backend.addFilesRoutine(); }
+    public void addFiles(){backend.addFilesRoutine();}
 
 }

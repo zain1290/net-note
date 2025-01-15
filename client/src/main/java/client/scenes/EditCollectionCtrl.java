@@ -107,7 +107,7 @@ public class EditCollectionCtrl implements Initializable {
      * @param serverName server name of the current collection
      */
     private void enablingButtons(String localTitle, String host, String serverName) {
-        makeDefaultButton.setDisable(!backend.enableMKDF(localTitle, host, serverName));
+        makeDefaultButton.setDisable(!backend.enableMKDF());
         saveButton.setDisable(!backend.enableSave(localTitle, host, serverName));
         exitButton.setDisable(!backend.enableExit(localTitle, host, serverName));
     }
@@ -188,7 +188,7 @@ public class EditCollectionCtrl implements Initializable {
      * Actions on clicking "Apply & Exit".
      */
     public void ok(){
-        if(backend.warningExit()==0){
+        if(backend.warningExit()){
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
                     mainCtrl.resources.getString("CloseCollectionsAlert"));
             alert.showAndWait();

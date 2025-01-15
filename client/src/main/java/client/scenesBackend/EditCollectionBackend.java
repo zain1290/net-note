@@ -9,11 +9,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 public class EditCollectionBackend {
 
-    private ServerUtils server;
+    private final ServerUtils server;
     private CollectionMetadata currentCollectionMD;
     private int currentIndex;
     private ObservableList<CollectionMetadata> collectionMD;
-    private ObservableList<CollectionMetadata> unsavedMD;
+    private final ObservableList<CollectionMetadata> unsavedMD;
 
     //// CONSTRUCTORS
 
@@ -33,9 +33,6 @@ public class EditCollectionBackend {
         return collectionMD;
     }
 
-    public CollectionMetadata getCurrentCollectionMD() {
-        return currentCollectionMD;
-    }
 
     public void setCurrentCollectionMD(CollectionMetadata currentCollectionMD) {
         this.currentCollectionMD = currentCollectionMD;
@@ -47,17 +44,13 @@ public class EditCollectionBackend {
         return all;
     }
 
-    public int getCurrentIndex() {
-        return currentIndex;
-    }
-
     public void setCurrentIndex(int currentIndex) {
         this.currentIndex = currentIndex;
     }
 
 
 
-    //// FINDER METHODS
+    // FINDER METHODS
 
     /**
      * Looks if a collection exists. Searches in both saved and unsaved collections.
@@ -108,7 +101,7 @@ public class EditCollectionBackend {
     }
 
 
-    //// "BUTTON" METHODS
+    // "BUTTON" METHODS
 
     /**
      * Adds a new untitled, unconnected collection. At creation, it is considered "unstable".
@@ -133,11 +126,7 @@ public class EditCollectionBackend {
 
         if(currentIndex >= 0){
             CollectionMetadata newCollection = new CollectionMetadata(title, host, serverName);
-            if(newCollection.getServerName().equals(currentCollectionMD.getServerName()) &&
-                    newCollection.getServerAddress().equals(currentCollectionMD.getServerAddress()) &&
-                    currentIndex<collectionMD.size()){
-            }
-            else{
+            if (!newCollection.getServerName().equals(currentCollectionMD.getServerName()) || !newCollection.getServerAddress().equals(currentCollectionMD.getServerAddress()) || currentIndex >= collectionMD.size()) {
                 server.addCollection(newCollection);
             }
 
@@ -193,17 +182,14 @@ public class EditCollectionBackend {
         }
     }
 
-    //// ENABLE BUTTONS METHODS
+    // ENABLE BUTTONS METHODS
 
     /**
      * Decides if "Make Default" button should be enabled.
      * If the collection is "stable" (has been saved successfully at least once).
-     * @param localTitle current (might be changed!) title of the note
-     * @param host host of the note
-     * @param serverName server name of the note
      * @return true if button should be enabled, false otherwise
      */
-    public boolean enableMKDF(String localTitle, String host, String serverName) {
+    public boolean enableMKDF() {
         return currentIndex<collectionMD.size() && currentIndex>=0;
     }
 
@@ -219,7 +205,7 @@ public class EditCollectionBackend {
             return false;
         if(host.isEmpty() || serverName.isEmpty())
             return false;
-        if(!host.matches("^((http|https):\\/\\/){0,1}\\w+(\\.\\w+)*(:[0-9]+)?\\/?((\\/[.\\w]*)*)(\\/)$"))
+        if(!host.matches("^((http|https)://)?\\w+(\\.\\w+)*(:[0-9]+)?/?((/[.\\w]*)*)(/)$"))
             return false;
         CollectionMetadata temp = new CollectionMetadata(localTitle, host, serverName);
         temp.setDefault(currentCollectionMD.isDefault());
@@ -264,13 +250,11 @@ public class EditCollectionBackend {
      * Decides if the warning of unsaved changes should be given to a user upon exiting.
      * @return true if warning is deemed necessary, false otherwise
      */
-    public int warningExit(){
-        if(!unsavedMD.isEmpty())
-            return 0;
-        return 1;
+    public boolean warningExit(){
+        return !unsavedMD.isEmpty();
     }
 
-    //// REFRESH
+    // REFRESH
 
     /**
      * Refreshes the internal state of the controller.
@@ -280,7 +264,7 @@ public class EditCollectionBackend {
         currentCollectionMD = null;
     }
 
-    //// TRY UNTIL SUCCESS
+    // TRY UNTIL SUCCESS
 
     /**
      * Tries adding a new collection by different names, until it succeeds.
@@ -297,13 +281,13 @@ public class EditCollectionBackend {
         }
     }
 
-    //// MISC
+    // MISC
 
 
     /**
      * Looks if the server is available, if a collection already exists, or if it is to be created.
      * Additional options:
-     * - Default server name of a collection (http://whathaveyou.idk/default) is reserved.
+     * - Default server name of a collection (<a href="http://whathaveyou.idk/default">...</a>) is reserved.
      * - A collection with such local name already exists in the client.
      *
      * @param localTitle title of the note
@@ -320,7 +304,7 @@ public class EditCollectionBackend {
             return "";
         if(host.isEmpty() || serverName.isEmpty())
             return "Illegal address";
-        if(!host.matches("^((http|https):\\/\\/){0,1}\\w+(\\.\\w+)*(:[0-9]+)?\\/?((\\/[.\\w]*)*)(\\/)$"))
+        if(!host.matches("^((http|https)://)?\\w+(\\.\\w+)*(:[0-9]+)?/?((/[.\\w]*)*)(/)$"))
             return "Illegal address";
         if(existsByLocalName(localTitle, currentIndex)!=-1)
             return "Collection with this local title already exists";
