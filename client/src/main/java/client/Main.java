@@ -76,7 +76,7 @@ public class Main extends Application {
 		mainCtrl.initialize(stage, overview, add, editCollection);
 
 		// I'm not sure if this is necessary
-	//	overview.getKey().setup();
+		//	overview.getKey().setup();
 	}
 
 	/**

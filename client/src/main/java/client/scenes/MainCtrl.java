@@ -47,6 +47,7 @@ public class MainCtrl {
         this.overview = new Scene(overview.getValue());
         addStyleSheetOverview();
         writeCollectionsOnClose();
+        overviewCtrl.setup();
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
@@ -63,7 +64,7 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.setup();
+        overviewCtrl.refresh();
     }
 
     /**
@@ -117,4 +118,5 @@ public class MainCtrl {
     private void addStyleSheetEditCollection() {
         editCollection.getStylesheets().add("style.css");
     }
+
 }
