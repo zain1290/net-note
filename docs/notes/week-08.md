@@ -30,9 +30,7 @@
 - _How does line count work per person_
   - Question has been asked, no answer yet.
 - _Klaus left us_
-  - Tragic.
-- _Who doesn't have 100 lines in client/server?_
-  - eagnd
+  - non-issue
 
 ### Project planning
 
@@ -40,13 +38,6 @@
   - We are dropping them for now, until the rest of the project works again.
 
 ### Question round
-
-(should the merger of meeting notes and agenda be per section)
-
-- Q1
-  - A1
-
-### Other
 
 - The arabic language might not have been properly implemented
   - Not a "true" right-to-left flow
