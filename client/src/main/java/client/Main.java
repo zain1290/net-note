@@ -74,9 +74,6 @@ public class Main extends Application {
 		var editCollection = FXML.load(EditCollectionCtrl.class, language, "client", "scenes", "EditCollection.fxml");
 
 		mainCtrl.initialize(stage, overview, add, editCollection);
-
-		// I'm not sure if this is necessary
-		//	overview.getKey().setup();
 	}
 
 	/**
