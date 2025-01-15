@@ -55,7 +55,7 @@ public class Main extends Application {
 	}
 
 	void startProgram(Stage stage){
-		var server = "http://localhost:8080/";
+		var server = getServer();
 
 		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
 		if (!serverUtils.isServerAvailable(server)) {
@@ -64,6 +64,35 @@ public class Main extends Application {
 			return;
 		}
 
+		startLanguage();
+
+        var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
+		mainCtrl.resources = language;
+		mainCtrl.restart = () -> {
+			mainCtrl.overviewCtrl.scheduler.stop();
+			startProgram(stage);
+		};
+
+		var overview = FXML.load(NoteOverviewCtrl.class, language, "client", "scenes", "NoteOverview.fxml");
+		var add = FXML.load(AddNoteCtrl.class, language, "client", "scenes", "AddNote.fxml");
+		var editCollection = FXML.load(EditCollectionCtrl.class, language, "client", "scenes", "EditCollection.fxml");
+
+		mainCtrl.initialize(stage, overview, add, editCollection);
+	}
+
+	/**
+	 * Get the server
+	 * @return the server url as a string
+	 */
+	// This method may be expanded to ask user for a non-hardcoded server.
+	private String getServer(){
+		return "http://localhost:8080/";
+	}
+
+	/**
+	 * Start the language
+	 */
+	private void startLanguage(){
 		ObjectMapper objectMapper = new ObjectMapper();
 
 		File language_config_file = new File("src/main/resources/files/saved_language.json");
@@ -96,22 +125,7 @@ public class Main extends Application {
 				}
 			}
 		} catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.resources = language;
-		mainCtrl.restart = () -> {
-			mainCtrl.overviewCtrl.scheduler.stop();
-			startProgram(stage);
-		};
-
-		var overview = FXML.load(NoteOverviewCtrl.class, language, "client", "scenes", "NoteOverview.fxml");
-		var add = FXML.load(AddNoteCtrl.class, language, "client", "scenes", "AddNote.fxml");
-		var editCollection = FXML.load(EditCollectionCtrl.class, language, "client", "scenes", "EditCollection.fxml");
-
-		mainCtrl.initialize(stage, overview, add, editCollection);
-
-		overview.getKey().setup();
+			throw new RuntimeException(e);
+		}
 	}
 }

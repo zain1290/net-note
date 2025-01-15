@@ -45,18 +45,16 @@ public class MainCtrl {
         MainCtrl.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
-        this.overview.getStylesheets().add("style.css");
-
-        primaryStage.setOnCloseRequest(event -> {
-            this.overviewCtrl.writeCollections();
-        });
+        addStyleSheetOverview();
+        writeCollectionsOnClose();
+        overviewCtrl.setup();
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
 
         this.editCollectionCtrl = editCollection.getKey();
         this.editCollection = new Scene(editCollection.getValue());
-        this.editCollection.getStylesheets().add("style.css");
+        addStyleSheetEditCollection();
 
         showOverview();
         primaryStage.show();
@@ -66,7 +64,7 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.setup();
+        overviewCtrl.refresh();
     }
 
     /**
@@ -97,4 +95,28 @@ public class MainCtrl {
         primaryStage.setResizable(false);
         editCollectionCtrl.initializeCollections(overviewCtrl.backend.getCollectionMD());
     }
+
+    /**
+     * Writes the collections to the server when the application is closed.
+     */
+    private void writeCollectionsOnClose() {
+        primaryStage.setOnCloseRequest(event -> {
+            this.overviewCtrl.writeCollections();
+        });
+    }
+
+    /**
+     * Adds the stylesheet to the overview scene.
+     */
+    private void addStyleSheetOverview() {
+        overview.getStylesheets().add("style.css");
+    }
+
+    /**
+     * Adds the stylesheet to the editCollection scene.
+     */
+    private void addStyleSheetEditCollection() {
+        editCollection.getStylesheets().add("style.css");
+    }
+
 }
