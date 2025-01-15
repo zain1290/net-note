@@ -16,7 +16,6 @@
 package client.scenes;
 
 import client.scenesBackend.NoteBackend;
-import client.subject.FiveSecSubject;
 import com.google.inject.Inject;
 import commons.Note;
 import javafx.fxml.FXML;
@@ -30,7 +29,6 @@ import java.util.ResourceBundle;
 public class NoteOverviewCtrl implements Initializable {
 
     private final MainCtrl mainCtrl;
-    public final FiveSecSubject scheduler;
     public final NoteBackend backend;
 
     @FXML
@@ -55,10 +53,9 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl, FiveSecSubject scheduler,
+    public NoteOverviewCtrl(MainCtrl mainCtrl,
                             NoteBackend backend) {
         this.mainCtrl = mainCtrl;
-        this.scheduler = scheduler;
         this.backend = backend;
     }
 

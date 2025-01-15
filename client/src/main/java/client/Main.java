@@ -69,10 +69,7 @@ public class Main extends Application {
 
         var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
 		mainCtrl.resources = language;
-		mainCtrl.restart = () -> {
-			mainCtrl.overviewCtrl.scheduler.stop();
-			startProgram(stage);
-		};
+		mainCtrl.restart = () -> startProgram(stage);
 
 		var overview = FXML.load(NoteOverviewCtrl.class, language, "client", "scenes", "NoteOverview.fxml");
 		var add = FXML.load(AddNoteCtrl.class, language, "client", "scenes", "AddNote.fxml");

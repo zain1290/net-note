@@ -77,7 +77,7 @@ public class NoteBackend {
         languageFunctionality();
     }
 
-    void initializeChoiceBoxes(){
+    public void initializeChoiceBoxes(){
         collectionChoice.getItems().clear();
         collectionViewEdit.getItems().clear();
         languageChoice.getItems().clear();
@@ -101,12 +101,12 @@ public class NoteBackend {
      */
     public void editNoteFunctionality() {
         // Add listener to update WebView and current note content when TextArea content changes
-        noteContent.textProperty().addListener((observable, oldValue, newValue) -> {
+        noteContent.textProperty().addListener((_, _, newValue) -> {
             noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
             changeCurrentNoteContent(newValue);
         });
         // Add listener to update current note name when TextField content changes
-        noteName.textProperty().addListener((observable, oldValue, newValue) -> {
+        noteName.textProperty().addListener((_, _, newValue) -> {
             changeCurrentNoteName(newValue);
             saveNote();
         });
@@ -116,16 +116,14 @@ public class NoteBackend {
      * Adds a listener to the search bar to filter the notes based on the search string.
      */
     public void searchBarFunctionality(){
-        searchBar.textProperty().addListener((observable, oldValue, newValue) -> {
-            searchFilterList(newValue);
-        });
+        searchBar.textProperty().addListener((_, _, newValue) -> searchFilterListRoutine(newValue));
     }
 
     /**
      * Adds a listener to the TableView to select a note when it is clicked.
      */
     public void selectNoteFunctionality(){
-        table.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+        table.getSelectionModel().selectedItemProperty().addListener((_, _, newSelection) -> {
             synchronized (this){
                 if (newSelection != null) {
                     saveNote();
@@ -147,9 +145,9 @@ public class NoteBackend {
      */
     public void setCollectionChoiceFunctionality(){
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
-        collectionChoice.getSelectionModel().selectedItemProperty().addListener((event, oldsel, newsel) -> {
-            if(oldsel!=null && newsel!=null){
-                int code = changeCollectionOfNote(newsel);
+        collectionChoice.getSelectionModel().selectedItemProperty().addListener((_, oldCell, newCell) -> {
+            if(oldCell!=null && newCell!=null){
+                int code = changeCollectionOfNote(newCell);
                 if(code == 404){
                     var alert = new Alert(Alert.AlertType.ERROR);
                     alert.initModality(Modality.APPLICATION_MODAL);
@@ -178,7 +176,7 @@ public class NoteBackend {
      * Adds a listener to the CollectionViewEdit ChoiceBox to change the collection of the current note.
      */
     public void viewEditCollectionFunctionality(){
-        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        collectionViewEdit.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
             if(newValue != null && oldValue!=null) {
                 if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
                     mainCtrl.showEdit();
@@ -200,7 +198,7 @@ public class NoteBackend {
      * Adds a listener to the language choice box to change the language of the application.
      */
     public void languageFunctionality(){
-        languageChoice.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        languageChoice.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
             if(newValue != null && oldValue!=null) {
                 selectLanguage(newValue);
                 try {

@@ -47,7 +47,7 @@ public class MainCtrl {
         this.overview = new Scene(overview.getValue());
         addStyleSheetOverview();
         writeCollectionsOnClose();
-        overviewCtrl.setup();
+        overviewCtrl.backend.setup();
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
@@ -65,7 +65,7 @@ public class MainCtrl {
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
         overviewCtrl.backend.setup();
-        overviewCtrl.backend.refresh();
+        overviewCtrl.backend.refreshRoutine();
     }
 
     /**
@@ -78,7 +78,7 @@ public class MainCtrl {
         primaryStage.setResizable(true);
         overviewCtrl.backend.setCollectionMD(collectionMD);
         overviewCtrl.backend.initializeChoiceBoxes();
-        overviewCtrl.backend.refresh();
+        overviewCtrl.backend.refreshRoutine();
 
     }
 
@@ -101,7 +101,7 @@ public class MainCtrl {
      * Writes the collections to the server when the application is closed.
      */
     private void writeCollectionsOnClose() {
-        primaryStage.setOnCloseRequest(_ -> this.overviewCtrl.writeCollections());
+        primaryStage.setOnCloseRequest(_ -> this.overviewCtrl.backend.writeCollectionsRoutine());
     }
 
     /**

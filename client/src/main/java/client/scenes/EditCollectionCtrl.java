@@ -71,7 +71,7 @@ public class EditCollectionCtrl implements Initializable {
         table.setItems(backend.getAllCollections());
         table.refresh();
 
-        table.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        table.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if(newValue!=null){
                 backend.setCurrentIndex(backend.existsByLocalName(newValue.getLocalName()));
                 backend.setCurrentCollectionMD(newValue);
@@ -81,17 +81,17 @@ public class EditCollectionCtrl implements Initializable {
             }
         });
 
-        titleC.textProperty().addListener(((observableValue, oldValue, newValue) -> {
+        titleC.textProperty().addListener(((_, _, _) -> {
             String localTitle = titleC.getText();
             statusC.setText(backend.collectionStatusHandler(localTitle, serverC.getText(), collectionC.getText()));
             enablingButtons(localTitle, serverC.getText(), collectionC.getText());
         }));
-        serverC.textProperty().addListener(((observableValue, oldValue, newValue) -> {
+        serverC.textProperty().addListener(((_, _, newValue) -> {
             String localTitle = titleC.getText();
             statusC.setText(backend.collectionStatusHandler(localTitle, newValue, collectionC.getText()));
             enablingButtons(localTitle, newValue, collectionC.getText());
         }));
-        collectionC.textProperty().addListener(((observableValue, oldValue, newValue) -> {
+        collectionC.textProperty().addListener(((_, _, newValue) -> {
             String localTitle = titleC.getText();
             statusC.setText(backend.collectionStatusHandler(localTitle, serverC.getText(), newValue));
             enablingButtons(localTitle, serverC.getText(), newValue);
