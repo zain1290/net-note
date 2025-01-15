@@ -1,29 +1,160 @@
 package client.scenesBackend;
 
+import client.scenes.MainCtrl;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.CollectionMetadata;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.control.*;
+import javafx.stage.Modality;
 import org.springframework.web.server.ResponseStatusException;
 
 public class EditCollectionBackend {
 
     private final ServerUtils server;
+    private final MainCtrl mainCtrl;
     private CollectionMetadata currentCollectionMD;
     private int currentIndex;
     private ObservableList<CollectionMetadata> collectionMD;
     private final ObservableList<CollectionMetadata> unsavedMD;
 
-    //// CONSTRUCTORS
+    public TableView<CollectionMetadata> table;
+    public TextField titleC;
+    public TextField serverC;
+    public TextField collectionC;
+    public Label statusC;
+    public TableColumn<CollectionMetadata, String> nameCol;
+    public Button makeDefaultButton;
+    public Button saveButton;
+    public Button exitButton;
+
+    // CONSTRUCTORS
 
     @Inject
-    public EditCollectionBackend(ServerUtils server){
+    public EditCollectionBackend(MainCtrl mainCtrl, ServerUtils server){
+        this.mainCtrl = mainCtrl;
         this.server = server;
         this.unsavedMD = FXCollections.observableArrayList();
     }
 
-    //// GETTERS - SETTERS
+    // UI LOGIC
+
+    public void setup(ObservableList<CollectionMetadata> collectionMD){
+        nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getLocalName()));
+        setCollections(collectionMD);
+        refreshRoutine();
+    }
+
+    /**
+     * Refreshes the view!
+     */
+    public void refreshRoutine() {
+        refresh();
+
+        titleC.setText("");
+        serverC.setText("");
+        collectionC.setText("");
+        statusC.setText("");
+
+        table.getSelectionModel().clearSelection();
+        table.getItems().clear();
+        table.setItems(getAllCollections());
+        table.refresh();
+
+        table.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
+            if(newValue!=null){
+                setCurrentIndex(existsByLocalName(newValue.getLocalName()));
+                setCurrentCollectionMD(newValue);
+                titleC.setText(newValue.getLocalName());
+                serverC.setText(newValue.getServerAddress());
+                collectionC.setText(newValue.getServerName());
+            }
+        });
+
+        titleC.textProperty().addListener(((_, _, _) -> {
+            String localTitle = titleC.getText();
+            statusC.setText(collectionStatusHandler(localTitle, serverC.getText(), collectionC.getText()));
+            enablingButtons(localTitle, serverC.getText(), collectionC.getText());
+        }));
+        serverC.textProperty().addListener(((_, _, newValue) -> {
+            String localTitle = titleC.getText();
+            statusC.setText(collectionStatusHandler(localTitle, newValue, collectionC.getText()));
+            enablingButtons(localTitle, newValue, collectionC.getText());
+        }));
+        collectionC.textProperty().addListener(((_, _, newValue) -> {
+            String localTitle = titleC.getText();
+            statusC.setText(collectionStatusHandler(localTitle, serverC.getText(), newValue));
+            enablingButtons(localTitle, serverC.getText(), newValue);
+        }));
+    }
+
+    /**
+     * Decides whether the buttons should be unlocked or not.
+     * @param localTitle local title of the current collection
+     * @param host host address of the current collection
+     * @param serverName server name of the current collection
+     */
+    private void enablingButtons(String localTitle, String host, String serverName) {
+        makeDefaultButton.setDisable(!enableMKDF());
+        saveButton.setDisable(!enableSave(localTitle, host, serverName));
+        exitButton.setDisable(!enableExit(localTitle, host, serverName));
+    }
+
+
+    public void makeDefaultRoutine() {
+        makeDefault();
+        refreshRoutine();
+    }
+
+    public void saveRoutine() {
+        try{
+            saveCollection(titleC.getText(), serverC.getText(), collectionC.getText());
+            refreshRoutine();
+        }
+        catch (ResponseStatusException e) {
+            if(e.getStatusCode().value()!=403){
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText(e.getReason());
+                alert.showAndWait();
+            }
+            else{
+                try{
+                    includeCollection(titleC.getText(), serverC.getText(), collectionC.getText());
+                    refreshRoutine();
+                }
+                catch (ResponseStatusException ex){
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText(ex.getReason());
+                    alert.showAndWait();
+                }
+            }
+
+        }
+        catch (IllegalArgumentException e){
+            var alert2 = new Alert(Alert.AlertType.ERROR);
+            alert2.initModality(Modality.APPLICATION_MODAL);
+            alert2.setContentText(mainCtrl.resources.getString("SaveCollectionError"));
+            alert2.showAndWait();
+        }
+    }
+
+    public void okRoutine() {
+        if(warningExit()){
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                    mainCtrl.resources.getString("CloseCollectionsAlert"));
+            alert.showAndWait();
+            if(alert.getResult()==ButtonType.OK)
+                mainCtrl.editToOverview(getCollections());
+        }
+        else
+            mainCtrl.editToOverview(getCollections());
+    }
+
+    // GETTERS - SETTERS
 
     public void setCollections(ObservableList<CollectionMetadata> collectionMD) {
         this.collectionMD = FXCollections.observableArrayList(collectionMD);
@@ -106,14 +237,35 @@ public class EditCollectionBackend {
     /**
      * Adds a new untitled, unconnected collection. At creation, it is considered "unstable".
      */
-    public void addCollection(){
+    public void addCollectionRoutine(){
         CollectionMetadata newCollection = new CollectionMetadata("Untitled Collection", "", "");
         if(existsByLocalName("Untitled Collection")!=-1)
             tryAddingUntilSuccess();
         else{
             unsavedMD.add(newCollection);
         }
+        refreshRoutine();
+    }
 
+    /**
+     * Actions on clicking "Delete" button.
+     */
+    public void deleteCollectionRoutine(){
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                mainCtrl.resources.getString("DeleteCollectionAlert"));
+        alert.showAndWait();
+        if(alert.getResult().equals(ButtonType.OK)){
+            try{
+                deleteCollection();
+            }
+            catch (Exception e){
+                var alert2 = new Alert(Alert.AlertType.ERROR);
+                alert2.initModality(Modality.APPLICATION_MODAL);
+                alert2.setContentText(e.getMessage()+mainCtrl.resources.getString("DeleteCollectionError"));
+                alert2.showAndWait();
+            }
+            refreshRoutine();
+        }
     }
 
     /**
@@ -329,7 +481,4 @@ public class EditCollectionBackend {
             return "Illegal address";
         }
     }
-
-
-
 }

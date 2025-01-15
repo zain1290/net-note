@@ -28,7 +28,6 @@ import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
 
-    private final MainCtrl mainCtrl;
     public final NoteBackend backend;
 
     @FXML
@@ -51,10 +50,7 @@ public class NoteOverviewCtrl implements Initializable {
     private ChoiceBox<String> collectionViewEdit;
 
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl, NoteBackend backend) {
-        this.mainCtrl = mainCtrl;
-        this.backend = backend;
-    }
+    public NoteOverviewCtrl(NoteBackend backend){this.backend = backend;}
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -69,7 +65,7 @@ public class NoteOverviewCtrl implements Initializable {
         backend.collectionViewEdit = collectionViewEdit;
     }
 
-    public void addNote(){mainCtrl.showAdd();}
+    public void addNote(){backend.addNoteRoutine();}
 
     public void deleteNote(){backend.deleteNoteRoutine();}
 

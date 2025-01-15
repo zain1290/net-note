@@ -94,7 +94,7 @@ public class MainCtrl {
         primaryStage.setTitle("Edit Collection");
         primaryStage.setScene(editCollection);
         primaryStage.setResizable(false);
-        editCollectionCtrl.initializeCollections(overviewCtrl.backend.getCollectionMD());
+        editCollectionCtrl.backend.setup(overviewCtrl.backend.getCollectionMD());
     }
 
     /**

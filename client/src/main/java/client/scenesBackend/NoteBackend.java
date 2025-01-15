@@ -54,15 +54,13 @@ public class NoteBackend {
     //// CONSTRUCTORS
 
     @Inject
-    public NoteBackend(MainCtrl mainCtrl, ServerUtils server,
-                       Config handler) {
+    public NoteBackend(MainCtrl mainCtrl, ServerUtils server, Config handler) {
         this.mainCtrl = mainCtrl;
         this.server = server;
         this.handler = handler;
     }
 
     //// UI LOGIC
-
 
     public void setup(){
         readCollectionsRoutine();
@@ -270,6 +268,10 @@ public class NoteBackend {
             return;
         }
         refreshRoutine();
+    }
+
+    public void addNoteRoutine(){
+        mainCtrl.showAdd();
     }
 
     /**
