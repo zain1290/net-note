@@ -18,7 +18,7 @@ public class EditCollectionBackend {
 
     private CollectionReference currentCollectionReference;
     private int currentIndex;
-    private final ObservableList<CollectionReference> unsavedCollectionReferences = FXCollections.observableArrayList();;
+    private final ObservableList<CollectionReference> unsavedCollectionReferences = FXCollections.observableArrayList();
 
     public TableView<CollectionReference> table;
     public TextField titleC;
@@ -152,11 +152,6 @@ public class EditCollectionBackend {
     }
 
     // GETTERS - SETTERS
-
-    public void setCollections(ObservableList<CollectionReference> collectionReferences) {
-        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionReferences);
-    }
-
     public ObservableList<CollectionReference> getCollections() {
         return FXCollections.observableArrayList(mainCtrl.config.collectionReferences);
     }

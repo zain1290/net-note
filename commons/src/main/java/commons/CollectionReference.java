@@ -34,10 +34,6 @@ public class CollectionReference implements Serializable {
         return serverAddress;
     }
 
-    public void setLocalName(String localName) {
-        this.localName = localName;
-    }
-
     @Override
     public boolean equals(Object obj) {
         return EqualsBuilder.reflectionEquals(this, obj);
