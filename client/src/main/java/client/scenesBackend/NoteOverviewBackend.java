@@ -485,20 +485,16 @@ public class NoteOverviewBackend {
         int iterator = 1;
         while(true){
             // TODO what if the "main" host is not localhost:8080 anymore?
-            CollectionReference newCollection = new CollectionReference("Default Collection-"+iterator,
+            CollectionReference newCollection = new CollectionReference("Default Collection",
                     "http://localhost:8080/", "default-"+iterator);
-            if(findByLocalName("Default Collection-"+iterator)==null){
-                try{
-                    server.addCollection(newCollection);
-                    mainCtrl.config.collectionReferences.addFirst(newCollection);
-                    break;
-                }
-                catch (ResponseStatusException e){
-                    iterator++;
-                }
+            try{
+                server.addCollection(newCollection);
+                mainCtrl.config.collectionReferences.addFirst(newCollection);
+                break;
             }
-            else
+            catch (ResponseStatusException e){
                 iterator++;
+            }
         }
     }
 
