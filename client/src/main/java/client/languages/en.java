@@ -22,6 +22,7 @@ public class en extends ListResourceBundle {
                 {"NameOfNoteLabel", "Name of Note"},
                 {"CancelLabel", "Cancel"},
                 {"OKLabel", "OK"},
+                {"AddedFilesLabel", "Added files:"},
 
                 //ERRORS & ALERTS
                 {"NoCollectionError", "You have no collections.\nA default collection is created"},

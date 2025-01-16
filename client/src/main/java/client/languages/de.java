@@ -22,6 +22,7 @@ public class de extends ListResourceBundle {
                 {"NameOfNoteLabel", "Name der Notiz"},
                 {"CancelLabel", "Stornieren"},
                 {"OKLabel", "OK"},
+                {"AddedFilesLabel", "Hinzugefügte Dateien:"},
 
                 //ERRORS
                 {"NoCollectionError", "Sie haben keine Kollektionen.\nEs wurde eine Standardkollektion erstellt."},

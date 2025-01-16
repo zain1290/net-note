@@ -15,23 +15,23 @@
  */
 package client;
 
-import static com.google.inject.Guice.createInjector;
+import client.languages.*;
+import client.scenes.AddNoteCtrl;
+import client.scenes.EditCollectionCtrl;
+import client.scenes.MainCtrl;
+import client.scenes.NoteOverviewCtrl;
+import client.utils.ServerUtils;
+import com.google.inject.Injector;
+import javafx.application.Application;
+import javafx.stage.Stage;
 
 import java.util.ListResourceBundle;
-
-import client.scenes.EditCollectionCtrl;
-import com.google.inject.Injector;
 
 import client.languages.en;
 import client.languages.nl;
 import client.languages.de;
 
-import client.scenes.AddNoteCtrl;
-import client.scenes.MainCtrl;
-import client.scenes.NoteOverviewCtrl;
-import client.utils.ServerUtils;
-import javafx.application.Application;
-import javafx.stage.Stage;
+import static com.google.inject.Guice.createInjector;
 
 public class Main extends Application {
 
@@ -95,6 +95,15 @@ public class Main extends Application {
 				break;
 			case "de":
 				language = new de();
+				break;
+			case "fr":
+				language = new fr();
+				break;
+			case "es":
+				language = new es();
+				break;
+			case "sa":
+				language = new sa();
 				break;
 			default:
 				language = new en();

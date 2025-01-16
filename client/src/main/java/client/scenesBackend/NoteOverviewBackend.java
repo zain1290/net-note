@@ -9,6 +9,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
@@ -40,7 +42,7 @@ public class NoteOverviewBackend {
     public TableColumn<Note, String> nameCol;
     public TextField searchBar;
     public ChoiceBox<String> collectionChoice;
-    public ChoiceBox<String> languageChoice;
+    public ComboBox<String> languageChoice;
     public ChoiceBox<String> collectionViewEdit;
     public Text titleError;
 
@@ -84,6 +86,54 @@ public class NoteOverviewBackend {
         languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
+        languageChoice.getItems().add("\uD83C\uDDEB\uD83C\uDDF7"); // French (fr)
+        languageChoice.getItems().add("\uD83C\uDDEA\uD83C\uDDF8"); // Spanish (es)
+        languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
+
+        // Set custom cell factory for language choice
+        languageChoice.setCellFactory(_ -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (item == null || empty) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    ImageView flagImage = new ImageView();
+                    flagImage.setFitHeight(20);
+                    flagImage.setFitWidth(30);
+
+                    switch (item) {
+                        case "\uD83C\uDDF3\uD83C\uDDF1": // Dutch
+                            flagImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/country-flags/NL.png")).toString()));
+                            setText("nl");
+                            break;
+                        case "\uD83C\uDDE9\uD83C\uDDEA": // German
+                            flagImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/country-flags/DE.png")).toString()));
+                            setText("de");
+                            break;
+                        case "\uD83C\uDDEB\uD83C\uDDF7": // French
+                            flagImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/country-flags/FR.png")).toString()));
+                            setText("fr");
+                            break;
+                        case "\uD83C\uDDEA\uD83C\uDDF8": // Spanish
+                            flagImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/country-flags/ES.png")).toString()));
+                            setText("es");
+                            break;
+                        case "\uD83C\uDDF8\uD83C\uDDE6": // Arabic
+                            flagImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/country-flags/AR.png")).toString()));
+                            setText("sa");
+                            break;
+                        default: //English
+                            flagImage.setImage(new Image(Objects.requireNonNull(getClass().getResource("/country-flags/GB.png")).toString()));
+                            setText("en");
+                            break;
+                    }
+                    setGraphic(flagImage);
+                }
+            }
+        });
+
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
     }
 
@@ -592,6 +642,9 @@ public class NoteOverviewBackend {
         flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
         flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
         flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
+        flagToCountry.put("\uD83C\uDDEB\uD83C\uDDF7", "fr");
+        flagToCountry.put("\uD83C\uDDEA\uD83C\uDDF8", "es");
+        flagToCountry.put("\uD83C\uDDF8\uD83C\uDDE6", "sa");
 
         mainCtrl.config.language = flagToCountry.get(newValue);
     }

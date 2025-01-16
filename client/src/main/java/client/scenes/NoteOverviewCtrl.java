@@ -46,7 +46,7 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private ChoiceBox<String> collectionChoice;
     @FXML
-    private ChoiceBox<String> languageChoice;
+    public ComboBox<String> languageChoice;
     @FXML
     private ChoiceBox<String> collectionViewEdit;
     @FXML
