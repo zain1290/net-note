@@ -27,12 +27,14 @@ public class en extends ListResourceBundle {
                 //ERRORS & ALERTS
                 {"NoCollectionError", "You have no collections.\nA default collection is created"},
                 {"MetaDataNotFoundError", "The collection you were working with somehow disappeared from our radars.\nLet's see if we can fix it. Maybe your default collection can help..."},
-                {"ReadCollectionError", "Error encountered while getting your collections.\nWe do not know exactly why."},
-                {"WriteCollectionError", "Error encountered while saving your collections.\nWe do not know exactly why."},
+                {"ReadConfigError", "Error encountered while getting your preferences and configuration.\nWe do not know exactly why."},
+                {"WriteConfigError", "Error encountered while saving your preferences and configuration.\nWe do not know exactly why."},
                 {"DeleteCollectionAlert", "The reference to the collection will be deleted.\nDo you wish to proceed?"},
                 {"DeleteCollectionError", "\nHowever, this action will be completed at the client side."},
                 {"SaveCollectionError", "Most likely, the URL is very wrong.\nThat's strange, because we wouldn't let you.\nTry a different URL."},
-                {"CloseCollectionsAlert", "There are unsaved collections.\nExiting now means discarding changes.\nDo you wish to proceed?"}
+                {"CloseCollectionsAlert", "There are unsaved collections.\nExiting now means discarding changes.\nDo you wish to proceed?"},
+                {"400 BAD_REQUEST \"The note has an empty name\"", "A note cannot have an empty name"},
+                {"403 FORBIDDEN \"A note with the specified name already exists\"", "A note with this name already exists"},
 
                 // END OF MATERIAL TO LOCALIZE
         };
