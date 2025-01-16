@@ -77,7 +77,6 @@ public class MainCtrl {
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
         overviewCtrl.backend.setCollectionReferences(collectionMD);
-        overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.backend.refreshRoutine();
     }
 

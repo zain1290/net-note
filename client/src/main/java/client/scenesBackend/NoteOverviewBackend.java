@@ -303,6 +303,7 @@ public class NoteOverviewBackend {
             noteName.setText(getCurrentNote().getName());
         }
 
+        availableNotes = searchFilterList(searchBar.getText());
         noteTableView.setItems(FXCollections.observableArrayList(availableNotes));
         noteTableView.refresh();
 
@@ -533,7 +534,7 @@ public class NoteOverviewBackend {
      */
     public ObservableList<Note> searchFilterList(String s) {
         if (!s.isBlank()) {
-            return FXCollections.observableArrayList(availableNotes.stream()
+            availableNotes = FXCollections.observableArrayList(availableNotes.stream()
                     .filter(note -> note.getName().toLowerCase().contains(s.toLowerCase())
                             || note.getContent().toLowerCase().contains(s.toLowerCase())).toList());
         }
