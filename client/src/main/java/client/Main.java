@@ -67,7 +67,7 @@ public class Main extends Application {
 		try {
 			if (language_config_file.createNewFile()) {
 				Map<String, String> language_config = new HashMap<>();
-				language_config.put("language", "en");
+				language_config.put("language", "us");
 
 				ObjectMapper objectmapper = new ObjectMapper();
 
@@ -79,8 +79,12 @@ public class Main extends Application {
 			} else {
 				Map<String, String> language_config = objectMapper.readValue(language_config_file, Map.class);
 				String language_string = language_config.get("language");
+
+				if (language_string == null) {
+					language_string = "us";
+				}
 				switch (language_string) {
-					case "en":
+					case "us":
 						language = new en();
 						break;
 					case "nl":
@@ -97,6 +101,9 @@ public class Main extends Application {
 						break;
 					case "sa":
 						language = new sa();
+						break;
+					default:
+						language = new en();
 						break;
 				}
 			}
