@@ -22,22 +22,15 @@ public class Config {
         ObjectMapper objectMapper = new ObjectMapper();
         File configFile = new File("src/main/resources/files/config.json");
 
-        try {
-            if(configFile.createNewFile()){
-                //File didn't exist yet, is now made
-                objectMapper.writeValue(configFile, this);
+        if(configFile.exists()){
+            Config config;
+            try {
+                config = objectMapper.readValue(configFile, Config.class);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-            else{
-                //File already existed
-                var config = objectMapper.readValue(configFile, Config.class);
-                language = config.language;
-                collectionReferences = config.collectionReferences;
-            }
-        } catch (IOException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText("Could not create a config file.\nYour preferences will be lost when exiting the program.");
-            alert.showAndWait();
+            language = config.language;
+            collectionReferences = config.collectionReferences;
         }
     }
 
@@ -46,6 +39,7 @@ public class Config {
         File configFile = new File("src/main/resources/files/config.json");
 
         try {
+            configFile.createNewFile();
             objectMapper.writeValue(configFile, this);
         } catch (IOException e) {
             var alert = new Alert(Alert.AlertType.ERROR);
