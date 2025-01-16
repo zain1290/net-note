@@ -8,20 +8,18 @@ import java.io.Serializable;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
-public class CollectionMetadata implements Serializable {
+public class CollectionReference implements Serializable {
     private String localName;
     private String serverName;
     private String serverAddress;
-    private boolean isDefault;
 
     @SuppressWarnings("unused")
-    public CollectionMetadata(){}
+    public CollectionReference(){}
 
-    public CollectionMetadata(String localName, String serverAddress, String serverName){
+    public CollectionReference(String localName, String serverAddress, String serverName){
         this.localName = localName;
         this.serverAddress = serverAddress;
         this.serverName = serverName;
-        this.isDefault = false;
     }
 
     public String getLocalName() {
@@ -36,16 +34,8 @@ public class CollectionMetadata implements Serializable {
         return serverAddress;
     }
 
-    public boolean isDefault() {
-        return isDefault;
-    }
-
     public void setLocalName(String localName) {
         this.localName = localName;
-    }
-
-    public void setDefault(boolean aDefault) {
-        isDefault = aDefault;
     }
 
     @Override

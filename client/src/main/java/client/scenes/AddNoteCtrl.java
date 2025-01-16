@@ -19,62 +19,34 @@ import client.scenesBackend.AddNoteBackend;
 import com.google.inject.Inject;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
+import javafx.fxml.Initializable;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
-import javafx.stage.Modality;
-import org.springframework.web.server.ResponseStatusException;
 
-public class AddNoteCtrl {
+import java.net.URL;
+import java.util.ResourceBundle;
+
+public class AddNoteCtrl implements Initializable {
 
     final AddNoteBackend backend;
-    private final MainCtrl mainCtrl;
 
     @FXML
     private TextField name;
 
     @Inject
-    public AddNoteCtrl(MainCtrl mainCtrl, AddNoteBackend backend) {
-        this.mainCtrl = mainCtrl;
+    public AddNoteCtrl(AddNoteBackend backend) {
         this.backend = backend;
 
     }
 
-    public void cancel() {
-        clearFields();
-        mainCtrl.showOverview();
+    @Override
+    public void initialize(URL location, ResourceBundle resources){
+        backend.name = name;
     }
 
-    public void ok() {
-        try {
-            backend.addNote(name.getText());
-        } catch (ResponseStatusException e) {
+    public void cancel(){backend.cancelRoutine();}
 
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(e.getReason());
-            alert.showAndWait();
-            return;
-        }
+    public void ok(){backend.okRoutine();}
 
-        clearFields();
-        mainCtrl.showOverview();
-    }
-
-    private void clearFields() {
-        name.clear();
-    }
-
-    public void keyPressed(KeyEvent e) {
-        switch (e.getCode()) {
-            case ENTER:
-                ok();
-                break;
-            case ESCAPE:
-                cancel();
-                break;
-            default:
-                break;
-        }
-    }
+    public void keyPressed(KeyEvent e){backend.keyPressedRoutine(e);}
 }

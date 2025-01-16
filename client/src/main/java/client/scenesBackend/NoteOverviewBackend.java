@@ -1,11 +1,9 @@
 package client.scenesBackend;
 
-import client.Config;
 import client.scenes.MainCtrl;
 import client.utils.ServerUtils;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import commons.CollectionMetadata;
+import commons.CollectionReference;
 import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -20,24 +18,19 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.*;
 
 @Service
-public class NoteBackend {
+public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
     private final FileCtrlBackend fileBackend = new FileCtrlBackend();
-    private final Config handler;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
 
-    private ObservableList<CollectionMetadata> collectionMD = FXCollections.observableArrayList();
-    private CollectionMetadata currentMD = null;
-    CollectionMetadata defaultMD = null;
+    private CollectionReference currentCollectionReference = null;
 
     protected ObservableList<Note> data;
 
@@ -51,20 +44,19 @@ public class NoteBackend {
     public ChoiceBox<String> languageChoice;
     public ChoiceBox<String> collectionViewEdit;
 
-    //// CONSTRUCTORS
+    // CONSTRUCTORS
 
     @Inject
-    public NoteBackend(MainCtrl mainCtrl, ServerUtils server, Config handler) {
+    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server) {
         this.mainCtrl = mainCtrl;
         this.server = server;
-        this.handler = handler;
     }
 
-    //// UI LOGIC
+    // UI LOGIC
 
     public void setup(){
-        readCollectionsRoutine();
         nameCol.setCellValueFactory(this::namingNotes);
+
         initializeChoiceBoxes();
         refreshRoutine();
         editNoteFunctionality();
@@ -93,6 +85,7 @@ public class NoteBackend {
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
     }
+
     /**
      * Adds listeners to observe changes in the note content and name fields.
      * Updates the WebView and the current note's content and name whenever the text changes.
@@ -181,7 +174,7 @@ public class NoteBackend {
                     collectionViewEdit.getSelectionModel().select(oldValue);
                 }
                 else if(newValue.equals(mainCtrl.resources.getString("AllLabel"))){
-                    setCurrentMD(null);
+                    setCurrentCollectionReference(null);
                     refreshRoutine();
                 }
                 else{
@@ -199,12 +192,7 @@ public class NoteBackend {
         languageChoice.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
             if(newValue != null && oldValue!=null) {
                 selectLanguage(newValue);
-                try {
-                    writeCollections();
-                    mainCtrl.restart.run();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
+                mainCtrl.restart.run();
             }
         });
     }
@@ -234,7 +222,6 @@ public class NoteBackend {
      */
     public void refreshRoutine(){
         if(refresh()){
-            noDefaultCollection();
             initializeChoiceBoxes();
         }
 
@@ -286,38 +273,12 @@ public class NoteBackend {
         table.refresh();
     }
 
-    public void readCollectionsRoutine(){
-        try{
-            readCollections();
-        } catch (IOException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(mainCtrl.resources.getString("ReadConfigError"));
-            alert.showAndWait();
-        }
-    }
-
-    /**
-     * At the close request, writes collections into a file.
-     */
-    public void writeCollectionsRoutine(){
-        try{
-            writeCollections();
-        }
-        catch (IOException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(mainCtrl.resources.getString("WriteConfigError"));
-            alert.showAndWait();
-        }
-    }
-
     public void addFilesRoutine(){
         fileBackend.setNote(getCurrentNote());
         fileBackend.addFiles();
     }
 
-    //// CURRENT NOTE GETTERS - SETTERS
+    // CURRENT NOTE GETTERS - SETTERS
 
     public Note getCurrentNote() {
         return currentNote;
@@ -335,26 +296,21 @@ public class NoteBackend {
         currentNote.setName(newValue);
     }
 
-    //// MISC GETTERS - SETTERS
-
-    public ObservableList<CollectionMetadata> getCollectionMD() {
-        return collectionMD;
+    // MISC GETTERS - SETTERS
+    public void setCollectionReferences(ObservableList<CollectionReference> collectionMD) {
+        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionMD);
     }
 
-    public void setCollectionMD(ObservableList<CollectionMetadata> collectionMD) {
-        this.collectionMD = FXCollections.observableArrayList(collectionMD);
-    }
-
-    public void setCurrentMD(CollectionMetadata currentMD) {
-        this.currentMD = currentMD;
+    public void setCurrentCollectionReference(CollectionReference currentCollectionReference) {
+        this.currentCollectionReference = currentCollectionReference;
     }
 
     public ObservableList<Note> getData() {
         return data;
     }
 
-    public CollectionMetadata getAddMD() {
-        return (currentMD == null ? defaultMD : currentMD);
+    public CollectionReference getAddReference() {
+        return (currentCollectionReference == null ? mainCtrl.config.collectionReferences.getFirst() : currentCollectionReference);
     }
 
 
@@ -367,11 +323,11 @@ public class NoteBackend {
      * @param serverName server name of the collection
      * @return on success, return metadata
      */
-    public CollectionMetadata findByName(String host, String serverName){
-        Optional<CollectionMetadata> res = collectionMD.stream().
-                filter(md -> md.getServerAddress().equals(host) && md.getServerName().equals(serverName)).
+    public CollectionReference findByName(String host, String serverName){
+        Optional<CollectionReference> result = mainCtrl.config.collectionReferences.stream().
+                filter(ref -> ref.getServerAddress().equals(host) && ref.getServerName().equals(serverName)).
                 findFirst();
-        return res.orElseGet(this::onMetadataNotFound);
+        return result.orElseGet(this::onMetadataNotFound);
     }
 
     /**
@@ -379,11 +335,11 @@ public class NoteBackend {
      * @param name local title of a collection
      * @return the collection metadata, or (most probably) null if not found.
      */
-    private CollectionMetadata findByLocalName(String name) {
-        Optional<CollectionMetadata> res = collectionMD.stream().
-                filter(md -> md.getLocalName().equals(name)).
+    private CollectionReference findByLocalName(String name) {
+        Optional<CollectionReference> result = mainCtrl.config.collectionReferences.stream().
+                filter(ref -> ref.getLocalName().equals(name)).
                 findFirst();
-        return res.orElseGet(this::onMetadataNotFound);
+        return result.orElse(null);
     }
 
     /**
@@ -408,17 +364,6 @@ public class NoteBackend {
     }
 
 
-    //// FILE I/O
-
-    public void readCollections() throws IOException {
-        collectionMD = handler.read();
-    }
-
-    public void writeCollections() throws IOException {
-        handler.write(collectionMD);
-    }
-
-
     // "BUTTON" METHODS (buttons and choice-box methods)
 
     /**
@@ -426,35 +371,31 @@ public class NoteBackend {
      * @return if the default collection was created (used for notifying the user)
      */
     public boolean refresh() {
-        if(currentNote == null || findByName(currentNote.getHost(),
-                currentNote.getCollectionName())==null){
-            currentMD = null;
+        if(currentNote == null || findByName(currentNote.getHost(), currentNote.getCollectionName()) == null){
+            currentCollectionReference = null;
             currentNote = null;
         }
         boolean result = false;
-        //Get notes from server and open the first, if the server's empty, add an Untitled Note automatically and open that
-        if(currentMD == null)
-            availableNotes = FXCollections.observableArrayList(server.getAllNotes(collectionMD));
-        else
-            availableNotes = FXCollections.observableArrayList(server.getNotesCollection(currentMD));
 
-        if(!collectionMD.isEmpty()){
-            for(CollectionMetadata md: collectionMD)
-                if(md.isDefault())
-                    defaultMD = md;
+        if(currentCollectionReference == null) {
+            availableNotes = FXCollections.observableArrayList(server.getAllNotes(mainCtrl.config.collectionReferences));
         }
-        else{
+        else {
+            availableNotes = FXCollections.observableArrayList(server.getNotesCollection(currentCollectionReference));
+        }
+
+        if(mainCtrl.config.collectionReferences.isEmpty()){
             noDefaultCollection();
             result = true;
         }
 
         if (availableNotes == null || availableNotes.isEmpty()) {
             try {
-                if(currentMD == null){
-                    server.addNote(new Note("Untitled Note"), defaultMD);
+                if(currentCollectionReference == null){
+                    server.addNote(new Note("Untitled Note"), mainCtrl.config.collectionReferences.getFirst());
                 }
                 else
-                    server.addNote(new Note("Untitled Note"), currentMD);
+                    server.addNote(new Note("Untitled Note"), currentCollectionReference);
             }
             // Since we deal with an empty collection, I believe this block will never be used.
             // This should be (re)moved because it's frontend inside a logic class.
@@ -465,11 +406,11 @@ public class NoteBackend {
                 alert.showAndWait();
                 return result;
             }
-            if(currentMD == null){
-                availableNotes = FXCollections.observableArrayList(server.getAllNotes(collectionMD));
+            if(currentCollectionReference == null){
+                availableNotes = FXCollections.observableArrayList(server.getAllNotes(mainCtrl.config.collectionReferences));
             }
             else{
-                availableNotes = FXCollections.observableArrayList(server.getNotesCollection(currentMD));
+                availableNotes = FXCollections.observableArrayList(server.getNotesCollection(currentCollectionReference));
             }
         }
         if(currentNote == null || !availableNotes.contains(currentNote)) {
@@ -493,15 +434,14 @@ public class NoteBackend {
      * @return on successful change, true is returned, otherwise false is returned.
      */
     public int changeCollectionOfNote(String newCollectionString) {
-        CollectionMetadata oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
-        CollectionMetadata newCollection = findByLocalName(newCollectionString);
+        CollectionReference oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
+        CollectionReference newCollection = findByLocalName(newCollectionString);
         //Change the note's collection to the selected collection
         Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
         currentNote = pair.getKey();
         refreshRoutine();
         return pair.getValue();
     }
-
 
     public void saveNote(){
         currentNote = server.saveNote(currentNote, currentNote.getHost());
@@ -529,9 +469,9 @@ public class NoteBackend {
      */
     public void selectCollection(String oldValue, String newValue) {
         if(newValue.equals("All") && !oldValue.equals(newValue))
-            currentMD = null;
+            currentCollectionReference = null;
         else
-            currentMD = findByLocalName(newValue);
+            currentCollectionReference = findByLocalName(newValue);
         currentNote = server.saveNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
@@ -545,14 +485,12 @@ public class NoteBackend {
         int iterator = 1;
         while(true){
             // TODO what if the "main" host is not localhost:8080 anymore?
-            CollectionMetadata newCollection = new CollectionMetadata("Default Collection-"+iterator,
+            CollectionReference newCollection = new CollectionReference("Default Collection-"+iterator,
                     "http://localhost:8080/", "default-"+iterator);
             if(findByLocalName("Default Collection-"+iterator)==null){
                 try{
                     server.addCollection(newCollection);
-                    newCollection.setDefault(true);
-                    defaultMD = newCollection;
-                    collectionMD.add(newCollection);
+                    mainCtrl.config.collectionReferences.addFirst(newCollection);
                     break;
                 }
                 catch (ResponseStatusException e){
@@ -572,7 +510,7 @@ public class NoteBackend {
      * It is considered that enough safeguards were put in place to avoid this at all.
      * @return ignore the return
      */
-    private CollectionMetadata onMetadataNotFound() {
+    private CollectionReference onMetadataNotFound() {
         var alert = new Alert(Alert.AlertType.ERROR);
         alert.initModality(Modality.APPLICATION_MODAL);
         alert.setContentText(mainCtrl.resources.getString("MetaDataNotFoundError"));
@@ -596,7 +534,7 @@ public class NoteBackend {
 
     public ObservableList<String> getListNamesCollections(){
         return FXCollections.observableArrayList(
-                collectionMD.stream().map(CollectionMetadata::getLocalName).toList());
+                mainCtrl.config.collectionReferences.stream().map(CollectionReference::getLocalName).toList());
     }
 
     /**
@@ -604,14 +542,12 @@ public class NoteBackend {
      */
     private void noDefaultCollection() {
         // TODO what if the "main" host is not localhost:8080 anymore?
-        CollectionMetadata newCollection = new CollectionMetadata("Default Collection", "http://localhost:8080/",
+        CollectionReference newCollection = new CollectionReference("Default Collection", "http://localhost:8080/",
                 "default");
         if(findByLocalName("Default Collection")==null){
             try{
                 server.addCollection(newCollection);
-                newCollection.setDefault(true);
-                defaultMD = newCollection;
-                collectionMD.add(newCollection);
+                mainCtrl.config.collectionReferences.addFirst(newCollection);
             }
             catch (ResponseStatusException e){
                 tryDefaultCollectionUntilSuccess();
@@ -627,25 +563,6 @@ public class NoteBackend {
         flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
         flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
 
-        saveLanguage(flagToCountry.get(newValue));
-    }
-
-    private void saveLanguage(String language) {
-        //Save to json file
-        Map<String, String> language_config = new HashMap<>();
-        language_config.put("language", language);
-
-        ObjectMapper objectmapper = new ObjectMapper();
-
-        try {
-            File file = new File("src/main/resources/files/saved_language.json");
-            objectmapper.writeValue(file, language_config);
-        }
-        catch (IOException e) {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.initModality(Modality.APPLICATION_MODAL);
-            alert.setContentText(mainCtrl.resources.getString("WriteConfigError"));
-            alert.showAndWait();
-        }
+        mainCtrl.config.language = flagToCountry.get(newValue);
     }
 }

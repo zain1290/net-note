@@ -3,7 +3,7 @@ package client.scenesBackend;
 import client.scenes.MainCtrl;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.CollectionMetadata;
+import commons.CollectionReference;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -15,17 +15,17 @@ public class EditCollectionBackend {
 
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
-    private CollectionMetadata currentCollectionMD;
-    private int currentIndex;
-    private ObservableList<CollectionMetadata> collectionMD;
-    private final ObservableList<CollectionMetadata> unsavedMD;
 
-    public TableView<CollectionMetadata> table;
+    private CollectionReference currentCollectionReference;
+    private int currentIndex;
+    private final ObservableList<CollectionReference> unsavedCollectionReferences = FXCollections.observableArrayList();;
+
+    public TableView<CollectionReference> table;
     public TextField titleC;
     public TextField serverC;
     public TextField collectionC;
     public Label statusC;
-    public TableColumn<CollectionMetadata, String> nameCol;
+    public TableColumn<CollectionReference, String> nameCol;
     public Button makeDefaultButton;
     public Button saveButton;
     public Button exitButton;
@@ -36,14 +36,12 @@ public class EditCollectionBackend {
     public EditCollectionBackend(MainCtrl mainCtrl, ServerUtils server){
         this.mainCtrl = mainCtrl;
         this.server = server;
-        this.unsavedMD = FXCollections.observableArrayList();
     }
 
     // UI LOGIC
 
-    public void setup(ObservableList<CollectionMetadata> collectionMD){
+    public void setup(){
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getLocalName()));
-        setCollections(collectionMD);
         refreshRoutine();
     }
 
@@ -66,7 +64,7 @@ public class EditCollectionBackend {
         table.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if(newValue!=null){
                 setCurrentIndex(existsByLocalName(newValue.getLocalName()));
-                setCurrentCollectionMD(newValue);
+                setCurrentCollectionReference(newValue);
                 titleC.setText(newValue.getLocalName());
                 serverC.setText(newValue.getServerAddress());
                 collectionC.setText(newValue.getServerName());
@@ -101,7 +99,6 @@ public class EditCollectionBackend {
         saveButton.setDisable(!enableSave(localTitle, host, serverName));
         exitButton.setDisable(!enableExit(localTitle, host, serverName));
     }
-
 
     public void makeDefaultRoutine() {
         makeDefault();
@@ -156,30 +153,27 @@ public class EditCollectionBackend {
 
     // GETTERS - SETTERS
 
-    public void setCollections(ObservableList<CollectionMetadata> collectionMD) {
-        this.collectionMD = FXCollections.observableArrayList(collectionMD);
+    public void setCollections(ObservableList<CollectionReference> collectionReferences) {
+        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionReferences);
     }
 
-    public ObservableList<CollectionMetadata> getCollections() {
-        return collectionMD;
+    public ObservableList<CollectionReference> getCollections() {
+        return FXCollections.observableArrayList(mainCtrl.config.collectionReferences);
     }
 
-
-    public void setCurrentCollectionMD(CollectionMetadata currentCollectionMD) {
-        this.currentCollectionMD = currentCollectionMD;
+    public void setCurrentCollectionReference(CollectionReference currentCollectionReference) {
+        this.currentCollectionReference = currentCollectionReference;
     }
 
-    public ObservableList<CollectionMetadata> getAllCollections(){
-        ObservableList<CollectionMetadata> all = FXCollections.observableArrayList(collectionMD);
-        all.addAll(unsavedMD);
+    public ObservableList<CollectionReference> getAllCollections(){
+        ObservableList<CollectionReference> all = FXCollections.observableArrayList(mainCtrl.config.collectionReferences);
+        all.addAll(unsavedCollectionReferences);
         return all;
     }
 
     public void setCurrentIndex(int currentIndex) {
         this.currentIndex = currentIndex;
     }
-
-
 
     // FINDER METHODS
 
@@ -190,7 +184,7 @@ public class EditCollectionBackend {
      * @return position where found, or -1 if not found
      */
     public int existsByLocalName(String name){
-        ObservableList<CollectionMetadata> all = getAllCollections();
+        ObservableList<CollectionReference> all = getAllCollections();
         for(int i=0; i<all.size(); i++)
             if(all.get(i).getLocalName().equals(name))
                 return i;
@@ -206,7 +200,7 @@ public class EditCollectionBackend {
      * @return position where found, or -1 if not found
      */
     public int existsByLocalName(String name, int index){
-        ObservableList<CollectionMetadata> all = getAllCollections();
+        ObservableList<CollectionReference> all = getAllCollections();
         for(int i=0; i<all.size(); i++)
             if(all.get(i).getLocalName().equals(name) && i!=index)
                 return i;
@@ -223,7 +217,7 @@ public class EditCollectionBackend {
      * @return the index if the URL exists, -1 otherwise
      */
     public int existsByURL(String host, String serverName, int index){
-        ObservableList<CollectionMetadata> all = getCollections();
+        ObservableList<CollectionReference> all = getCollections();
         for(int i=0; i<all.size(); i++)
             if(all.get(i).getServerName().equals(serverName) &&
                 all.get(i).getServerAddress().equals(host) && i!=index)
@@ -231,18 +225,17 @@ public class EditCollectionBackend {
         return -1;
     }
 
-
     // "BUTTON" METHODS
 
     /**
      * Adds a new untitled, unconnected collection. At creation, it is considered "unstable".
      */
     public void addCollectionRoutine(){
-        CollectionMetadata newCollection = new CollectionMetadata("Untitled Collection", "", "");
+        CollectionReference newCollection = new CollectionReference("Untitled Collection", "", "");
         if(existsByLocalName("Untitled Collection")!=-1)
             tryAddingUntilSuccess();
         else{
-            unsavedMD.add(newCollection);
+            unsavedCollectionReferences.add(newCollection);
         }
         refreshRoutine();
     }
@@ -277,16 +270,16 @@ public class EditCollectionBackend {
     public void saveCollection(String title, String host, String serverName){
 
         if(currentIndex >= 0){
-            CollectionMetadata newCollection = new CollectionMetadata(title, host, serverName);
-            if (!newCollection.getServerName().equals(currentCollectionMD.getServerName()) || !newCollection.getServerAddress().equals(currentCollectionMD.getServerAddress()) || currentIndex >= collectionMD.size()) {
+            CollectionReference newCollection = new CollectionReference(title, host, serverName);
+            if (!newCollection.getServerName().equals(currentCollectionReference.getServerName()) || !newCollection.getServerAddress().equals(currentCollectionReference.getServerAddress()) || currentIndex >= mainCtrl.config.collectionReferences.size()) {
                 server.addCollection(newCollection);
             }
 
-            if(currentIndex < collectionMD.size())
-                collectionMD.set(currentIndex, newCollection);
+            if(currentIndex < mainCtrl.config.collectionReferences.size())
+                mainCtrl.config.collectionReferences.set(currentIndex, newCollection);
             else{
-                unsavedMD.remove(currentIndex-collectionMD.size());
-                collectionMD.add(newCollection);
+                unsavedCollectionReferences.remove(currentIndex- mainCtrl.config.collectionReferences.size());
+                mainCtrl.config.collectionReferences.add(newCollection);
             }
         }
     }
@@ -300,12 +293,12 @@ public class EditCollectionBackend {
      */
     public void includeCollection(String title, String host, String serverName) {
         if(currentIndex>=0){
-            CollectionMetadata newCollection = new CollectionMetadata(title, host, serverName);
-            if(currentIndex < collectionMD.size())
-                collectionMD.set(currentIndex, newCollection);
+            CollectionReference newCollection = new CollectionReference(title, host, serverName);
+            if(currentIndex < mainCtrl.config.collectionReferences.size())
+                mainCtrl.config.collectionReferences.set(currentIndex, newCollection);
             else{
-                unsavedMD.remove(currentIndex-collectionMD.size());
-                collectionMD.add(newCollection);
+                unsavedCollectionReferences.remove(currentIndex- mainCtrl.config.collectionReferences.size());
+                mainCtrl.config.collectionReferences.add(newCollection);
             }
         }
     }
@@ -315,10 +308,10 @@ public class EditCollectionBackend {
      */
     public void deleteCollection() {
         if(currentIndex >=0){
-            if(currentIndex < collectionMD.size())
-                collectionMD.remove(currentIndex);
+            if(currentIndex < mainCtrl.config.collectionReferences.size())
+                mainCtrl.config.collectionReferences.remove(currentIndex);
             else
-                unsavedMD.remove(currentIndex-collectionMD.size());
+                unsavedCollectionReferences.remove(currentIndex - mainCtrl.config.collectionReferences.size());
         }
     }
 
@@ -326,12 +319,8 @@ public class EditCollectionBackend {
      * Makes the current collection default.
      */
     public void makeDefault() {
-        int index = currentIndex;
-        for(int i=0; i<collectionMD.size(); i++){
-            CollectionMetadata newMD = collectionMD.get(i);
-            newMD.setDefault(i == index);
-            collectionMD.set(i, newMD);
-        }
+        CollectionReference newDefaultCollectionReference = mainCtrl.config.collectionReferences.remove(currentIndex);
+        mainCtrl.config.collectionReferences.addFirst(newDefaultCollectionReference);
     }
 
     // ENABLE BUTTONS METHODS
@@ -342,7 +331,7 @@ public class EditCollectionBackend {
      * @return true if button should be enabled, false otherwise
      */
     public boolean enableMKDF() {
-        return currentIndex<collectionMD.size() && currentIndex>=0;
+        return currentIndex< mainCtrl.config.collectionReferences.size() && currentIndex>=0;
     }
 
     /**
@@ -359,14 +348,13 @@ public class EditCollectionBackend {
             return false;
         if(!host.matches("^((http|https)://)?\\w+(\\.\\w+)*(:[0-9]+)?/?((/[.\\w]*)*)(/)$"))
             return false;
-        CollectionMetadata temp = new CollectionMetadata(localTitle, host, serverName);
-        temp.setDefault(currentCollectionMD.isDefault());
-        if(temp.equals(currentCollectionMD))
+        CollectionReference temp = new CollectionReference(localTitle, host, serverName);
+        if(temp.equals(currentCollectionReference))
             return true;
         if(existsByLocalName(localTitle, currentIndex)!=-1)
             return false;
-        if(temp.getServerAddress().equals(currentCollectionMD.getServerAddress())
-                && temp.getServerName().equals(currentCollectionMD.getServerName()))
+        if(temp.getServerAddress().equals(currentCollectionReference.getServerAddress())
+                && temp.getServerName().equals(currentCollectionReference.getServerName()))
             return true;
         if(serverName.equalsIgnoreCase("default"))
             return false;
@@ -403,7 +391,7 @@ public class EditCollectionBackend {
      * @return true if warning is deemed necessary, false otherwise
      */
     public boolean warningExit(){
-        return !unsavedMD.isEmpty();
+        return !unsavedCollectionReferences.isEmpty();
     }
 
     // REFRESH
@@ -413,7 +401,7 @@ public class EditCollectionBackend {
      */
     public void refresh(){
         currentIndex = -1;
-        currentCollectionMD = null;
+        currentCollectionReference = null;
     }
 
     // TRY UNTIL SUCCESS
@@ -424,9 +412,9 @@ public class EditCollectionBackend {
     public void tryAddingUntilSuccess(){
         int iter = 1;
         while(true){
-            CollectionMetadata newCollection = new CollectionMetadata("Untitled Collection-"+iter, "", "");
+            CollectionReference newCollection = new CollectionReference("Untitled Collection-"+iter, "", "");
             if(existsByLocalName("Untitled Collection-"+iter)==-1){
-                unsavedMD.add(newCollection);
+                unsavedCollectionReferences.add(newCollection);
                 break;
             }
             iter++;
@@ -434,7 +422,6 @@ public class EditCollectionBackend {
     }
 
     // MISC
-
 
     /**
      * Looks if the server is available, if a collection already exists, or if it is to be created.
@@ -450,9 +437,8 @@ public class EditCollectionBackend {
     public String collectionStatusHandler(String localTitle, String host, String serverName){
         if(currentIndex < 0)
             return "No collection is selected";
-        CollectionMetadata temp = new CollectionMetadata(localTitle, host, serverName);
-        temp.setDefault(currentCollectionMD.isDefault());
-        if(temp.equals(currentCollectionMD))
+        CollectionReference temp = new CollectionReference(localTitle, host, serverName);
+        if(temp.equals(currentCollectionReference))
             return "";
         if(host.isEmpty() || serverName.isEmpty())
             return "Illegal address";
@@ -460,15 +446,15 @@ public class EditCollectionBackend {
             return "Illegal address";
         if(existsByLocalName(localTitle, currentIndex)!=-1)
             return "Collection with this local title already exists";
-        if(temp.getServerAddress().equals(currentCollectionMD.getServerAddress())
-            && temp.getServerName().equals(currentCollectionMD.getServerName()))
+        if(temp.getServerAddress().equals(currentCollectionReference.getServerAddress())
+            && temp.getServerName().equals(currentCollectionReference.getServerName()))
             return "";
         if(existsByURL(host, serverName, currentIndex)!=-1)
             return "You have a collection pointing at the same URL";
         if(serverName.equalsIgnoreCase("default"))
             return "Server name \"default\" is reserved";
         try{
-            if(server.checkCollection(new CollectionMetadata(localTitle, host, serverName)))
+            if(server.checkCollection(new CollectionReference(localTitle, host, serverName)))
                 return "Collection already exists";
             else
                 return "Collection will be created";

@@ -2,7 +2,7 @@ package client.scenes;
 
 import client.scenesBackend.EditCollectionBackend;
 import com.google.inject.Inject;
-import commons.CollectionMetadata;
+import commons.CollectionReference;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
@@ -15,7 +15,7 @@ public class EditCollectionCtrl implements Initializable {
     final EditCollectionBackend backend;
 
     @FXML
-    private TableView<CollectionMetadata> table;
+    private TableView<CollectionReference> table;
     @FXML
     private TextField titleC;
     @FXML
@@ -25,7 +25,7 @@ public class EditCollectionCtrl implements Initializable {
     @FXML
     private Label statusC;
     @FXML
-    private TableColumn<CollectionMetadata, String> nameCol;
+    private TableColumn<CollectionReference, String> nameCol;
     @FXML
     private Button makeDefaultButton;
     @FXML

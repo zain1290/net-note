@@ -16,7 +16,7 @@
 package client.utils;
 
 import com.google.inject.Inject;
-import commons.CollectionMetadata;
+import commons.CollectionReference;
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import javafx.util.Pair;
@@ -47,7 +47,7 @@ public class ServerUtils {
 	 * @param md metadata of the specified collection.
 	 * @return list of notes from the server
 	 */
-	public List<Note> getNotesCollection(CollectionMetadata md) {
+	public List<Note> getNotesCollection(CollectionReference md) {
 		String server = md.getServerAddress();
 		String name = md.getServerName();
 		try{
@@ -76,7 +76,7 @@ public class ServerUtils {
 	 * @param md metadata of the specified collection
 	 * @return in case of success, returns the returned added note.
 	 */
-	public Note addNote(Note note, CollectionMetadata md){
+	public Note addNote(Note note, CollectionReference md){
 		String server = md.getServerAddress();
 		String name = md.getServerName();
 		note.setCollectionName(name);
@@ -165,7 +165,7 @@ public class ServerUtils {
 	 * @param newServerMD metadata of the new collection
 	 * @return the note (the collection attribute might have changed)
 	 */
-	public Pair<Note, Integer> changeNoteCollection(Note note, CollectionMetadata oldServerMD, CollectionMetadata newServerMD){
+	public Pair<Note, Integer> changeNoteCollection(Note note, CollectionReference oldServerMD, CollectionReference newServerMD){
 		String oldServer = oldServerMD.getServerAddress();
 		String newServer = newServerMD.getServerAddress();
 		Note finalNote = note;
@@ -212,10 +212,10 @@ public class ServerUtils {
 	 * @param mdList List of all collections (its metadata) that user has access to.
 	 * @return list of collections from the server
 	 */
-	public List<Note> getAllNotes(List<CollectionMetadata> mdList) {
+	public List<Note> getAllNotes(List<CollectionReference> mdList) {
 		try{
 			ArrayList<Note> notes = new ArrayList<>();
-			for(CollectionMetadata md : mdList){
+			for(CollectionReference md : mdList){
 				String server = md.getServerAddress();
 				String name = md.getServerName();
 				List<Note> temp = List.of(client.get()
@@ -246,7 +246,7 @@ public class ServerUtils {
 	 * @param md the specified collection
 	 * @return in case of success, returns the returned added collection.
 	 */
-	public String addCollection(CollectionMetadata md){
+	public String addCollection(CollectionReference md){
 		try{
 			String server = md.getServerAddress();
 			return client.post()
@@ -274,7 +274,7 @@ public class ServerUtils {
 	 * Deletes a collection that is already in the database with a new version of it.
 	 * @param md Metadata of a collection that is already in the database.
 	 */
-	public void deleteCollection(CollectionMetadata md) {
+	public void deleteCollection(CollectionReference md) {
 		try{
 			String server = md.getServerAddress();
 			String name = md.getServerName();
@@ -302,7 +302,7 @@ public class ServerUtils {
 	 * @param md metadata of the collection
 	 * @return true if exists, false otherwise
 	 */
-	public boolean checkCollection(CollectionMetadata md){
+	public boolean checkCollection(CollectionReference md){
 		try{
 			String server = md.getServerAddress();
 			String name = md.getServerName();
@@ -331,7 +331,7 @@ public class ServerUtils {
 	 * @param md Metadata of the collection to be edited.
 	 * @param notes Notes to be edited in the collection.
 	 */
-	public void editCollection(CollectionMetadata md, List<Note> notes) {
+	public void editCollection(CollectionReference md, List<Note> notes) {
 		try{
 			String server = md.getServerAddress();
 			String name = md.getServerName();

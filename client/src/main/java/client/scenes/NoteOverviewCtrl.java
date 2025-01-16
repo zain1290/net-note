@@ -15,7 +15,7 @@
  */
 package client.scenes;
 
-import client.scenesBackend.NoteBackend;
+import client.scenesBackend.NoteOverviewBackend;
 import com.google.inject.Inject;
 import commons.Note;
 import javafx.fxml.FXML;
@@ -28,7 +28,7 @@ import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
 
-    public final NoteBackend backend;
+    public final NoteOverviewBackend backend;
 
     @FXML
     private WebView noteMarkdown;
@@ -50,7 +50,7 @@ public class NoteOverviewCtrl implements Initializable {
     private ChoiceBox<String> collectionViewEdit;
 
     @Inject
-    public NoteOverviewCtrl(NoteBackend backend){this.backend = backend;}
+    public NoteOverviewCtrl(NoteOverviewBackend backend){this.backend = backend;}
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {

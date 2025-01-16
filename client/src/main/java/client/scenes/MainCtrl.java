@@ -15,7 +15,8 @@
  */
 package client.scenes;
 
-import commons.CollectionMetadata;
+import client.Config;
+import commons.CollectionReference;
 import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -34,6 +35,7 @@ public class MainCtrl {
     private AddNoteCtrl addCtrl;
     private Scene add;
 
+    public Config config;
     EditCollectionCtrl editCollectionCtrl;
     private Scene editCollection;
 
@@ -46,7 +48,6 @@ public class MainCtrl {
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
         addStyleSheetOverview();
-        writeCollectionsOnClose();
         overviewCtrl.backend.setup();
 
         this.addCtrl = add.getKey();
@@ -65,18 +66,17 @@ public class MainCtrl {
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
         overviewCtrl.backend.setup();
-        overviewCtrl.backend.refreshRoutine();
     }
 
     /**
      * Transfers data from EditCollection to NoteOverview.
      * @param collectionMD the list of "stable" collections.
      */
-    public void editToOverview(ObservableList<CollectionMetadata> collectionMD){
+    public void editToOverview(ObservableList<CollectionReference> collectionMD){
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.backend.setCollectionMD(collectionMD);
+        overviewCtrl.backend.setCollectionReferences(collectionMD);
         overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.backend.refreshRoutine();
 
@@ -86,7 +86,7 @@ public class MainCtrl {
         primaryStage.setTitle("New Note");
         primaryStage.setScene(add);
         primaryStage.setResizable(false);
-        addCtrl.backend.setCollection(overviewCtrl.backend.getAddMD());
+        addCtrl.backend.setCollection(overviewCtrl.backend.getAddReference());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }
 
@@ -94,14 +94,7 @@ public class MainCtrl {
         primaryStage.setTitle("Edit Collection");
         primaryStage.setScene(editCollection);
         primaryStage.setResizable(false);
-        editCollectionCtrl.backend.setup(overviewCtrl.backend.getCollectionMD());
-    }
-
-    /**
-     * Writes the collections to the server when the application is closed.
-     */
-    private void writeCollectionsOnClose() {
-        primaryStage.setOnCloseRequest(_ -> this.overviewCtrl.backend.writeCollectionsRoutine());
+        editCollectionCtrl.backend.setup();
     }
 
     /**
