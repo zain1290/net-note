@@ -203,10 +203,8 @@ public class ServerUtils {
 					.uri(server+"api/notes/")
 					.accept(MediaType.APPLICATION_JSON)
 					.retrieve();
-		} catch (ProcessingException e) {
-			if (e.getCause() instanceof ConnectException) {
-				return false;
-			}
+		} catch (Exception e) {
+			return false;
 		}
 		return true;
 	}
