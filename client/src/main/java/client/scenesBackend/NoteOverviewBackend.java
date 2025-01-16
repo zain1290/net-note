@@ -449,6 +449,7 @@ public class NoteOverviewBackend {
         try {
             currentNote = server.saveNote(currentNote, currentNote.getHost());
             titleError.setText("");
+            refreshRoutine();
         }
         catch (Exception e) {
             try {
