@@ -385,7 +385,7 @@ public class NoteBackend {
 
     public void selectLanguage(String newValue) {
         Dictionary<String, String> flagToCountry = new Hashtable<>();
-        flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "us");
+        flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
         flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
         flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
         flagToCountry.put("\uD83C\uDDEB\uD83C\uDDF7", "fr");
