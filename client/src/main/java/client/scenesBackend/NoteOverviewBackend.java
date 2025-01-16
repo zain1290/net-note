@@ -9,6 +9,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.*;
+import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.util.Pair;
@@ -43,6 +44,7 @@ public class NoteOverviewBackend {
     public ChoiceBox<String> collectionChoice;
     public ChoiceBox<String> languageChoice;
     public ChoiceBox<String> collectionViewEdit;
+    public Text titleError;
 
     // CONSTRUCTORS
 
@@ -444,7 +446,17 @@ public class NoteOverviewBackend {
     }
 
     public void saveNote(){
-        currentNote = server.saveNote(currentNote, currentNote.getHost());
+        try {
+            currentNote = server.saveNote(currentNote, currentNote.getHost());
+            titleError.setText("");
+        }
+        catch (Exception e) {
+            try {
+                titleError.setText(mainCtrl.resources.getString(e.getMessage()));
+            } catch (Exception e1) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     /**
@@ -468,11 +480,17 @@ public class NoteOverviewBackend {
      * @param newValue new collection
      */
     public void selectCollection(String oldValue, String newValue) {
-        if(newValue.equals("All") && !oldValue.equals(newValue))
+        if(newValue.equals("All") && !oldValue.equals(newValue)){
             currentCollectionReference = null;
-        else
+        }
+        else {
             currentCollectionReference = findByLocalName(newValue);
-        currentNote = server.saveNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        }
+        try {
+            currentNote = server.saveNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     // CREATE UNTIL SUCCESSFUL

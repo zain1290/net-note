@@ -31,7 +31,9 @@ public class de extends ListResourceBundle {
                 {"DeleteCollectionAlert", "Der Verweis auf die Kollektion wird entfernt.\nMöchten Sie fortfahren?"},
                 {"DeleteCollectionError", "\nDiese Aktion wird jedoch auf der Client-Seite durchgeführt."},
                 {"SaveCollectionError", "Wahrscheinlich ist die URL völlig falsch.\nDas ist seltsam, denn das würden wir nicht zulassen.\nVersuchen Sie eine andere URL."},
-                {"CloseCollectionsAlert", "Es gibt ungesicherte Kollektionen.\nWenn Sie jetzt beenden, werden die Änderungen gelöscht.\nMöchten Sie fortfahren?"}
+                {"CloseCollectionsAlert", "Es gibt ungesicherte Kollektionen.\nWenn Sie jetzt beenden, werden die Änderungen gelöscht.\nMöchten Sie fortfahren?"},
+                {"400 BAD_REQUEST \"The note has an empty name\"", "Eine Notiz kann keinen leeren Namen haben"},
+                {"403 FORBIDDEN \"A note with the specified name already exists\"", "Eine Notiz mit diesem Namen besteht bereits"},
 
                 // END OF MATERIAL TO LOCALIZE
         };

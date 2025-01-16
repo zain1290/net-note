@@ -31,7 +31,9 @@ public class nl extends ListResourceBundle {
                 {"DeleteCollectionAlert", "De verwijzing naar de collectie zal worden verwijderd.\nWilt u doorgaan?"},
                 {"DeleteCollectionError", "\nDeze actie zal echter worden voltooid aan de clientzijde."},
                 {"SaveCollectionError", "Waarschijnlijk is de URL erg fout.\nDat is vreemd, want dat zouden we niet toestaan.\nProbeer een andere URL."},
-                {"CloseCollectionsAlert", "Er zijn niet-opgeslagen verzamelingen.\nNu afsluiten betekent dat de wijzigingen worden verwijderd.\nWilt u doorgaan?"}
+                {"CloseCollectionsAlert", "Er zijn niet-opgeslagen verzamelingen.\nNu afsluiten betekent dat de wijzigingen worden verwijderd.\nWilt u doorgaan?"},
+                {"400 BAD_REQUEST \"The note has an empty name\"", "Een notitie kan geen lege naam hebben"},
+                {"403 FORBIDDEN \"A note with the specified name already exists\"", "Een notitie met deze naam bestaat al"},
                 
                 // END OF MATERIAL TO LOCALIZE
         };

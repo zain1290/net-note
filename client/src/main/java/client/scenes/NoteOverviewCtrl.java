@@ -21,6 +21,7 @@ import commons.Note;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 
 import java.net.URL;
@@ -45,9 +46,11 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private ChoiceBox<String> collectionChoice;
     @FXML
-    public ChoiceBox<String> languageChoice;
+    private ChoiceBox<String> languageChoice;
     @FXML
     private ChoiceBox<String> collectionViewEdit;
+    @FXML
+    private Text titleError;
 
     @Inject
     public NoteOverviewCtrl(NoteOverviewBackend backend){this.backend = backend;}
@@ -63,6 +66,7 @@ public class NoteOverviewCtrl implements Initializable {
         backend.collectionChoice = collectionChoice;
         backend.languageChoice = languageChoice;
         backend.collectionViewEdit = collectionViewEdit;
+        backend.titleError = titleError;
     }
 
     public void addNote(){backend.addNoteRoutine();}

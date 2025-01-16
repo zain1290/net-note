@@ -25,6 +25,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
@@ -136,7 +138,7 @@ public class ServerUtils {
 	 * @param server Address of the server
 	 * @return the new version of the {@code Note}.
 	 */
-	public Note saveNote(Note note, String server) {
+	public Note saveNote(Note note, String server) throws Exception {
 		try{
 			return client.put()
 					.uri(server+"api/notes/edit/")
@@ -154,6 +156,9 @@ public class ServerUtils {
 		catch (ProcessingException e) {
 			if (e.getCause() instanceof ConnectException)
 				throw statusHandler.failedConnectionException();
+		}
+		catch (ResponseStatusException e) {
+			throw new Exception(e.getMessage());
 		}
 		return note;
 	}
