@@ -15,7 +15,7 @@ public class EditCollectionCtrl implements Initializable {
     final EditCollectionBackend backend;
 
     @FXML
-    private TableView<CollectionReference> table;
+    private TableView<CollectionReference> collectionTable;
     @FXML
     private TextField titleC;
     @FXML
@@ -38,7 +38,7 @@ public class EditCollectionCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        backend.table = table;
+        backend.collectionTable = collectionTable;
         backend.titleC = titleC;
         backend.serverC = serverC;
         backend.collectionC = collectionC;

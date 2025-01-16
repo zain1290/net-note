@@ -20,7 +20,7 @@ public class EditCollectionBackend {
     private int currentIndex;
     private final ObservableList<CollectionReference> unsavedCollectionReferences = FXCollections.observableArrayList();
 
-    public TableView<CollectionReference> table;
+    public TableView<CollectionReference> collectionTable;
     public TextField titleC;
     public TextField serverC;
     public TextField collectionC;
@@ -56,12 +56,12 @@ public class EditCollectionBackend {
         collectionC.setText("");
         statusC.setText("");
 
-        table.getSelectionModel().clearSelection();
-        table.getItems().clear();
-        table.setItems(getAllCollections());
-        table.refresh();
+        collectionTable.getSelectionModel().clearSelection();
+        collectionTable.getItems().clear();
+        collectionTable.setItems(getAllCollections());
+        collectionTable.refresh();
 
-        table.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
+        collectionTable.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if(newValue!=null){
                 setCurrentIndex(existsByLocalName(newValue.getLocalName()));
                 setCurrentCollectionReference(newValue);

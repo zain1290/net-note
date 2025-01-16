@@ -65,7 +65,7 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.backend.setup();
+        overviewCtrl.backend.refreshRoutine();
     }
 
     /**
@@ -79,7 +79,6 @@ public class MainCtrl {
         overviewCtrl.backend.setCollectionReferences(collectionMD);
         overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.backend.refreshRoutine();
-
     }
 
     public void showAdd() {

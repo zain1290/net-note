@@ -18,7 +18,7 @@
             <items>
                 <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="160.0" prefWidth="81.0">
                     <children>
-                        <TableView fx:id="table" prefHeight="242.0" prefWidth="186.0">
+                        <TableView fx:id="collectionTable" prefHeight="242.0" prefWidth="186.0">
                             <columns>
                                 <TableColumn fx:id="nameCol" prefWidth="181.59997862577438" text="%CollectionsLabel" />
                             </columns>

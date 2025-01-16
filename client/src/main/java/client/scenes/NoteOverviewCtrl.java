@@ -38,7 +38,7 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private TextField noteName;
     @FXML
-    private TableView<Note> table;
+    private TableView<Note> noteTable;
     @FXML
     private TableColumn<Note, String> nameCol;
     @FXML
@@ -60,7 +60,7 @@ public class NoteOverviewCtrl implements Initializable {
         backend.noteMarkdown = noteMarkdown;
         backend.noteContent = noteContent;
         backend.noteName = noteName;
-        backend.table = table;
+        backend.noteTableView = noteTable;
         backend.nameCol = nameCol;
         backend.searchBar = searchBar;
         backend.collectionChoice = collectionChoice;
