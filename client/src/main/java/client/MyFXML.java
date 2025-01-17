@@ -38,7 +38,7 @@ public class MyFXML {
         this.injector = injector;
     }
 
-    public <T> Pair<T, Parent> load(Class<T> c, ListResourceBundle language, String... parts) {
+    public <T> Pair<T, Parent> load(Class<T> ignoredC, ListResourceBundle language, String... parts) {
         try {
             var loader = new FXMLLoader(getLocation(parts), language, null, new MyFactory(), StandardCharsets.UTF_8);
             Parent parent = loader.load();
@@ -59,12 +59,7 @@ public class MyFXML {
         @Override
         @SuppressWarnings("rawtypes")
         public Builder<?> getBuilder(Class<?> type) {
-            return new Builder() {
-                @Override
-                public Object build() {
-                    return injector.getInstance(type);
-                }
-            };
+            return (Builder) () -> injector.getInstance(type);
         }
 
         @Override

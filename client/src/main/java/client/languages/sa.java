@@ -27,12 +27,14 @@ public class sa extends ListResourceBundle {
                 // ERRORS
                 {"NoCollectionError", "ليس لديك أي مجموعات.\nتم إنشاء مجموعة افتراضية."},
                 {"MetaDataNotFoundError", "المجموعة التي تعمل عليها اختفت بطريقة غامضة من رادارنا.\nلنحاول حل المشكلة. ربما تساعدك المجموعة الافتراضية."},
-                {"ReadCollectionError", "حدث خطأ أثناء استرداد مجموعاتك.\nلسنا متأكدين من السبب."},
-                {"WriteCollectionError", "حدث خطأ أثناء حفظ مجموعاتك.\nلسنا متأكدين من السبب."},
+                {"ReadConfigError", "حدث خطأ أثناء الحصول على التفضيلات والتكوين.\n لا نعرف السبب بالضبط."},
+                {"WriteConfigError", "حدث خطأ أثناء حفظ التفضيلات والتكوين.\nلا نعرف السبب بالضبط."},
                 {"DeleteCollectionAlert", "سيتم حذف الإشارة إلى المجموعة.\nهل تريد المتابعة؟"},
                 {"DeleteCollectionError", "\nمع ذلك، سيتم تنفيذ هذا الإجراء على جانب العميل."},
                 {"SaveCollectionError", "من المحتمل أن عنوان URL غير صحيح تمامًا.\nهذا غريب لأننا لن نسمح بذلك.\nجرب عنوان URL آخر."},
-                {"CloseCollectionsAlert", "هناك مجموعات غير محفوظة.\nإذا أغلقت الآن، سيتم فقد التغييرات.\nهل تريد المتابعة؟"}
+                {"CloseCollectionsAlert", "هناك مجموعات غير محفوظة.\nإذا أغلقت الآن، سيتم فقد التغييرات.\nهل تريد المتابعة؟"},
+                {"400 BAD_REQUEST \"The note has an empty name\"", "لا يمكن أن تحتوي الملاحظة على اسم فارغ"},
+                {"403 FORBIDDEN \"A note with the specified name already exists\"", "ملاحظة بهذا الاسم موجودة بالفعل"},
 
                 // END OF MATERIAL TO LOCALIZE
         };

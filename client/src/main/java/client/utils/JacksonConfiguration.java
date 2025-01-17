@@ -11,8 +11,7 @@ public class JacksonConfiguration {
     @Bean
     @Primary
     public ObjectMapper objectMapper(){
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper;
+        return new ObjectMapper();
 
     }
 

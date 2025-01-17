@@ -27,12 +27,14 @@ public class fr extends ListResourceBundle {
                 // ERRORS
                 {"NoCollectionError", "Vous n'avez aucune collection.\nUne collection par défaut a été créée."},
                 {"MetaDataNotFoundError", "La collection avec laquelle vous travaillez a mystérieusement disparu de notre radar.\nVoyons si nous pouvons résoudre le problème. Peut-être que votre collection par défaut pourra aider."},
-                {"ReadCollectionError", "Une erreur s'est produite lors de la récupération de vos collections.\nNous ne savons pas exactement pourquoi."},
-                {"WriteCollectionError", "Une erreur s'est produite lors de l'enregistrement de vos collections.\nNous ne savons pas exactement pourquoi."},
+                {"ReadConfigError", "Erreur rencontrée lors de l'obtention de vos préférences et de votre configuration.\nNous ne savons pas exactement pourquoi."},
+                {"WriteConfigError", "Erreur rencontrée lors de l'enregistrement des préférences et de la configuration.\nNous ne savons pas exactement pourquoi."},
                 {"DeleteCollectionAlert", "La référence à la collection sera supprimée.\nVoulez-vous continuer ?"},
                 {"DeleteCollectionError", "\nCependant, cette action sera effectuée côté client."},
                 {"SaveCollectionError", "L'URL est probablement complètement incorrecte.\nC'est étrange, car nous ne permettrions pas cela.\nEssayez une autre URL."},
-                {"CloseCollectionsAlert", "Il y a des collections non sauvegardées.\nSi vous quittez maintenant, les modifications seront perdues.\nVoulez-vous continuer ?"}
+                {"CloseCollectionsAlert", "Il y a des collections non sauvegardées.\nSi vous quittez maintenant, les modifications seront perdues.\nVoulez-vous continuer ?"},
+                {"400 BAD_REQUEST \"The note has an empty name\"", "Une note ne peut pas avoir un nom vide"},
+                {"403 FORBIDDEN \"A note with the specified name already exists\"", "Une note portant ce nom existe déjà"},
 
                 // END OF MATERIAL TO LOCALIZE
         };
