@@ -70,13 +70,14 @@ public class MainCtrl {
 
     /**
      * Transfers data from EditCollection to NoteOverview.
-     * @param collectionMD the list of "stable" collections.
+     * @param collectionReferences the list of "stable" collections.
      */
-    public void editToOverview(ObservableList<CollectionReference> collectionMD){
+    public void editToOverview(ObservableList<CollectionReference> collectionReferences){
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(overview);
         primaryStage.setResizable(true);
-        overviewCtrl.backend.setCollectionReferences(collectionMD);
+        overviewCtrl.backend.setCollectionReferences(collectionReferences);
+        overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.backend.refreshRoutine();
     }
 

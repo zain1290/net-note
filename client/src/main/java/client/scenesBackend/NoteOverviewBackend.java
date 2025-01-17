@@ -67,6 +67,7 @@ public class NoteOverviewBackend {
         selectNoteFunctionality();
         setCollectionChoiceFunctionality();
         viewEditCollectionFunctionality();
+        initializeLanguageChoice();
         languageFunctionality();
     }
 
@@ -82,7 +83,9 @@ public class NoteOverviewBackend {
         collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
         collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
         collectionViewEdit.getSelectionModel().select(mainCtrl.resources.getString("AllLabel"));
+    }
 
+    public void initializeLanguageChoice(){
         languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
