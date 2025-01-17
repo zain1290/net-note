@@ -5,6 +5,7 @@ import commons.FileEntity;
 
 import commons.Note;
 import javafx.stage.Stage;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
@@ -12,6 +13,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FileCtrlBackend {
@@ -21,8 +23,10 @@ public class FileCtrlBackend {
 
     private Note note;
 
-    public FileCtrlBackend() {
+    private List<File> files;
 
+    public FileCtrlBackend() {
+        files = new ArrayList<>();
     }
 
     //Upload File
@@ -91,6 +95,26 @@ public class FileCtrlBackend {
         }
     }
 
+//    public List<FileEntity> getFilesMetadata() {
+//        try {
+//            String noteId = Long.toString(note.getId());
+//            RestTemplate restTemplate = new RestTemplate();
+//            ResponseEntity<List<FileEntity>> response = restTemplate.exchange(serverUrl
+//                    + File.separator + noteId, HttpMethod.GET, null,
+//                    new ParameterizedTypeReference<List<FileEntity>>() {});
+//
+//            if (response.getStatusCode() == HttpStatus.OK) {
+//                return response.getBody();
+//            } else {
+//                System.out.println("Error fetching files metadata or no files available: " + response.getStatusCode());
+//                return null;
+//            }
+//        } catch (Exception e) {
+//            System.err.println("Error fetching files metadata: " + e.getMessage());
+//            return null;
+//        }
+//    }
+
     /**
      * Add files of a specific Note to the server
      */
@@ -118,7 +142,7 @@ public class FileCtrlBackend {
             String noteId = Long.toString(note.getId());
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> response = restTemplate.exchange(
-                    serverUrl + "/deletebyNoteId/" + noteId,
+                    serverUrl + "/deleteByNoteId/" + noteId,
                     HttpMethod.DELETE,
                     null,
                     String.class
@@ -137,4 +161,28 @@ public class FileCtrlBackend {
     public void editFileName(String fileName, String newFileName) {
         // TODO: implement this method
     }
+
+//    private List<File> getAllFilesNote(){
+//        List<FileEntity> fileEntities = getFilesMetadata();
+//        List<File> files = new ArrayList<>();
+//        for(FileEntity fileEntity : fileEntities){
+//                File file = getFile(fileEntity.getFileName());
+//                if (file != null) {
+//                    files.add(file);
+//                }
+//        }
+//        return null;
+//    }
+
+//    private File getFile(String fileName) {
+//        try{
+//            String noteId = Long.toString(note.getId());
+//            RestTemplate restTemplate = new RestTemplate();
+//            ResponseEntity<byte[]> response = restTemplate.exchange(
+//                    serverUrl + "/get/" + noteId + File.separator + fileName,
+//                    HttpMethod.GET,
+//                    null,
+//                    byte[].class;
+//        }
+//    }
 }

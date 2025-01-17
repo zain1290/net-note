@@ -3,14 +3,16 @@ package server.api;
 import commons.FileEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import server.database.FileRepository;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.util.List;
 
 @RestController
@@ -92,23 +94,6 @@ public class FileController {
     }
 
     /**
-     * Get File Metadata Endpoint
-     * @param noteId id of note
-     * @param fileName selected file
-     * @return metadata of the file
-     */
-    @GetMapping("/{noteId}/{fileName}")
-    public ResponseEntity<?> getFileMetadata(@PathVariable String noteId, @PathVariable String fileName) {
-        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
-        FileEntity fileEntity = fileEntities.stream()
-                .filter(f -> f.getFileName().equals(fileName)).findFirst().orElse(null);
-        if (fileEntity == null) {
-            return ResponseEntity.status(404).body("File not found in database.");
-        }
-        return ResponseEntity.ok(fileEntity);
-    }
-
-    /**
      * Delete Files by NoteId Endpoint
      * @param noteId id of note
      * @return response message
@@ -137,25 +122,16 @@ public class FileController {
         }
     }
 
-    @GetMapping("/{noteId}")
-    public ResponseEntity<?> getAllImagesByNoteId(@PathVariable String noteId) {
-        List<FileEntity> fileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/jpeg");
-        List<FileEntity> pngFileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/png");
-        List<FileEntity> gifFileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/gif");
-        fileEntities.addAll(gifFileEntities);
-        fileEntities.addAll(pngFileEntities);
-        return ResponseEntity.ok(fileEntities);
-    }
-
-    @GetMapping("/getFilesByNoteId/{noteId}")
-    public ResponseEntity<?> getFilesByNoteId(@PathVariable String noteId) {
-        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
-        return ResponseEntity.ok(fileEntities);
-    }
-
     @PostMapping("/editFile/{noteId}/{fileName}")
     public ResponseEntity<?> editFileName(@PathVariable String noteId, @PathVariable String fileName,
                                           @RequestParam("fileName") String newFileName) {
+        if(newFileName == null || newFileName.contains("/")
+                || newFileName.contains("\\") || newFileName.contains(":")
+                || newFileName.contains("*") || newFileName.contains("?")
+                || newFileName.contains("\"") || newFileName.contains("<")
+                || newFileName.contains(">") || newFileName.contains("|")) {
+            return ResponseEntity.status(400).body("Invalid file name.");
+        }
         try {
             List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
             FileEntity fileEntity = fileEntities.stream()
@@ -163,8 +139,9 @@ public class FileController {
             if (fileEntity == null) {
                 return ResponseEntity.status(404).body("File not found in database.");
             }
-            File file = new File(fileEntity.getFilePath());
-            File newFile = new File(file.getParent(), newFileName);
+            File file = new File(fileEntity.getFilePath() + File.separator + fileEntity.getFileName());
+            File newFile = new File(file.getParent(),
+                    newFileName + "." + fileEntity.getFileType().split("/")[1]);
             if (file.exists() && !file.renameTo(newFile)) {
                 return ResponseEntity.status(500).body("Error renaming file.");
             }
@@ -176,4 +153,76 @@ public class FileController {
             return ResponseEntity.status(500).body("Error renaming file: " + e.getMessage());
         }
     }
+
+    /**
+     * Get File Endpoint
+     * @param noteId id of note
+     * @param fileName selected file name
+     * @return file
+     */
+    @GetMapping("/get/{noteId}/{fileName}")
+    public ResponseEntity<?> getFile(@PathVariable String noteId, @PathVariable String fileName) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+        FileEntity fileEntity = fileEntities.stream()
+                .filter(f -> f.getFileName().equals(fileName)).findFirst().orElse(null);
+        if (fileEntity == null) {
+            return ResponseEntity.status(404).body("File not found in database.");
+        }
+        File file = new File(fileEntity.getFilePath() + File.separator + fileEntity.getFileName());
+        try {
+            FileInputStream fis = new FileInputStream(file);
+            InputStreamResource resource = new InputStreamResource(fis);
+            return ResponseEntity.ok()
+                    .contentLength(file.length())
+                    .contentType(MediaType.parseMediaType(fileEntity.getFileType()))
+                    .body(resource);
+
+        } catch (FileNotFoundException e) {
+            return ResponseEntity.status(500).body("File not found on disk.");
+        }
+    }
+
+    /**
+     * Get File Metadata Endpoint
+     * @param noteId id of note
+     * @param fileName selected file
+     * @return metadata of the file
+     */
+    @GetMapping("/{noteId}/{fileName}")
+    public ResponseEntity<?> getFileMetadata(@PathVariable String noteId, @PathVariable String fileName) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+        FileEntity fileEntity = fileEntities.stream()
+                .filter(f -> f.getFileName().equals(fileName)).findFirst().orElse(null);
+        if (fileEntity == null) {
+            return ResponseEntity.status(404).body("File not found in database.");
+        }
+        return ResponseEntity.ok(fileEntity);
+    }
+
+    /**
+     * Get All Files Metadata by NoteId Endpoint
+     * @param noteId id of note
+     * @return metadata of all files
+     */
+    @GetMapping("/{noteId}")
+    public ResponseEntity<?> getFilesMetadataByNoteId(@PathVariable String noteId) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+        return ResponseEntity.ok(fileEntities);
+    }
+
+    /**
+     * Get All Images Metadata by NoteId Endpoint
+     * @param noteId id of note
+     * @return metadata of all images
+     */
+    @GetMapping("/getImagesMetadataByNoteId/{noteId}")
+    public ResponseEntity<?> getAllImagesMetadataByNoteId(@PathVariable String noteId) {
+        List<FileEntity> fileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/jpeg");
+        List<FileEntity> pngFileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/png");
+        List<FileEntity> gifFileEntities = fileRepository.findAllByNoteIdAndFileType(noteId, "image/gif");
+        fileEntities.addAll(gifFileEntities);
+        fileEntities.addAll(pngFileEntities);
+        return ResponseEntity.ok(fileEntities);
+    }
+
 }
