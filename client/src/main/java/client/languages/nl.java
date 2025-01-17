@@ -22,16 +22,19 @@ public class nl extends ListResourceBundle {
                 {"NameOfNoteLabel", "Naam van Notitie"},
                 {"CancelLabel", "Annuleer"},
                 {"OKLabel", "OK"},
+                {"AddedFilesLabel", "Toegevoegde bestanden:"},
 
                 //ERRORS & ALERTS
                 {"NoCollectionError", "U heeft geen collecties.\nEen standaard collectie is gecreëerd"},
                 {"MetaDataNotFoundError", "De collectie waarmee u werkt is mmysterieus verdwenen van onze radar.\nLaten we kijken of we dit op kunnen lossen. Misschien kan uw standaard collectie helpen..."},
-                {"ReadCollectionError", "Fout opgetreden bij het ophalen van uw collecties.\nWe weten niet precies waarom."},
-                {"WriteCollectionError", "Fout opgetreden bij het opslaan van uw collecties.\nWe weten niet precies waarom."},
+                {"ReadConfigError", "Fout opgetreden bij het ophalen van uw voorkeuren en configuratie.\nWe weten niet precies waarom."},
+                {"WriteConfigError", "Fout opgetreden bij het opslaan van uw voorkeuren en configuratie.\nWe weten niet precies waarom."},
                 {"DeleteCollectionAlert", "De verwijzing naar de collectie zal worden verwijderd.\nWilt u doorgaan?"},
                 {"DeleteCollectionError", "\nDeze actie zal echter worden voltooid aan de clientzijde."},
                 {"SaveCollectionError", "Waarschijnlijk is de URL erg fout.\nDat is vreemd, want dat zouden we niet toestaan.\nProbeer een andere URL."},
-                {"CloseCollectionsAlert", "Er zijn niet-opgeslagen verzamelingen.\nNu afsluiten betekent dat de wijzigingen worden verwijderd.\nWilt u doorgaan?"}
+                {"CloseCollectionsAlert", "Er zijn niet-opgeslagen verzamelingen.\nNu afsluiten betekent dat de wijzigingen worden verwijderd.\nWilt u doorgaan?"},
+                {"400 BAD_REQUEST \"The note has an empty name\"", "Een notitie kan geen lege naam hebben"},
+                {"403 FORBIDDEN \"A note with the specified name already exists\"", "Een notitie met deze naam bestaat al"},
                 
                 // END OF MATERIAL TO LOCALIZE
         };

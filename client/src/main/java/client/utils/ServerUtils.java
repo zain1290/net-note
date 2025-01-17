@@ -16,7 +16,7 @@
 package client.utils;
 
 import com.google.inject.Inject;
-import commons.CollectionMetadata;
+import commons.CollectionReference;
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import javafx.util.Pair;
@@ -25,9 +25,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ServerUtils {
@@ -44,12 +47,12 @@ public class ServerUtils {
 
 	/**
 	 * Creates a GET request for all the notes in a specific collection.
-	 * @param md metadata of the specified collection.
+	 * @param collectionReference metadata of the specified collection.
 	 * @return list of notes from the server
 	 */
-	public List<Note> getNotesCollection(CollectionMetadata md) {
-		String server = md.getServerAddress();
-		String name = md.getServerName();
+	public List<Note> getNotesCollection(CollectionReference collectionReference) {
+		String server = collectionReference.getServerAddress();
+		String name = collectionReference.getServerName();
 		try{
 			return client.get()
 					.uri(server+"api/notes/getc/"+name)
@@ -73,12 +76,12 @@ public class ServerUtils {
 	/**
 	 * Creates a request to the server to add a note to the specified collection.
 	 * @param note the specified note
-	 * @param md metadata of the specified collection
+	 * @param collectionReference metadata of the specified collection
 	 * @return in case of success, returns the returned added note.
 	 */
-	public Note addNote(Note note, CollectionMetadata md){
-		String server = md.getServerAddress();
-		String name = md.getServerName();
+	public Note addNote(Note note, CollectionReference collectionReference){
+		String server = collectionReference.getServerAddress();
+		String name = collectionReference.getServerName();
 		note.setCollectionName(name);
 		note.setHost(server);
 		try{
@@ -135,7 +138,7 @@ public class ServerUtils {
 	 * @param server Address of the server
 	 * @return the new version of the {@code Note}.
 	 */
-	public Note saveNote(Note note, String server) {
+	public Note saveNote(Note note, String server) throws Exception {
 		try{
 			return client.put()
 					.uri(server+"api/notes/edit/")
@@ -154,6 +157,9 @@ public class ServerUtils {
 			if (e.getCause() instanceof ConnectException)
 				throw statusHandler.failedConnectionException();
 		}
+		catch (ResponseStatusException e) {
+			throw new Exception(e.getMessage());
+		}
 		return note;
 	}
 
@@ -161,27 +167,26 @@ public class ServerUtils {
 	 * Changes the collection of note from an old collection to a new collection.
 	 * If something goes wrong, the operation is reversed.
 	 * @param note a note to be transferred.
-	 * @param oldServerMD metadata of the old collection
-	 * @param newServerMD metadata of the new collection
+	 * @param oldCollection metadata of the old collection
+	 * @param newCollection metadata of the new collection
 	 * @return the note (the collection attribute might have changed)
 	 */
-	public Pair<Note, Integer> changeNoteCollection(Note note, CollectionMetadata oldServerMD, CollectionMetadata newServerMD){
-		String oldServer = oldServerMD.getServerAddress();
-		String newServer = newServerMD.getServerAddress();
+	public Pair<Note, Integer> changeNoteCollection(Note note, CollectionReference oldCollection, CollectionReference newCollection){
+		String oldServer = oldCollection.getServerAddress();
+		String newServer = newCollection.getServerAddress();
 		Note finalNote = note;
 		try{
 			deleteNote(note, oldServer);
-			finalNote = addNote(note, newServerMD);
+			finalNote = addNote(note, newCollection);
 		} catch (Exception e) {
 			if (e.getCause() instanceof ConnectException)
 				return new Pair<>(finalNote, 404);
 			try{
-				finalNote = addNote(note, oldServerMD);
-			} catch (Exception ex) {
-			}
+				finalNote = addNote(note, oldCollection);
+			} catch (Exception _) {}
 			try{
 				deleteNote(note, newServer);
-			} catch (Exception ex) {}
+			} catch (Exception _) {}
 			return new Pair<>(finalNote, 403);
 		}
 		return new Pair<>(finalNote, 200);
@@ -198,10 +203,8 @@ public class ServerUtils {
 					.uri(server+"api/notes/")
 					.accept(MediaType.APPLICATION_JSON)
 					.retrieve();
-		} catch (ProcessingException e) {
-			if (e.getCause() instanceof ConnectException) {
-				return false;
-			}
+		} catch (Exception e) {
+			return false;
 		}
 		return true;
 	}
@@ -209,28 +212,28 @@ public class ServerUtils {
 
 	/**
 	 * Creates a GET request for all the notes of all the available collections on the server.
-	 * @param mdList List of all collections (its metadata) that user has access to.
+	 * @param collectionReferenceList List of all collections (its metadata) that user has access to.
 	 * @return list of collections from the server
 	 */
-	public List<Note> getAllNotes(List<CollectionMetadata> mdList) {
+	public List<Note> getAllNotes(List<CollectionReference> collectionReferenceList) {
 		try{
 			ArrayList<Note> notes = new ArrayList<>();
-			for(CollectionMetadata md : mdList){
-				String server = md.getServerAddress();
-				String name = md.getServerName();
-				List<Note> temp = List.of(client.get()
-						.uri(server+"api/notes/getc/"+name)
-						.accept(MediaType.APPLICATION_JSON)
-						.retrieve()
-						.onStatus(statusHandler.isBad(),
-								statusHandler.invalidCollectionName())
-						.onStatus(statusHandler.isNotFound(),
-								statusHandler.collectionNotFound())
-						.onStatus(statusHandler.violatesConstraints(),
-								statusHandler.unknownServerProblem())
-						.body(new ParameterizedTypeReference<>() {}));
-				if(temp!=null)
-					notes.addAll(temp);
+			for(CollectionReference reference : collectionReferenceList){
+				String server = reference.getServerAddress();
+				String name = reference.getServerName();
+				List<Note> temp = List.of(Objects.requireNonNull(client.get()
+                        .uri(server + "api/notes/getc/" + name)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .retrieve()
+                        .onStatus(statusHandler.isBad(),
+                                statusHandler.invalidCollectionName())
+                        .onStatus(statusHandler.isNotFound(),
+                                statusHandler.collectionNotFound())
+                        .onStatus(statusHandler.violatesConstraints(),
+                                statusHandler.unknownServerProblem())
+                        .body(new ParameterizedTypeReference<>() {
+                        })));
+                notes.addAll(temp);
 			}
 			return notes;
 		}
@@ -243,16 +246,16 @@ public class ServerUtils {
 
 	/**
 	 * Creates a request to the server to add a collection to the server.
-	 * @param md the specified collection
-	 * @return in case of success, returns the returned added collection.
+	 *
+	 * @param collectionReference the specified collection
 	 */
-	public String addCollection(CollectionMetadata md){
+	public void addCollection(CollectionReference collectionReference){
 		try{
-			String server = md.getServerAddress();
-			return client.post()
-					.uri(server+"api/collections/save_new/"+md.getServerName())
+			String server = collectionReference.getServerAddress();
+			client.post()
+					.uri(server + "api/collections/save_new/" + collectionReference.getServerName())
 					.accept(MediaType.APPLICATION_JSON)
-					.body(md.getServerName())
+					.body(collectionReference.getServerName())
 					.retrieve()
 					.onStatus(statusHandler.isBad(),
 							statusHandler.invalidCollectionName())
@@ -266,18 +269,17 @@ public class ServerUtils {
 			if (e.getCause() instanceof ConnectException)
 				throw statusHandler.failedConnectionException();
 		}
-		return md.getServerName();
 	}
 
 	/**
 	 * UNUSED, FOR REMOVAL (we never really delete collections)
 	 * Deletes a collection that is already in the database with a new version of it.
-	 * @param md Metadata of a collection that is already in the database.
+	 * @param collectionReference Metadata of a collection that is already in the database.
 	 */
-	public void deleteCollection(CollectionMetadata md) {
+	public void deleteCollection(CollectionReference collectionReference) {
 		try{
-			String server = md.getServerAddress();
-			String name = md.getServerName();
+			String server = collectionReference.getServerAddress();
+			String name = collectionReference.getServerName();
 			ResponseEntity<Void> ignore = client.delete()
 					.uri(server+"api/collections/delete/"+name)
 					.accept(MediaType.APPLICATION_JSON)
@@ -299,13 +301,13 @@ public class ServerUtils {
 	/**
 	 *
 	 * Checks if a collection already exists
-	 * @param md metadata of the collection
+	 * @param collectionReference metadata of the collection
 	 * @return true if exists, false otherwise
 	 */
-	public boolean checkCollection(CollectionMetadata md){
+	public boolean checkCollection(CollectionReference collectionReference){
 		try{
-			String server = md.getServerAddress();
-			String name = md.getServerName();
+			String server = collectionReference.getServerAddress();
+			String name = collectionReference.getServerName();
 			return client.get()
 					.uri(server+"api/collections/exists/"+name)
 					.accept(MediaType.APPLICATION_JSON)
@@ -328,13 +330,13 @@ public class ServerUtils {
 	/**
 	 * UNUSED, FOR REMOVAL (collection's path should not change, and it has no other parameters)
 	 * Replaces a {@code Collection} that is already in the database with a new version of it.
-	 * @param md Metadata of the collection to be edited.
+	 * @param collectionReference Metadata of the collection to be edited.
 	 * @param notes Notes to be edited in the collection.
 	 */
-	public void editCollection(CollectionMetadata md, List<Note> notes) {
+	public void editCollection(CollectionReference collectionReference, List<Note> notes) {
 		try{
-			String server = md.getServerAddress();
-			String name = md.getServerName();
+			String server = collectionReference.getServerAddress();
+			String name = collectionReference.getServerName();
 			ResponseEntity<Void> ignore = client.put()
 					.uri(server+"api/collections/edit/"+name)
 					.contentType(MediaType.APPLICATION_JSON)
