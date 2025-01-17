@@ -11,6 +11,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
@@ -35,6 +36,7 @@ public class NoteOverviewBackend {
 
     private CollectionReference currentCollectionReference = null;
 
+    public AnchorPane root;
     public WebView noteMarkdown;
     public TextArea noteContent;
     public TextField noteName;
@@ -67,10 +69,11 @@ public class NoteOverviewBackend {
         selectNoteFunctionality();
         setCollectionChoiceFunctionality();
         viewEditCollectionFunctionality();
+        initializeLanguageChoice();
         languageFunctionality();
     }
 
-    public void initializeChoiceBoxes(){
+    public void initializeChoiceBoxes() {
         collectionChoice.getItems().clear();
         collectionViewEdit.getItems().clear();
         languageChoice.getItems().clear();
@@ -82,7 +85,9 @@ public class NoteOverviewBackend {
         collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
         collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
         collectionViewEdit.getSelectionModel().select(mainCtrl.resources.getString("AllLabel"));
+    }
 
+    public void initializeLanguageChoice(){
         languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
@@ -385,6 +390,8 @@ public class NoteOverviewBackend {
     }
 
     public void addNoteRoutine(){
+        saveNoteRoutine();
+        noteMarkdown.requestFocus();
         mainCtrl.showAdd();
     }
 

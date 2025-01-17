@@ -20,7 +20,11 @@ import commons.CollectionReference;
 import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import javafx.util.Pair;
 
 import java.util.ResourceBundle;
@@ -28,6 +32,7 @@ import java.util.ResourceBundle;
 public class MainCtrl {
 
     public static Stage primaryStage;
+    public static Stage secondaryStage;
 
     public NoteOverviewCtrl overviewCtrl;
     private Scene overview;
@@ -36,15 +41,22 @@ public class MainCtrl {
     private Scene add;
 
     public Config config;
-    EditCollectionCtrl editCollectionCtrl;
-    private Scene editCollection;
+    public EditCollectionCtrl editCollectionCtrl;
+    public Scene editCollection;
 
     public ResourceBundle resources;
     public Runnable restart;
 
-    public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> overview,
+    private Rectangle overlay;
+
+    public void initialize(Stage primaryStage, Stage secondaryStage, Pair<NoteOverviewCtrl, Parent> overview,
             Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
         MainCtrl.primaryStage = primaryStage;
+        MainCtrl.secondaryStage = secondaryStage;
+        secondaryStage.initStyle(StageStyle.UNDECORATED);
+        secondaryStage.initModality(Modality.WINDOW_MODAL);
+        secondaryStage.initOwner(primaryStage);
+
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
         addStyleSheetOverview();
@@ -57,42 +69,76 @@ public class MainCtrl {
         this.editCollection = new Scene(editCollection.getValue());
         addStyleSheetEditCollection();
 
+        // The idea of a pane overshadowing search is suggested by ChatGPT.
+        overlay = new Rectangle();
+        overlay.setFill(Color.BLACK);
+        overlay.setOpacity(0.8);
+        overlay.setVisible(false);
+        overlay.setX(0);
+        overlay.setY(0);
+        this.overviewCtrl.root.getChildren().add(overlay);
+
+        this.overview.widthProperty().addListener((obs, oldVal, newVal) ->  overlay.setWidth(newVal.doubleValue()));
+        this.overview.heightProperty().addListener((obs, oldVal, newVal) -> overlay.setHeight(newVal.doubleValue()));
+
         showOverview();
         primaryStage.show();
     }
 
     public void showOverview() {
-        primaryStage.setTitle("NetNote");
+        overlay.setVisible(false);
         primaryStage.setScene(overview);
-        primaryStage.setResizable(true);
         overviewCtrl.backend.refreshRoutine();
     }
 
     /**
      * Transfers data from EditCollection to NoteOverview.
-     * @param collectionMD the list of "stable" collections.
+     * @param collectionReferences the list of "stable" collections.
      */
-    public void editToOverview(ObservableList<CollectionReference> collectionMD){
-        primaryStage.setTitle("NetNote");
-        primaryStage.setScene(overview);
-        primaryStage.setResizable(true);
-        overviewCtrl.backend.setCollectionReferences(collectionMD);
+    public void editToOverview(ObservableList<CollectionReference> collectionReferences){
+        hideEdit();
+        overviewCtrl.backend.setCollectionReferences(collectionReferences);
+        overviewCtrl.backend.initializeChoiceBoxes();
+        overviewCtrl.backend.initializeLanguageChoice();
         overviewCtrl.backend.refreshRoutine();
     }
 
     public void showAdd() {
-        primaryStage.setTitle("New Note");
-        primaryStage.setScene(add);
-        primaryStage.setResizable(false);
+        overlay.setVisible(true);
+
+        secondaryStage.setTitle("New Note");
+        secondaryStage.setScene(add);
+        secondaryStage.setResizable(false);
+        secondaryStage.toFront();
+        secondaryStage.show();
+
         addCtrl.backend.setCollection(overviewCtrl.backend.getAddReference());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }
 
     public void showEdit() {
-        primaryStage.setTitle("Edit Collection");
-        primaryStage.setScene(editCollection);
-        primaryStage.setResizable(false);
+        overlay.setVisible(true);
+
+        secondaryStage.setTitle("Edit Collection");
+        secondaryStage.setScene(editCollection);
+        secondaryStage.setResizable(false);
+        secondaryStage.toFront();
+        secondaryStage.show();
         editCollectionCtrl.backend.setup();
+    }
+
+    public void hideEdit(){
+        secondaryStage.hide();
+        secondaryStage.close();
+        overlay.setVisible(false);
+    }
+
+    public void hideAdd(){
+        secondaryStage.hide();
+        secondaryStage.close();
+        overlay.setVisible(false);
+        overviewCtrl.refresh();
+        showOverview();
     }
 
     /**
