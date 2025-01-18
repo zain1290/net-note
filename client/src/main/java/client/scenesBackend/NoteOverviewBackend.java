@@ -29,7 +29,7 @@ public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    private final FileCtrlBackend fileBackend = new FileCtrlBackend();
+    private final FileCtrlBackend fileBackend;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
@@ -53,9 +53,11 @@ public class NoteOverviewBackend {
     // CONSTRUCTORS
 
     @Inject
-    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server) {
+    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server,
+                               FileCtrlBackend fileCtrlBackend) {
         this.mainCtrl = mainCtrl;
         this.server = server;
+        this.fileBackend = fileCtrlBackend;
     }
 
     // UI LOGIC

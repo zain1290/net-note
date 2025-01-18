@@ -15,14 +15,10 @@
  */
 package client;
 
-import client.scenes.EditCollectionCtrl;
+import client.scenes.*;
 import com.google.inject.Binder;
 import com.google.inject.Module;
 import com.google.inject.Scopes;
-
-import client.scenes.AddNoteCtrl;
-import client.scenes.MainCtrl;
-import client.scenes.NoteOverviewCtrl;
 
 public class MyModule implements Module {
 
@@ -32,5 +28,6 @@ public class MyModule implements Module {
         binder.bind(AddNoteCtrl.class).in(Scopes.SINGLETON);
         binder.bind(NoteOverviewCtrl.class).in(Scopes.SINGLETON);
         binder.bind(EditCollectionCtrl.class).in(Scopes.SINGLETON);
+        binder.bind(FileCtrl.class).in(Scopes.SINGLETON);
     }
 }

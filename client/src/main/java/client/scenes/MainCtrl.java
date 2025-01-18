@@ -47,7 +47,7 @@ public class MainCtrl {
     public ResourceBundle resources;
     public Runnable restart;
 
-    private Rectangle overlay;
+    public Rectangle overlay;
 
     public void initialize(Stage primaryStage, Stage secondaryStage, Pair<NoteOverviewCtrl, Parent> overview,
             Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
