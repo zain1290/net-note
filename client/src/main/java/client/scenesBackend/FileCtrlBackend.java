@@ -103,7 +103,7 @@ public class FileCtrlBackend {
      */
     public void addFiles(){
         Platform.runLater(() -> {
-            mainCtrl.overviewCtrl.backend.noteMarkdown.requestFocus();
+            mainCtrl.overviewCtrl.backend.searchBar.clear();
             mainCtrl.overlay.setVisible(true);
         });
         Platform.runLater(() -> mainCtrl.disableShortcuts());
@@ -113,6 +113,8 @@ public class FileCtrlBackend {
         List<File> files = FileSelector.selectFiles(fileStage);
         Platform.runLater(() -> mainCtrl.overlay.setVisible(false));
         Platform.runLater(() -> mainCtrl.enableShortcuts());
+
+        mainCtrl.overviewCtrl.backend.noteTableView.requestFocus();
 
         if (files != null) {
             if(note == null){

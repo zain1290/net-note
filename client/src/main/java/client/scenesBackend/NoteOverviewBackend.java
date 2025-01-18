@@ -65,6 +65,7 @@ public class NoteOverviewBackend {
     public void setup(){
         nameCol.setCellValueFactory(this::namingNotes);
 
+        noteMarkdown.setFocusTraversable(false);
         initializeChoiceBoxes();
         editNoteFunctionality();
         searchBarFunctionality();
@@ -436,7 +437,6 @@ public class NoteOverviewBackend {
 
     public void addNoteRoutine(){
         saveNoteRoutine();
-        noteMarkdown.requestFocus();
         mainCtrl.showAdd();
     }
 

@@ -159,6 +159,7 @@ public class MainCtrl {
     public void showOverview() {
         overlay.setVisible(false);
         primaryStage.setScene(overview);
+        overviewCtrl.backend.noteTableView.requestFocus();
         overviewCtrl.backend.refreshRoutine();
     }
 
@@ -171,10 +172,14 @@ public class MainCtrl {
         overviewCtrl.backend.setCollectionReferences(collectionReferences);
         overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.backend.initializeLanguageChoice();
+        overviewCtrl.backend.searchBar.clear();
+        overviewCtrl.backend.noteTableView.requestFocus();
         overviewCtrl.backend.refreshRoutine();
     }
 
     public void showAdd() {
+        overviewCtrl.backend.searchBar.clear();
+
         overlay.setVisible(true);
         Platform.runLater(() -> {
             secondaryStage.setX((2*primaryStage.getX()+ primaryStage.getWidth()- secondaryStage.getWidth())/2);
@@ -191,6 +196,8 @@ public class MainCtrl {
     }
 
     public void showEdit() {
+        overviewCtrl.backend.searchBar.clear();
+
         overlay.setVisible(true);
         Platform.runLater(() -> {
             secondaryStage.setX((2*primaryStage.getX()+ primaryStage.getWidth()- secondaryStage.getWidth())/2);
@@ -201,6 +208,7 @@ public class MainCtrl {
         secondaryStage.setResizable(false);
         secondaryStage.toFront();
         secondaryStage.show();
+
         editCollectionCtrl.backend.setup();
     }
 
