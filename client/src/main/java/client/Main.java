@@ -16,10 +16,7 @@
 package client;
 
 import client.languages.*;
-import client.scenes.AddNoteCtrl;
-import client.scenes.EditCollectionCtrl;
-import client.scenes.MainCtrl;
-import client.scenes.NoteOverviewCtrl;
+import client.scenes.*;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import javafx.application.Application;

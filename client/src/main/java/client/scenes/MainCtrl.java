@@ -18,9 +18,14 @@ package client.scenes;
 import client.Config;
 import commons.CollectionReference;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.ObservableMap;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Modality;
@@ -50,6 +55,8 @@ public class MainCtrl {
 
     public Rectangle overlay;
 
+    ObservableMap<KeyCombination, Runnable> shortcuts;
+
     public void initialize(Stage primaryStage, Stage secondaryStage, Pair<NoteOverviewCtrl, Parent> overview,
             Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
         MainCtrl.primaryStage = primaryStage;
@@ -70,6 +77,8 @@ public class MainCtrl {
         this.editCollection = new Scene(editCollection.getValue());
         addStyleSheetEditCollection();
 
+        setHotkeys();
+
         // The idea of a pane (changed to Rectangle) overshadowing search is suggested by ChatGPT.
         overlay = new Rectangle();
         overlay.setFill(Color.BLACK);
@@ -84,6 +93,67 @@ public class MainCtrl {
 
         showOverview();
         primaryStage.show();
+    }
+
+    private void setHotkeys(){
+        // open language menu (Alt + L)
+        KeyCombination langKC = new KeyCodeCombination(KeyCode.L, KeyCombination.ALT_DOWN);
+        Runnable langAction = () -> overviewCtrl.backend.openLanguages();
+        overview.getAccelerators().put(langKC, langAction);
+
+        // language options select hotkeys (done because navigation with arrows is pain)
+        for(int i=49; i<58; i++){
+            KeyCombination langOptionKC = new KeyCodeCombination(KeyCode.valueOf("DIGIT" + ((Integer)(i-48))),
+                    KeyCombination.ALT_DOWN);
+            int finalI = i;
+            Runnable langOptionAction = () -> overviewCtrl.backend.selectLanguageByKey(finalI -48);
+            overview.getAccelerators().put(langOptionKC, langOptionAction);
+        }
+
+        // view selection (Alt + V)
+        KeyCombination viewKC = new KeyCodeCombination(KeyCode.V, KeyCombination.ALT_DOWN);
+        Runnable viewAction = () -> overviewCtrl.backend.openView();
+        overview.getAccelerators().put(viewKC, viewAction);
+
+        KeyCombination choiceKC = new KeyCodeCombination(KeyCode.C, KeyCombination.ALT_DOWN);
+        Runnable choiceAction = () -> overviewCtrl.backend.openChoice();
+        overview.getAccelerators().put(choiceKC, choiceAction);
+
+        // new note (Ctrl + N)
+        KeyCombination addNoteKC = new KeyCodeCombination(KeyCode.N, KeyCombination.CONTROL_DOWN);
+        Runnable addNoteAction = this::showAdd;
+        overview.getAccelerators().put(addNoteKC, addNoteAction);
+
+        // edit collections (Ctrl + E)
+        KeyCombination editKC = new KeyCodeCombination(KeyCode.E, KeyCombination.CONTROL_DOWN);
+        Runnable editAction = this::showEdit;
+        overview.getAccelerators().put(editKC, editAction);
+
+        // open file (Ctrl + F)
+        KeyCombination fileKC = new KeyCodeCombination(KeyCode.F, KeyCombination.CONTROL_DOWN);
+        Runnable fileAction = () -> overviewCtrl.backend.fileBackend.addFiles();
+        overview.getAccelerators().put(fileKC, fileAction);
+
+        // go to search
+        KeyCombination searchKC = new KeyCodeCombination(KeyCode.ESCAPE);
+        Runnable searchAction = () -> overviewCtrl.backend.enterSearch();
+        overview.getAccelerators().put(searchKC, searchAction);
+
+        shortcuts = FXCollections.observableHashMap();
+        shortcuts.putAll(overview.getAccelerators());
+
+        // [edit collections] leave
+        KeyCombination exitKC = new KeyCodeCombination(KeyCode.ENTER);
+        Runnable exitAction = () -> editCollectionCtrl.backend.okRoutine();
+        this.editCollection.getAccelerators().put(exitKC, exitAction);
+    }
+
+    public void disableShortcuts(){
+        overview.getAccelerators().clear();
+    }
+
+    public void enableShortcuts(){
+        overview.getAccelerators().putAll(shortcuts);
     }
 
     public void showOverview() {

@@ -29,7 +29,7 @@ public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    private final FileCtrlBackend fileBackend;
+    public final FileCtrlBackend fileBackend;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
@@ -268,6 +268,49 @@ public class NoteOverviewBackend {
             }
         });
     }
+
+    //// HOTKEYS ACTION METHODS
+
+    public void openLanguages() {
+        collectionChoice.hide();
+        collectionViewEdit.hide();
+
+        languageChoice.requestFocus();
+        languageChoice.show();
+    }
+
+    public void selectLanguageByKey(int select){
+        if(languageChoice.isFocused() && select<=languageChoice.getItems().size()) {
+            languageChoice.getSelectionModel().select(select - 1);
+        }
+    }
+
+    public void openView(){
+        collectionChoice.hide();
+        languageChoice.hide();
+
+        collectionViewEdit.requestFocus();
+        collectionViewEdit.show();
+    }
+
+    public void openChoice(){
+        collectionViewEdit.hide();
+        languageChoice.hide();
+
+        collectionChoice.requestFocus();
+        collectionChoice.show();
+    }
+
+    public void enterSearch(){
+        collectionChoice.hide();
+        collectionViewEdit.hide();
+        languageChoice.hide();
+
+        saveNoteRoutine();
+        refreshRoutine();
+        searchBar.requestFocus();
+    }
+
 
     /**
      * Converts the string from Markdown to HTML.
