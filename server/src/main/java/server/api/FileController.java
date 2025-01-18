@@ -122,6 +122,36 @@ public class FileController {
         }
     }
 
+    /**
+     * Edit Note Id of all files related to the original file Endpoint
+     * @param noteId id of note
+     * @param newNoteId new note id
+     * @return response message
+     */
+    @PostMapping("/editNoteId/{noteId}")
+    public ResponseEntity<?> editNoteId(@PathVariable String noteId, @RequestParam("newNoteId") String newNoteId) {
+        try {
+            List<FileEntity> fileEntities = fileRepository.findAllByNoteId(noteId);
+            if (fileEntities == null) {
+                return ResponseEntity.status(404).body("File repository not found in database.");
+            }
+            for(FileEntity fileEntity : fileEntities) {
+                fileEntity.setNoteId(newNoteId);
+                fileRepository.save(fileEntity);
+            }
+            return ResponseEntity.ok("Files note ID was successfully changed to " + newNoteId);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error changing note ID: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Edit File Name Endpoint
+     * @param noteId id of note
+     * @param fileName selected file
+     * @param newFileName new file name
+     * @return response message
+     */
     @PostMapping("/editFile/{noteId}/{fileName}")
     public ResponseEntity<?> editFileName(@PathVariable String noteId, @PathVariable String fileName,
                                           @RequestParam("fileName") String newFileName) {
@@ -153,6 +183,7 @@ public class FileController {
             return ResponseEntity.status(500).body("Error renaming file: " + e.getMessage());
         }
     }
+
 
     /**
      * Get File Endpoint

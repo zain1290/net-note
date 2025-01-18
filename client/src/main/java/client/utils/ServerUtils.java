@@ -17,16 +17,23 @@ package client.utils;
 
 import com.google.inject.Inject;
 import commons.CollectionReference;
+import commons.FileEntity;
 import commons.Note;
 import jakarta.ws.rs.ProcessingException;
 import javafx.util.Pair;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
@@ -354,5 +361,193 @@ public class ServerUtils {
 			if (e.getCause() instanceof ConnectException)
 				throw statusHandler.failedConnectionException();
 		}
+	}
+
+
+	// EMBEDDED FILES
+
+	/**
+	 * Upload a file to the server
+	 * @param file file to upload
+	 * @param noteId noteId to associate the file with
+	 * @param server server address
+	 */
+	public void uploadFile(File file, String noteId, String server) {
+		try {
+			RestTemplate restTemplate = new RestTemplate();
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+			MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+			body.add("file", new FileSystemResource(file));
+			body.add("noteId", noteId);
+
+			HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+			ResponseEntity<FileEntity> response = restTemplate.postForEntity(server + "api/files/upload", requestEntity, FileEntity.class);
+
+			if (response.getStatusCode() == HttpStatus.OK) {
+				System.out.println("File uploaded successfully: " + response.getBody());
+			} else {
+				System.out.println("Error uploading file: " + response.getStatusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error uploading file: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Deletes all files associated with a note
+	 * @param noteId noteId to delete files for
+	 * @param server server address
+	 */
+	public void deleteFilesByNoteId(String noteId, String server) {
+		try {
+			RestTemplate restTemplate = new RestTemplate();
+			ResponseEntity<String> response = restTemplate.exchange(
+					server + "api/files/deleteByNoteId/" + noteId,
+					HttpMethod.DELETE,
+					null,
+					String.class
+			);
+
+			if (response.getStatusCode() == HttpStatus.OK) {
+				System.out.println("Files deleted successfully: " + response.getBody());
+			} else {
+				System.out.println("Error deleting files: " + response.getStatusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error deleting files: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Update the noteId of all files associated with a note
+	 * @param oldNoteId noteId to update
+	 * @param newNoteId new noteId
+	 * @param server server address
+	 */
+	public void updateFilesNoteId(String oldNoteId, String newNoteId, String server) {
+		try {
+			RestTemplate restTemplate = new RestTemplate();
+			ResponseEntity<String> response = restTemplate.exchange(
+					server + "api/files/editNoteId/" + oldNoteId + "?newNoteId=" + newNoteId,
+					HttpMethod.POST,
+					null,
+					String.class
+			);
+
+			if (response.getStatusCode() == HttpStatus.OK) {
+				System.out.println("Files updated successfully: " + response.getBody());
+			} else {
+				System.out.println("Error updating files: " + response.getStatusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error updating files: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Delete a file from the server
+	 * @param fileName file to delete
+	 * @param noteId noteId to delete the file from
+	 * @param server server address
+	 */
+	public void deleteFile(String fileName, String noteId, String server) {
+		try {
+			RestTemplate restTemplate = new RestTemplate();
+			ResponseEntity<String> response = restTemplate.exchange(
+					server + "api/files/delete/" + noteId + "/" + fileName,
+					HttpMethod.DELETE,
+					null,
+					String.class
+			);
+
+			if (response.getStatusCode() == HttpStatus.OK) {
+				System.out.println("File deleted successfully: " + response.getBody());
+			} else {
+				System.out.println("Error deleting file: " + response.getStatusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error deleting file: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Edit the name of a file
+	 * @param fileName file to edit
+	 * @param newFileName new file name
+	 * @param noteId noteId to edit the file for
+	 * @param server server address
+	 */
+	public void editFileName(String fileName, String newFileName, String noteId, String server) {
+		try {
+			RestTemplate restTemplate = new RestTemplate();
+			ResponseEntity<String> response = restTemplate.exchange(
+					server + "api/files/editFile/" + noteId + "/" + fileName + "?fileName=" + newFileName,
+					HttpMethod.POST,
+					null,
+					String.class);
+		} catch (Exception e) {
+			System.err.println("Error editing file name: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Download a file from the server, save it to the specified path and return the file
+	 * @param fileName file to download
+	 * @param path path to save the file to
+	 * @param noteId noteId to download the file from
+	 * @param server server address
+	 * @return the downloaded file
+	 */
+	public File downloadFile(String fileName, String path, String noteId, String server) {
+		try{
+			RestTemplate restTemplate = new RestTemplate();
+			String url = server + "api/files/get/" + noteId + "/" + fileName;
+			ResponseEntity<Resource> response = restTemplate.getForEntity(
+					url,
+					Resource.class);
+			if (response.getStatusCode() == HttpStatus.OK) {
+				File file = new File(path + File.separator + fileName);
+				if(!file.getParentFile().exists()){
+					file.getParentFile().mkdirs();
+				}
+				try (FileOutputStream fos = new FileOutputStream(file)) {
+					fos.write(response.getBody().getInputStream().readAllBytes());
+					return file;
+				} catch (Exception e) {
+					System.err.println("Error writing file: " + e.getMessage());
+				}
+				System.out.println("File downloaded successfully: " + file.getAbsolutePath());
+			} else {
+				System.out.println("Error downloading file: " + response.getStatusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error downloading file: " + e.getMessage());
+		}
+		return null;
+	}
+
+	public List<FileEntity> getFilesEntitiesByNoteId(String noteId, String server) {
+		try {
+			RestTemplate restTemplate = new RestTemplate();
+			ResponseEntity<List<FileEntity>> response = restTemplate.exchange(
+					server + "api/files/" + noteId,
+					HttpMethod.GET,
+					null,
+					new ParameterizedTypeReference<>() {
+					}
+			);
+
+			if (response.getStatusCode() == HttpStatus.OK) {
+				System.out.println("Files retrieved successfully: " + response.getBody());
+				return response.getBody();
+			} else {
+				System.out.println("Error retrieving files: " + response.getStatusCode());
+			}
+		} catch (Exception e) {
+			System.err.println("Error retrieving files: " + e.getMessage());
+		}
+		return null;
 	}
 }

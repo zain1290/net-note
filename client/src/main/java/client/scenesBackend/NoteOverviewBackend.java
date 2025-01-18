@@ -1,9 +1,11 @@
 package client.scenesBackend;
 
 import client.scenes.MainCtrl;
+import client.utils.FileSelector;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.CollectionReference;
+import commons.FileEntity;
 import commons.Note;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -14,6 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.Pair;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
@@ -21,6 +24,7 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.File;
 import java.util.*;
 
 @Service
@@ -28,10 +32,12 @@ public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    private final FileCtrlBackend fileBackend = new FileCtrlBackend();
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
+    private List<File> currentNoteFiles = new ArrayList<>();
+
+    private String downloadPath = "src/files/";
 
     private CollectionReference currentCollectionReference = null;
 
@@ -45,6 +51,10 @@ public class NoteOverviewBackend {
     public ComboBox<String> languageChoice;
     public ChoiceBox<String> collectionViewEdit;
     public Text titleError;
+
+    // Last 2 uploaded files
+    public Text file1;
+    public Text file2;
 
     private boolean listen = true;
 
@@ -279,8 +289,8 @@ public class NoteOverviewBackend {
     }
 
     public void deleteNoteRoutine(){
-        fileBackend.setNote(getCurrentNote());
-        fileBackend.deleteFilesByNoteId();
+        server.deleteFilesByNoteId(Long.toString(currentNote.getId()),
+                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
         deleteNote();
         refreshRoutine();
     }
@@ -315,6 +325,8 @@ public class NoteOverviewBackend {
         if(mainCtrl.resources != null){
             languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
         }
+
+        initializeRefreshFiles();
 
         listen = true;
     }
@@ -403,10 +415,6 @@ public class NoteOverviewBackend {
         noteTableView.refresh();
     }
 
-    public void addFilesRoutine(){
-        fileBackend.setNote(getCurrentNote());
-        fileBackend.addFiles();
-    }
 
     // CURRENT NOTE GETTERS - SETTERS
 
@@ -506,11 +514,13 @@ public class NoteOverviewBackend {
      * @return on successful change, true is returned, otherwise false is returned.
      */
     public int changeCollectionOfNote(String newCollectionString) {
+        String oldNoteId = Long.toString(currentNote.getId());
         CollectionReference oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
         CollectionReference newCollection = findByLocalName(newCollectionString);
         //Change the note's collection to the selected collection
         Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
         currentNote = pair.getKey();
+        updateFilesNoteId(oldNoteId);
         refreshRoutine();
         return pair.getValue();
     }
@@ -651,5 +661,69 @@ public class NoteOverviewBackend {
         flagToCountry.put("\uD83C\uDDF8\uD83C\uDDE6", "sa");
 
         mainCtrl.config.language = flagToCountry.get(newValue);
+    }
+
+    // EMBEDDED FILES METHODS
+
+    /**
+     * Select files of a specific Note and upload it to the server
+     */
+    public void addFilesRoutine(){
+        List<File> files = FileSelector.selectFiles(new Stage());
+        if (files != null) {
+            if(currentNote == null){
+                System.err.println("Note not set");
+            }
+            for (File file : files) {
+                server.uploadFile(file, Long.toString(currentNote.getId()),
+                        findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+            }
+            initializeRefreshFiles();
+        }
+    }
+
+    /**
+     * Refresh the files with the correct ID of the current note
+     */
+    public void updateFilesNoteId(String oldNoteId){
+        server.updateFilesNoteId(oldNoteId, Long.toString(currentNote.getId()),
+                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+    }
+
+
+    // TODO: Implement the following method
+    public void editFileNameRoutine(String fileName){
+        String newFileName = null;
+        server.editFileName(fileName, newFileName, Long.toString(currentNote.getId()),
+                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+    }
+
+    /**
+     * Delete a file of current note from the server
+     */
+    public void deleteFileRoutine(String fileName){
+        server.deleteFile(fileName, Long.toString(currentNote.getId()),
+                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+    }
+
+    // TODO: Implement the following method
+    public void downloadFileRoutine(String fileName, String pathName){
+        server.downloadFile(fileName, pathName, Long.toString(currentNote.getId()),
+                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+    }
+
+    public void initializeRefreshFiles(){
+        List<FileEntity> fileEntities = server.getFilesEntitiesByNoteId(Long.toString(currentNote.getId()),
+                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        for(FileEntity fileEntity : fileEntities){
+            File file = new File(downloadPath + Long.toString(currentNote.getId())+
+                    File.separator + fileEntity.getFileName());
+            if(!currentNoteFiles.contains(file)){
+                if(!file.exists()) {
+                    downloadFileRoutine(file.getName(), file.getParent());
+                }
+                currentNoteFiles.add(file);
+            }
+        }
     }
 }
