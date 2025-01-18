@@ -17,6 +17,7 @@ package client.scenes;
 
 import client.Config;
 import commons.CollectionReference;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -69,7 +70,7 @@ public class MainCtrl {
         this.editCollection = new Scene(editCollection.getValue());
         addStyleSheetEditCollection();
 
-        // The idea of a pane overshadowing search is suggested by ChatGPT.
+        // The idea of a pane (changed to Rectangle) overshadowing search is suggested by ChatGPT.
         overlay = new Rectangle();
         overlay.setFill(Color.BLACK);
         overlay.setOpacity(0.8);
@@ -105,7 +106,10 @@ public class MainCtrl {
 
     public void showAdd() {
         overlay.setVisible(true);
-
+        Platform.runLater(() -> {
+            secondaryStage.setX((2*primaryStage.getX()+ primaryStage.getWidth()- secondaryStage.getWidth())/2);
+            secondaryStage.setY((2*primaryStage.getY()+ primaryStage.getHeight() - secondaryStage.getHeight())/2);
+        });
         secondaryStage.setTitle("New Note");
         secondaryStage.setScene(add);
         secondaryStage.setResizable(false);
@@ -118,7 +122,10 @@ public class MainCtrl {
 
     public void showEdit() {
         overlay.setVisible(true);
-
+        Platform.runLater(() -> {
+            secondaryStage.setX((2*primaryStage.getX()+ primaryStage.getWidth()- secondaryStage.getWidth())/2);
+            secondaryStage.setY((2*primaryStage.getY()+ primaryStage.getHeight() - secondaryStage.getHeight())/2);
+        });
         secondaryStage.setTitle("Edit Collection");
         secondaryStage.setScene(editCollection);
         secondaryStage.setResizable(false);
