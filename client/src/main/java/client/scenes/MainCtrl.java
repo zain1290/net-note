@@ -152,6 +152,10 @@ public class MainCtrl {
         KeyCombination exitKC = new KeyCodeCombination(KeyCode.ENTER);
         Runnable exitAction = () -> editCollectionCtrl.backend.okRoutine();
         this.editCollection.getAccelerators().put(exitKC, exitAction);
+
+        // [edit collections] also leave
+        KeyCombination exitKC2 = new KeyCodeCombination(KeyCode.ESCAPE);
+        this.editCollection.getAccelerators().put(exitKC2, exitAction);
     }
 
     public void disableShortcuts(){
