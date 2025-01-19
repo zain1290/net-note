@@ -60,10 +60,11 @@ public class MainCtrl {
     public void initialize(Stage primaryStage, Stage secondaryStage, Pair<NoteOverviewCtrl, Parent> overview,
             Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
         MainCtrl.primaryStage = primaryStage;
+        MainCtrl.primaryStage.setTitle("NetNote");
         MainCtrl.secondaryStage = secondaryStage;
-        secondaryStage.initStyle(StageStyle.UNDECORATED);
-        secondaryStage.initModality(Modality.WINDOW_MODAL);
-        secondaryStage.initOwner(primaryStage);
+        MainCtrl.secondaryStage.initStyle(StageStyle.UNDECORATED);
+        MainCtrl.secondaryStage.initModality(Modality.WINDOW_MODAL);
+        MainCtrl.secondaryStage.initOwner(primaryStage);
 
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
@@ -191,6 +192,7 @@ public class MainCtrl {
         secondaryStage.toFront();
         secondaryStage.show();
 
+        addCtrl.backend.name.requestFocus();
         addCtrl.backend.setCollection(overviewCtrl.backend.getAddReference());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }

@@ -41,6 +41,7 @@ public class EditCollectionBackend {
     // UI LOGIC
 
     public void setup(){
+        collectionTable .requestFocus();
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getLocalName()));
         refreshRoutine();
     }
