@@ -13,6 +13,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
@@ -53,8 +54,10 @@ public class NoteOverviewBackend {
     public Text titleError;
 
     // Last 2 uploaded files
-    public Text file1;
-    public Text file2;
+    public HBox box1;
+    public HBox box2;
+    public TextField file1;
+    public TextField file2;
 
     private boolean listen = true;
 
@@ -704,14 +707,23 @@ public class NoteOverviewBackend {
     public void deleteFileRoutine(String fileName){
         server.deleteFile(fileName, Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        initializeRefreshFiles();
     }
 
-    // TODO: Implement the following method
+    /**
+     * Download a file of the current note to a specific path from the server
+     */
     public void downloadFileRoutine(String fileName, String pathName){
         server.downloadFile(fileName, pathName, Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
+    /**
+     * Initializes and refreshes the files associated with the current note.
+     * This method retrieves the list of file entities associated with the current note from the server,
+     * checks if the files exist locally, and downloads them if they do not.
+     * It also ensures that the list of current note files is updated with the newly downloaded files.
+     */
     public void initializeRefreshFiles(){
         List<FileEntity> fileEntities = server.getFilesEntitiesByNoteId(Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
@@ -725,5 +737,32 @@ public class NoteOverviewBackend {
                 currentNoteFiles.add(file);
             }
         }
+        setTextFiles();
+    }
+
+
+    public void setTextFiles(){
+        file1.setText("");
+        file2.setText("");
+        if(currentNoteFiles.size() > 0){
+            file1.setText(currentNoteFiles.get(0).getName());
+        }
+        if(currentNoteFiles.size() > 1){
+            file2.setText(currentNoteFiles.get(1).getName());
+        }
+    }
+
+    public void editFile1Routine() {
+    }
+
+    public void editFile2Routine() {
+    }
+
+    public void deleteFile1Routine() {
+        deleteFileRoutine(file1.getText());
+    }
+
+    public void deleteFile2Routine() {
+        deleteFileRoutine(file2.getText());
     }
 }

@@ -80,7 +80,7 @@ public class FileController {
                 return ResponseEntity.status(404).body("File not found in database.");
             }
 
-            File file = new File(fileEntity.getFilePath());
+            File file = new File(fileEntity.getFilePath() + File.separator + fileEntity.getFileName());
             if (file.exists() && !file.delete()) {
                 return ResponseEntity.status(500).body("Error deleting file from disk.");
             }

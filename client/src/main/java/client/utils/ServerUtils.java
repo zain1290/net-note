@@ -455,8 +455,8 @@ public class ServerUtils {
 	public void deleteFile(String fileName, String noteId, String server) {
 		try {
 			RestTemplate restTemplate = new RestTemplate();
-			ResponseEntity<String> response = restTemplate.exchange(
-					server + "api/files/delete/" + noteId + "/" + fileName,
+			String url = server + "api/files/delete/" + noteId + "/" + fileName;
+			ResponseEntity<String> response = restTemplate.exchange(url,
 					HttpMethod.DELETE,
 					null,
 					String.class
