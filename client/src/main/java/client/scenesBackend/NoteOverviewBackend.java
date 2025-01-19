@@ -669,7 +669,10 @@ public class NoteOverviewBackend {
     // EMBEDDED FILES METHODS
 
     /**
-     * Select files of a specific Note and upload it to the server
+     * Selects files of a specific Note and uploads them to the server.
+     * This method opens a file selector dialog to allow the user to select files.
+     * If files are selected and the current note is set, it uploads each file to the server.
+     * After uploading, it refreshes the list of files associated with the current note.
      */
     public void addFilesRoutine(){
         List<File> files = FileSelector.selectFiles(new Stage());
@@ -686,7 +689,8 @@ public class NoteOverviewBackend {
     }
 
     /**
-     * Refresh the files with the correct ID of the current note
+     * Update the noteId of the files associated with the current note
+     * @param oldNoteId the old noteId
      */
     public void updateFilesNoteId(String oldNoteId){
         server.updateFilesNoteId(oldNoteId, Long.toString(currentNote.getId()),
@@ -702,7 +706,11 @@ public class NoteOverviewBackend {
     }
 
     /**
-     * Delete a file of current note from the server
+     * Deletes a file associated with the current note from the server.
+     * This method sends a request to the server to delete the specified file
+     * and then refreshes the list of files associated with the current note.
+     *
+     * @param fileName the name of the file to be deleted
      */
     public void deleteFileRoutine(String fileName){
         server.deleteFile(fileName, Long.toString(currentNote.getId()),
@@ -711,7 +719,12 @@ public class NoteOverviewBackend {
     }
 
     /**
-     * Download a file of the current note to a specific path from the server
+     * Downloads a file associated with the current note to a specific path from the server.
+     * This method sends a request to the server to download the specified file
+     * and saves it to the given path.
+     *
+     * @param fileName the name of the file to be downloaded
+     * @param pathName the path where the file should be saved
      */
     public void downloadFileRoutine(String fileName, String pathName){
         server.downloadFile(fileName, pathName, Long.toString(currentNote.getId()),
