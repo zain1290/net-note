@@ -497,12 +497,13 @@ public class ServerUtils {
 
 	/**
 	 * Edit the name of a file
+	 * @param path path to the file
 	 * @param fileName file to edit
 	 * @param newFileName new file name
 	 * @param noteId noteId to edit the file for
 	 * @param server server address
 	 */
-	public void editFileName(String fileName, String newFileName, String noteId, String server) {
+	public void editFileName(String path, String fileName, String newFileName, String noteId, String server) {
 		try {
 			RestTemplate restTemplate = new RestTemplate();
 			ResponseEntity<String> response = restTemplate.exchange(
@@ -510,6 +511,18 @@ public class ServerUtils {
 					HttpMethod.POST,
 					null,
 					String.class);
+			if (response.getStatusCode() == HttpStatus.OK) {
+				System.out.println("File name edited successfully: " + response.getBody());
+				File file = new File(path + File.separator + noteId + File.separator + fileName);
+				if (file.renameTo(new File(path + File.separator + noteId + File.separator + newFileName))) {
+					System.out.println("File name edited locally: " + file.getAbsolutePath());
+				} else {
+					System.out.println("Error editing file name locally: " + file.getAbsolutePath());
+				}
+
+			} else {
+				System.out.println("Error editing file name: " + response.getStatusCode());
+			}
 		} catch (Exception e) {
 			System.err.println("Error editing file name: " + e.getMessage());
 		}

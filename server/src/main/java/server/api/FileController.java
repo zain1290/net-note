@@ -175,12 +175,11 @@ public class FileController {
             }
             File file = new File(fileEntity.getFilePath() + File.separator + fileEntity.getFileName());
             File newFile = new File(file.getParent(),
-                    newFileName + "." + fileEntity.getFileType().split("/")[1]);
+                    newFileName);
             if (file.exists() && !file.renameTo(newFile)) {
                 return ResponseEntity.status(500).body("Error renaming file.");
             }
             fileEntity.setFileName(newFileName);
-            fileEntity.setFilePath(newFile.getAbsolutePath());
             fileRepository.save(fileEntity);
             return ResponseEntity.ok("File renamed successfully: " + fileEntity);
         } catch (Exception e) {

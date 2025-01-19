@@ -697,12 +697,22 @@ public class NoteOverviewBackend {
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
-
-    // TODO: Implement the following method
-    public void editFileNameRoutine(String fileName){
-        String newFileName = null;
-        server.editFileName(fileName, newFileName, Long.toString(currentNote.getId()),
+    /**
+     * Edits the name of a file associated with the current note.
+     * This method sends a request to the server to change the file name and changes the file name locally.
+     *
+     * @param fileName the current name of the file
+     * @param newFileName the new name for the file
+     */
+    public void editFileNameRoutine(String fileName, String newFileName){
+        server.editFileName(downloadPath, fileName, newFileName, Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        currentNoteFiles.forEach(file -> {
+            if(file.getName().equals(fileName)){
+                file.renameTo(new File(downloadPath +
+                        Long.toString(currentNote.getId()) + File.separator + newFileName));
+            }
+        });
     }
 
     /**
@@ -773,9 +783,30 @@ public class NoteOverviewBackend {
     }
 
     public void editFile1Routine() {
+        String oldFileName = file1.getText();
+        file1.setEditable(true);
+        file1.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue) {
+                file1.setEditable(false);
+                if (!oldFileName.equals(file1.getText())) {
+                    editFileNameRoutine(oldFileName, file1.getText());
+                }
+            }
+        });
     }
 
     public void editFile2Routine() {
+        String oldFileName = file2.getText();
+        file2.setEditable(true);
+        file2.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue) {
+                file2.setEditable(false);
+                if(!oldFileName.equals(file2.getText())) {
+                    editFileNameRoutine(oldFileName, file2.getText());
+                }
+            }
+        });
+
     }
 
     public void deleteFile1Routine() {
