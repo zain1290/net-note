@@ -397,10 +397,11 @@ public class ServerUtils {
 
 	/**
 	 * Deletes all files associated with a note
+	 * @param path path to the local files to delete
 	 * @param noteId noteId to delete files for
 	 * @param server server address
 	 */
-	public void deleteFilesByNoteId(String noteId, String server) {
+	public void deleteFilesByNoteId(String path, String noteId, String server) {
 		try {
 			RestTemplate restTemplate = new RestTemplate();
 			ResponseEntity<String> response = restTemplate.exchange(
@@ -412,6 +413,13 @@ public class ServerUtils {
 
 			if (response.getStatusCode() == HttpStatus.OK) {
 				System.out.println("Files deleted successfully: " + response.getBody());
+				for(File file : new File(path + File.separator + noteId).listFiles()){
+					if(file.delete()){
+						System.out.println("File deleted from local storage: " + file.getAbsolutePath());
+					} else {
+						System.out.println("Error deleting file from local storage: " + file.getAbsolutePath());
+					}
+				}
 			} else {
 				System.out.println("Error deleting files: " + response.getStatusCode());
 			}
@@ -422,11 +430,12 @@ public class ServerUtils {
 
 	/**
 	 * Update the noteId of all files associated with a note
+	 * @param path path to the files
 	 * @param oldNoteId noteId to update
 	 * @param newNoteId new noteId
 	 * @param server server address
 	 */
-	public void updateFilesNoteId(String oldNoteId, String newNoteId, String server) {
+	public void updateFilesNoteId(String path, String oldNoteId, String newNoteId, String server) {
 		try {
 			RestTemplate restTemplate = new RestTemplate();
 			ResponseEntity<String> response = restTemplate.exchange(
@@ -438,6 +447,13 @@ public class ServerUtils {
 
 			if (response.getStatusCode() == HttpStatus.OK) {
 				System.out.println("Files updated successfully: " + response.getBody());
+				File oldDir = new File(path + File.separator + oldNoteId);
+				File newDir = new File(path + File.separator + newNoteId);
+				if (oldDir.renameTo(newDir)) {
+					System.out.println("Files moved to new directory: " + newDir.getAbsolutePath());
+				} else {
+					System.out.println("Error moving files to new directory: " + newDir.getAbsolutePath());
+				}
 			} else {
 				System.out.println("Error updating files: " + response.getStatusCode());
 			}
@@ -449,10 +465,11 @@ public class ServerUtils {
 	/**
 	 * Delete a file from the server
 	 * @param fileName file to delete
+	 * @param path path to the file
 	 * @param noteId noteId to delete the file from
 	 * @param server server address
 	 */
-	public void deleteFile(String fileName, String noteId, String server) {
+	public void deleteFile(String fileName, String path, String noteId, String server) {
 		try {
 			RestTemplate restTemplate = new RestTemplate();
 			String url = server + "api/files/delete/" + noteId + "/" + fileName;
@@ -464,6 +481,12 @@ public class ServerUtils {
 
 			if (response.getStatusCode() == HttpStatus.OK) {
 				System.out.println("File deleted successfully: " + response.getBody());
+				File file = new File(path + File.separator + noteId + File.separator + fileName);
+				if (file.delete()) {
+					System.out.println("File deleted from local storage: " + file.getAbsolutePath());
+				} else {
+					System.out.println("Error deleting file from local storage: " + file.getAbsolutePath());
+				}
 			} else {
 				System.out.println("Error deleting file: " + response.getStatusCode());
 			}

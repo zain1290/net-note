@@ -121,7 +121,7 @@ public class FileController {
     }
 
     /**
-     * Edit Note Id of all files related to the original file Endpoint
+     * Edit Note ID of all files related to the original file Endpoint
      * @param noteId id of note
      * @param newNoteId new note id
      * @return response message
@@ -135,7 +135,13 @@ public class FileController {
             }
             for(FileEntity fileEntity : fileEntities) {
                 fileEntity.setNoteId(newNoteId);
+                fileEntity.setFilePath(uploadDir + File.separator + newNoteId);
                 fileRepository.save(fileEntity);
+            }
+            File dir = new File(uploadDir + File.separator + noteId);
+            File newDir = new File(uploadDir + File.separator + newNoteId);
+            if (dir.exists() && !dir.renameTo(newDir)) {
+                return ResponseEntity.status(500).body("Error changing note ID in file system.");
             }
             return ResponseEntity.ok("Files note ID was successfully changed to " + newNoteId);
         } catch (Exception e) {

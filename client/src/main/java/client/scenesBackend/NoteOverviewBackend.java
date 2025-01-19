@@ -36,9 +36,9 @@ public class NoteOverviewBackend {
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
-    private List<File> currentNoteFiles = new ArrayList<>();
+    private final List<File> currentNoteFiles = new ArrayList<>();
 
-    private String downloadPath = "src/files/";
+    private final String downloadPath = "src/files/";
 
     private CollectionReference currentCollectionReference = null;
 
@@ -54,8 +54,8 @@ public class NoteOverviewBackend {
     public Text titleError;
 
     // Last 2 uploaded files
-    public HBox box1;
-    public HBox box2;
+    public HBox file1Box;
+    public HBox file2Box;
     public TextField file1;
     public TextField file2;
 
@@ -292,7 +292,7 @@ public class NoteOverviewBackend {
     }
 
     public void deleteNoteRoutine(){
-        server.deleteFilesByNoteId(Long.toString(currentNote.getId()),
+        server.deleteFilesByNoteId(downloadPath, Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
         deleteNote();
         refreshRoutine();
@@ -693,7 +693,7 @@ public class NoteOverviewBackend {
      * @param oldNoteId the old noteId
      */
     public void updateFilesNoteId(String oldNoteId){
-        server.updateFilesNoteId(oldNoteId, Long.toString(currentNote.getId()),
+        server.updateFilesNoteId(downloadPath, oldNoteId, Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
     }
 
@@ -713,7 +713,7 @@ public class NoteOverviewBackend {
      * @param fileName the name of the file to be deleted
      */
     public void deleteFileRoutine(String fileName){
-        server.deleteFile(fileName, Long.toString(currentNote.getId()),
+        server.deleteFile(fileName, downloadPath, Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
         initializeRefreshFiles();
     }
@@ -740,6 +740,7 @@ public class NoteOverviewBackend {
     public void initializeRefreshFiles(){
         List<FileEntity> fileEntities = server.getFilesEntitiesByNoteId(Long.toString(currentNote.getId()),
                 findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        currentNoteFiles.clear();
         for(FileEntity fileEntity : fileEntities){
             File file = new File(downloadPath + Long.toString(currentNote.getId())+
                     File.separator + fileEntity.getFileName());
@@ -755,13 +756,19 @@ public class NoteOverviewBackend {
 
 
     public void setTextFiles(){
+        file1Box.setVisible(false);
+        file2Box.setVisible(false);
         file1.setText("");
         file2.setText("");
-        if(currentNoteFiles.size() > 0){
-            file1.setText(currentNoteFiles.get(0).getName());
-        }
-        if(currentNoteFiles.size() > 1){
-            file2.setText(currentNoteFiles.get(1).getName());
+        file1.setEditable(false);
+        file2.setEditable(false);
+        if(!currentNoteFiles.isEmpty()){
+            file1.setText(currentNoteFiles.get(currentNoteFiles.size()-1).getName());
+            file1Box.setVisible(true);
+            if(currentNoteFiles.size() > 1){
+                file2.setText(currentNoteFiles.get(currentNoteFiles.size()-2).getName());
+                file2Box.setVisible(true);
+            }
         }
     }
 

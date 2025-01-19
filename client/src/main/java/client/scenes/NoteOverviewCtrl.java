@@ -77,7 +77,10 @@ public class NoteOverviewCtrl implements Initializable {
         backend.languageChoice = languageChoice;
         backend.collectionViewEdit = collectionViewEdit;
         backend.titleError = titleError;
-        setFilesTextField();
+        backend.file1 = file1;
+        backend.file2 = file2;
+        backend.file1Box = file1Box;
+        backend.file2Box = file2Box;
     }
 
     public void addNote(){backend.addNoteRoutine();}
@@ -92,26 +95,18 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void editFile1(){
         backend.editFile1Routine();
-        setFilesTextField();
     }
 
     public void editFile2(){
         backend.editFile2Routine();
-        setFilesTextField();
     }
 
     public void deleteFile1(){
         backend.deleteFile1Routine();
-        setFilesTextField();
     }
 
     public void deleteFile2(){
         backend.deleteFile2Routine();
-        setFilesTextField();
     }
 
-    public void setFilesTextField(){
-        backend.file1 = file1;
-        backend.file2 = file2;
-    }
 }
