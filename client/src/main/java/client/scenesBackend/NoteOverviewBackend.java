@@ -91,6 +91,7 @@ public class NoteOverviewBackend {
     }
 
     public void initializeLanguageChoice(){
+
         languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
@@ -99,9 +100,6 @@ public class NoteOverviewBackend {
         languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
 
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
-    }
-
-    public void initializeLanguageChoice(){
 
         // Set custom cell factory for language choice
         languageChoice.setCellFactory(_ -> new ListCell<>() {
