@@ -98,9 +98,6 @@ public class NoteOverviewBackend {
         languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
 
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
-    }
-
-    public void initializeLanguageChoice(){
 
         // Set custom cell factory for language choice
         languageChoice.setCellFactory(_ -> new ListCell<>() {
