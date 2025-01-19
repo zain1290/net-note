@@ -73,6 +73,7 @@ public class MainCtrl {
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
+        addStyleSheetAdd();
 
         this.editCollectionCtrl = editCollection.getKey();
         this.editCollection = new Scene(editCollection.getValue());
@@ -82,8 +83,8 @@ public class MainCtrl {
 
         // The idea of a pane (changed to Rectangle) overshadowing search is suggested by ChatGPT.
         overlay = new Rectangle();
-        overlay.setFill(Color.BLACK);
-        overlay.setOpacity(0.8);
+        overlay.setFill(Color.WHITE);
+        overlay.setOpacity(0.3);
         overlay.setVisible(false);
         overlay.setX(0);
         overlay.setY(0);
@@ -104,8 +105,7 @@ public class MainCtrl {
 
         // language options select hotkeys (done because navigation with arrows is pain)
         for(int i=49; i<58; i++){
-            KeyCombination langOptionKC = new KeyCodeCombination(KeyCode.valueOf("DIGIT" + ((Integer)(i-48))),
-                    KeyCombination.ALT_DOWN);
+            KeyCombination langOptionKC = new KeyCodeCombination(KeyCode.valueOf("DIGIT" + ((Integer)(i-48))));
             int finalI = i;
             Runnable langOptionAction = () -> overviewCtrl.backend.selectLanguageByKey(finalI -48);
             overview.getAccelerators().put(langOptionKC, langOptionAction);
@@ -139,6 +139,11 @@ public class MainCtrl {
         KeyCombination searchKC = new KeyCodeCombination(KeyCode.ESCAPE);
         Runnable searchAction = () -> overviewCtrl.backend.enterSearch();
         overview.getAccelerators().put(searchKC, searchAction);
+
+        // delete note
+        KeyCombination deleteKC = new KeyCodeCombination(KeyCode.DELETE);
+        Runnable deleteAction = () -> overviewCtrl.backend.deleteNoteRoutine();
+        overview.getAccelerators().put(deleteKC, deleteAction);
 
         shortcuts = FXCollections.observableHashMap();
         shortcuts.putAll(overview.getAccelerators());
@@ -240,6 +245,13 @@ public class MainCtrl {
      */
     private void addStyleSheetEditCollection() {
         editCollection.getStylesheets().add("style.css");
+    }
+
+    /**
+     * Adds the stylesheet to the addNote scene.
+     */
+    private void addStyleSheetAdd() {
+        add.getStylesheets().add("style.css");
     }
 
 }
