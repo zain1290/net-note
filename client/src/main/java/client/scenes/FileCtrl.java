@@ -7,7 +7,7 @@ import com.google.inject.Inject;
  * Artificial class made for injections to work.
  */
 public class FileCtrl {
-    private FileCtrlBackend backend;
+    FileCtrlBackend backend;
 
     @Inject
     public FileCtrl(FileCtrlBackend backend){

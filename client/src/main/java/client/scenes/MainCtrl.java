@@ -18,9 +18,14 @@ package client.scenes;
 import client.Config;
 import commons.CollectionReference;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.ObservableMap;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Modality;
@@ -50,13 +55,16 @@ public class MainCtrl {
 
     public Rectangle overlay;
 
+    ObservableMap<KeyCombination, Runnable> shortcuts;
+
     public void initialize(Stage primaryStage, Stage secondaryStage, Pair<NoteOverviewCtrl, Parent> overview,
             Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
         MainCtrl.primaryStage = primaryStage;
+        MainCtrl.primaryStage.setTitle("NetNote");
         MainCtrl.secondaryStage = secondaryStage;
-        secondaryStage.initStyle(StageStyle.UNDECORATED);
-        secondaryStage.initModality(Modality.WINDOW_MODAL);
-        secondaryStage.initOwner(primaryStage);
+        MainCtrl.secondaryStage.initStyle(StageStyle.UNDECORATED);
+        MainCtrl.secondaryStage.initModality(Modality.WINDOW_MODAL);
+        MainCtrl.secondaryStage.initOwner(primaryStage);
 
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
@@ -65,10 +73,13 @@ public class MainCtrl {
 
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
+        addStyleSheetAdd();
 
         this.editCollectionCtrl = editCollection.getKey();
         this.editCollection = new Scene(editCollection.getValue());
         addStyleSheetEditCollection();
+
+        setHotkeys();
 
         // The idea of a pane (changed to Rectangle) overshadowing search is suggested by ChatGPT.
         overlay = new Rectangle();
@@ -86,9 +97,79 @@ public class MainCtrl {
         primaryStage.show();
     }
 
+    private void setHotkeys(){
+        // open language menu (Alt + L)
+        KeyCombination langKC = new KeyCodeCombination(KeyCode.L, KeyCombination.ALT_DOWN);
+        Runnable langAction = () -> overviewCtrl.backend.openLanguages();
+        overview.getAccelerators().put(langKC, langAction);
+
+        // language options select hotkeys (done because navigation with arrows is pain)
+        for(int i=49; i<58; i++){
+            KeyCombination langOptionKC = new KeyCodeCombination(KeyCode.valueOf("DIGIT" + ((Integer)(i-48))));
+            int finalI = i;
+            Runnable langOptionAction = () -> overviewCtrl.backend.selectLanguageByKey(finalI -48);
+            overview.getAccelerators().put(langOptionKC, langOptionAction);
+        }
+
+        // view selection (Alt + V)
+        KeyCombination viewKC = new KeyCodeCombination(KeyCode.V, KeyCombination.ALT_DOWN);
+        Runnable viewAction = () -> overviewCtrl.backend.openView();
+        overview.getAccelerators().put(viewKC, viewAction);
+
+        KeyCombination choiceKC = new KeyCodeCombination(KeyCode.C, KeyCombination.ALT_DOWN);
+        Runnable choiceAction = () -> overviewCtrl.backend.openChoice();
+        overview.getAccelerators().put(choiceKC, choiceAction);
+
+        // new note (Ctrl + N)
+        KeyCombination addNoteKC = new KeyCodeCombination(KeyCode.N, KeyCombination.CONTROL_DOWN);
+        Runnable addNoteAction = this::showAdd;
+        overview.getAccelerators().put(addNoteKC, addNoteAction);
+
+        // edit collections (Ctrl + E)
+        KeyCombination editKC = new KeyCodeCombination(KeyCode.E, KeyCombination.CONTROL_DOWN);
+        Runnable editAction = this::showEdit;
+        overview.getAccelerators().put(editKC, editAction);
+
+        // open file (Ctrl + O)
+        KeyCombination fileKC = new KeyCodeCombination(KeyCode.O, KeyCombination.CONTROL_DOWN);
+        Runnable fileAction = () -> overviewCtrl.backend.fileBackend.addFiles();
+        overview.getAccelerators().put(fileKC, fileAction);
+
+        // go to search
+        KeyCombination searchKC = new KeyCodeCombination(KeyCode.ESCAPE);
+        Runnable searchAction = () -> overviewCtrl.backend.enterSearch();
+        overview.getAccelerators().put(searchKC, searchAction);
+
+        // delete note (del)
+        KeyCombination deleteKC = new KeyCodeCombination(KeyCode.DELETE);
+        Runnable deleteAction = () -> overviewCtrl.backend.deleteNoteRoutine();
+        overview.getAccelerators().put(deleteKC, deleteAction);
+
+        shortcuts = FXCollections.observableHashMap();
+        shortcuts.putAll(overview.getAccelerators());
+
+        // [edit collections] leave
+        KeyCombination exitKC = new KeyCodeCombination(KeyCode.ENTER);
+        Runnable exitAction = () -> editCollectionCtrl.backend.okRoutine();
+        this.editCollection.getAccelerators().put(exitKC, exitAction);
+
+        // [edit collections] also leave
+        KeyCombination exitKC2 = new KeyCodeCombination(KeyCode.ESCAPE);
+        this.editCollection.getAccelerators().put(exitKC2, exitAction);
+    }
+
+    public void disableShortcuts(){
+        overview.getAccelerators().clear();
+    }
+
+    public void enableShortcuts(){
+        overview.getAccelerators().putAll(shortcuts);
+    }
+
     public void showOverview() {
         overlay.setVisible(false);
         primaryStage.setScene(overview);
+        overviewCtrl.backend.noteTableView.requestFocus();
         overviewCtrl.backend.refreshRoutine();
     }
 
@@ -102,6 +183,8 @@ public class MainCtrl {
     }
 
     public void showAdd() {
+        overviewCtrl.backend.searchBar.clear();
+
         overlay.setVisible(true);
         Platform.runLater(() -> {
             secondaryStage.setX((2*primaryStage.getX()+ primaryStage.getWidth()- secondaryStage.getWidth())/2);
@@ -113,11 +196,14 @@ public class MainCtrl {
         secondaryStage.toFront();
         secondaryStage.show();
 
+        addCtrl.backend.name.requestFocus();
         addCtrl.backend.setCollection(overviewCtrl.backend.getAddReference());
         add.setOnKeyPressed(e -> addCtrl.keyPressed(e));
     }
 
     public void showEdit() {
+        overviewCtrl.backend.searchBar.clear();
+
         overlay.setVisible(true);
         Platform.runLater(() -> {
             secondaryStage.setX((2*primaryStage.getX()+ primaryStage.getWidth()- secondaryStage.getWidth())/2);
@@ -128,6 +214,7 @@ public class MainCtrl {
         secondaryStage.setResizable(false);
         secondaryStage.toFront();
         secondaryStage.show();
+
         editCollectionCtrl.backend.setup();
     }
 
@@ -157,6 +244,13 @@ public class MainCtrl {
      */
     private void addStyleSheetEditCollection() {
         editCollection.getStylesheets().add("style.css");
+    }
+
+    /**
+     * Adds the stylesheet to the addNote scene.
+     */
+    private void addStyleSheetAdd() {
+        add.getStylesheets().add("style.css");
     }
 
 }
