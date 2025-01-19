@@ -1,6 +1,7 @@
 package client.scenesBackend;
 
 import client.scenes.MainCtrl;
+import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.CollectionReference;
@@ -29,6 +30,8 @@ public class NoteOverviewBackend {
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
     private final FileCtrlBackend fileBackend = new FileCtrlBackend();
+
+    private FiveSecSubject scheduler;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
@@ -69,6 +72,22 @@ public class NoteOverviewBackend {
         viewEditCollectionFunctionality();
         initializeLanguageChoice();
         languageFunctionality();
+        initializeAutosaveFunctionality();
+    }
+
+    private void initializeAutosaveFunctionality() {
+        scheduler = new FiveSecSubject(() -> {
+            try{
+                saveNote();
+            }
+            catch (ResponseStatusException e) {
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText(e.getReason());
+                alert.showAndWait();
+            }
+        });
+        scheduler.start();
     }
 
     public void initializeChoiceBoxes(){
@@ -519,7 +538,7 @@ public class NoteOverviewBackend {
         return pair.getValue();
     }
 
-    public void saveNote(){
+    public void saveNote() {
         try {
             currentNote = server.saveNote(currentNote, currentNote.getHost());
             titleError.setText("");

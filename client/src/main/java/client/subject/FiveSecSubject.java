@@ -1,18 +1,16 @@
 package client.subject;
 
-import client.observer.FiveSecObserver;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Instances of this class call the {@code onFiveSec()} methods of all members of their {@code observerList},
+ * Instances of this class call the {@code run()} methods of all members of their {@code observerList},
  * after {@code start()} has been run.
  */
 public class FiveSecSubject {
-    private List<FiveSecObserver> observerList = new ArrayList<>();
+    private volatile List<Runnable> observerList = new ArrayList<>();
     private Thread t;
 
     /**
@@ -25,22 +23,22 @@ public class FiveSecSubject {
     /**
      * Constructor for {@code FiveSecSubject}.
      * @param observerList a list of observers of this class. All must implement the
-     * {@code FiveSecObserver} interface.
+     * {@code Runnable} interface.
      */
-    public FiveSecSubject(List<FiveSecObserver> observerList) {
+    public FiveSecSubject(List<Runnable> observerList) {
         this.observerList = observerList;
     }
 
     /**
      * Constructor for {@code FiveSecSubject}.
-     * @param observers any amount of {@code FiveSecObservers}.
+     * @param observers any amount of {@code Runnable}s.
      */
-    public FiveSecSubject(FiveSecObserver... observers) {
+    public FiveSecSubject(Runnable... observers) {
         this.observerList.addAll(Arrays.asList(observers));
     }
 
     /**
-     * Starts a new virtual {@code Thread} that calls the {@code onFiveSec()} methods of
+     * Starts a new virtual {@code Thread} that calls the {@code run()} methods of
      * the members of the {@code observerList} every 5000 milliseconds.
      */
     public void start() {
@@ -49,32 +47,34 @@ public class FiveSecSubject {
                 try {
                     Thread.sleep(5000);
                     notifyObservers();
-                } catch (InterruptedException _) {}
+                } catch (InterruptedException e) {
+                    e.getStackTrace();
+                }
             }
         });
     }
 
     /**
-     * Stops the regular calling of the {@code onFiveSec} methods.
+     * Stops the regular calling of the {@code run} methods.
      */
     public void stop() {
         t.interrupt();
     }
 
     /**
-     * Calls the {@code onFiveSec} methods of all members of the {@code observerList}.
+     * Calls the {@code run} methods of all members of the {@code observerList}.
      */
     private void notifyObservers() {
-        for (FiveSecObserver observer : observerList) {
-            observer.onFiveSec();
+        for (Runnable observer : observerList) {
+            observer.run();
         }
     }
 
     /**
      * Getter for the {@code observerList}.
-     * @return The {@code List} of {@code FiveSecObservers}.
+     * @return The {@code List} of {@code Runnable}s.
      */
-    public List<FiveSecObserver> getObserverList() {
+    public List<Runnable> getObserverList() {
         return observerList;
     }
 
@@ -82,23 +82,23 @@ public class FiveSecSubject {
      * Setter for the {@code observerList}.
      * @param observerList The new {@code List} of observers.
      */
-    public void setObserverList(List<FiveSecObserver> observerList) {
+    public void setObserverList(List<Runnable> observerList) {
         this.observerList = observerList;
     }
 
     /**
-     * Adds a {@code FiveSecObserver} to the {@code observerList}.
-     * @param o The {@code FiveSecObserver} to be added.
+     * Adds a {@code Runnable} to the {@code observerList}.
+     * @param o The {@code Runnable} to be added.
      */
-    public void addObserver(FiveSecObserver o) {
+    public void addObserver(Runnable o) {
         observerList.add(o);
     }
 
     /**
-     * Removes a {@code FiveSecObserver} from the {@code observerList}.
-     * @param o The {@code FiveSecObserver} to be removed.
+     * Removes a {@code Runnable} from the {@code observerList}.
+     * @param o The {@code Runnable} to be removed.
      */
-    public void removeObserver(FiveSecObserver o) {
+    public void removeObserver(Runnable o) {
         observerList.remove(o);
     }
 
