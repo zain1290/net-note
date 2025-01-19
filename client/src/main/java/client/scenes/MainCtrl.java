@@ -130,8 +130,8 @@ public class MainCtrl {
         Runnable editAction = this::showEdit;
         overview.getAccelerators().put(editKC, editAction);
 
-        // open file (Ctrl + F)
-        KeyCombination fileKC = new KeyCodeCombination(KeyCode.F, KeyCombination.CONTROL_DOWN);
+        // open file (Ctrl + O)
+        KeyCombination fileKC = new KeyCodeCombination(KeyCode.O, KeyCombination.CONTROL_DOWN);
         Runnable fileAction = () -> overviewCtrl.backend.fileBackend.addFiles();
         overview.getAccelerators().put(fileKC, fileAction);
 
@@ -140,7 +140,7 @@ public class MainCtrl {
         Runnable searchAction = () -> overviewCtrl.backend.enterSearch();
         overview.getAccelerators().put(searchKC, searchAction);
 
-        // delete note
+        // delete note (del)
         KeyCombination deleteKC = new KeyCodeCombination(KeyCode.DELETE);
         Runnable deleteAction = () -> overviewCtrl.backend.deleteNoteRoutine();
         overview.getAccelerators().put(deleteKC, deleteAction);
