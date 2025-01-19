@@ -2,141 +2,24 @@
     /* Style for the overall markdown preview */
     -fx-font-family: Cambria;
     -fx-font-size: medium;
-    -fx-background-color: #1e1f22;
-    -fx-text-fill: white;
-}
+    -fx-text-fill: black;
 
-.split-pane{
-    -fx-border-width: 0px;
-}
-
-
-#noteContent{
-    -fx-wrap-text: wrap;
-    -fx-border-width: 1px;
-}
-
-#collectionChoice{
-    -fx-border-color: white;
-    -fx-border-width: 1px;
-}
-
-
-.choice-box{
-    -fx-font-family: Cambria;
-    -fx-font-size: medium;
-    -fx-background-color: #1e1f22;
-    -fx-border-width: 0px;
-    -fx-text-fill: white;
-    -fx-mark-color: white;
-}
-
-.choice-box>.label{
-    -fx-alignment: center-right;
-}
-
-.choice-box>.open-button{
-    -fx-background-color: transparent;
-    -fx-padding: 0 0 0 0;
-}
-
-.choice-box>.open-button>.arrow{
-    -fx-background-color: white;
-    /*-fx-padding: 0 10 0 10;*/
-}
-
-.choice-box:hover, .choice-box:showing{
-    -fx-background-color: gray;
-    -fx-text-fill: white;
-    -fx-opacity: 100%;
-}
-
-
-.combo-box-base > .arrow-button{
-    -fx-background-color: transparent;
-}
-
-.combo-box-base > .arrow-button > .arrow{
-    -fx-background-color: white;
-}
-
-.combo-box > .list-cell{
-    -fx-background-color: #2b2d30;
-}
-
-.combo-box > .list-cell:hover{
-    -fx-background-color: #2e436e;
-}
-
-.combo-box > .list-cell:focused{
-    -fx-background-color: gray;
-}
-
-.cell:hover, .cell:focused {
-    -fx-background-color: #2e436e;
-}
-
-
-
-#noteMarkdown{
-    -fx-page-fill: #1e1f22;
-    -fx-border-width: 1px;
-    -fx-border-color: white;
-    -fx-font-family: Cambria;
-    -fx-font-size: 12;
-    -fx-text-fill: white;
-}
-
-
-.scroll-bar{
-    -fx-background-color: transparent;
-}
-
-.scroll-bar>*.thumb{
-    -fx-background-color: gray;
-    -fx-opacity: 30%;
-}
-
-.scroll-arrow{
-    -fx-padding: 0 0 0 0;
-    -fx-effect: innershadow(one-pass-box, #1e1f22, 10, 10, 0, 0);
-}
-
-.stack-pane{
-    -fx-background-color: transparent;
-}
-
-
-
-.table{
-    -fx-background-color: #2b2d30;
-    -fx-border-color: white;
-    -fx-border-width: 1px;
-    -fx-text-fill: white;
 }
 
 *.table-cell{
     -fx-font-family: Cambria;
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
+    -fx-background-color: white;
+    -fx-text-fill: black;
     -fx-border-color: transparent;
 }
 
 *.table-row-cell{
     -fx-font-family: Cambria;
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
+    -fx-text-fill: black;
+    -fx-background-color: white;
     -fx-border-color: transparent;
 }
 
-.text-field, .text-area{
-    -fx-border-width: 1;
-    -fx-border-color: white;
-}
-
-.button:hover, .button:focused{
-    -fx-background-color: #414245;
-}
 
 h1{
     /* Style for heading level 1 */
