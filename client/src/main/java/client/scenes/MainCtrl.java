@@ -181,6 +181,7 @@ public class MainCtrl {
         overviewCtrl.backend.searchBar.clear();
         overviewCtrl.backend.noteTableView.requestFocus();
         overviewCtrl.backend.refreshRoutine();
+        restart.run();
     }
 
     public void showAdd() {
