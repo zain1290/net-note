@@ -102,6 +102,7 @@ public class MainCtrl {
         overviewCtrl.backend.initializeChoiceBoxes();
         overviewCtrl.backend.initializeLanguageChoice();
         overviewCtrl.backend.refreshRoutine();
+        restart.run();
     }
 
     public void showAdd() {

@@ -97,6 +97,11 @@ public class NoteOverviewBackend {
         languageChoice.getItems().add("\uD83C\uDDEA\uD83C\uDDF8"); // Spanish (es)
         languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
 
+        languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+    }
+
+    public void initializeLanguageChoice(){
+
         // Set custom cell factory for language choice
         languageChoice.setCellFactory(_ -> new ListCell<>() {
             @Override
@@ -140,8 +145,6 @@ public class NoteOverviewBackend {
                 }
             }
         });
-
-        languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
     }
 
     /**
@@ -242,6 +245,9 @@ public class NoteOverviewBackend {
             if(listen) {
                 if (newValue != null && !newValue.equals(oldValue)) {
                     if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
+                        listen = false;
+                        collectionViewEdit.getSelectionModel().select(oldValue);
+                        listen = true;
                         mainCtrl.showEdit();
                     } else if (newValue.equals(mainCtrl.resources.getString("AllLabel"))) {
                         setCurrentCollectionReference(null);
@@ -433,8 +439,8 @@ public class NoteOverviewBackend {
     }
 
     // MISC GETTERS - SETTERS
-    public void setCollectionReferences(ObservableList<CollectionReference> collectionMD) {
-        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionMD);
+    public void setCollectionReferences(ObservableList<CollectionReference> collectionReferences) {
+        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionReferences);
     }
 
     public void setCurrentCollectionReference(CollectionReference currentCollectionReference) {
@@ -649,13 +655,16 @@ public class NoteOverviewBackend {
 
     public void selectLanguage(String newValue) {
         Dictionary<String, String> flagToCountry = new Hashtable<>();
-        flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
         flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
         flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
         flagToCountry.put("\uD83C\uDDEB\uD83C\uDDF7", "fr");
         flagToCountry.put("\uD83C\uDDEA\uD83C\uDDF8", "es");
         flagToCountry.put("\uD83C\uDDF8\uD83C\uDDE6", "sa");
+        var newLang = flagToCountry.get(newValue);
+        if (newLang == null) {
+            newLang = "en";
+        }
 
-        mainCtrl.config.language = flagToCountry.get(newValue);
+        mainCtrl.config.language = newLang;
     }
 }

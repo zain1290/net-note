@@ -63,10 +63,12 @@ public class CollectionController {
      */
     @PutMapping(path = {"/edit/{name}"})
     public ResponseEntity<Collection> edit(@PathVariable String name, @RequestBody String newName) {
-        if(name == null || name.isEmpty())
+        if(name == null || name.isEmpty() || newName == null || newName.isEmpty())
             return ResponseEntity.badRequest().build();
         if (!repo.existsByName(name))
             return ResponseEntity.status(410).build();
+        if(repo.existsByName(newName))
+            return ResponseEntity.status(403).build();
         Collection c = repo.findByName(name).get();
         c.setName(newName);
         c = repo.saveAndFlush(c);
