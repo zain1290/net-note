@@ -98,10 +98,7 @@ public class MainCtrl {
      */
     public void editToOverview(ObservableList<CollectionReference> collectionReferences){
         hideEdit();
-        overviewCtrl.backend.setCollectionReferences(collectionReferences);
-        overviewCtrl.backend.initializeChoiceBoxes();
-        overviewCtrl.backend.initializeLanguageChoice();
-        overviewCtrl.backend.refreshRoutine();
+        restart.run();
     }
 
     public void showAdd() {
