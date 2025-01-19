@@ -83,8 +83,8 @@ public class MainCtrl {
 
         // The idea of a pane (changed to Rectangle) overshadowing search is suggested by ChatGPT.
         overlay = new Rectangle();
-        overlay.setFill(Color.WHITE);
-        overlay.setOpacity(0.3);
+        overlay.setFill(Color.BLACK);
+        overlay.setOpacity(0.8);
         overlay.setVisible(false);
         overlay.setX(0);
         overlay.setY(0);
