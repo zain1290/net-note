@@ -12,6 +12,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
@@ -29,7 +30,7 @@ public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    private final FileCtrlBackend fileBackend = new FileCtrlBackend();
+    private final FileCtrlBackend fileBackend;
 
     private FiveSecSubject scheduler;
 
@@ -38,6 +39,7 @@ public class NoteOverviewBackend {
 
     private CollectionReference currentCollectionReference = null;
 
+    public AnchorPane root;
     public WebView noteMarkdown;
     public TextArea noteContent;
     public TextField noteName;
@@ -54,9 +56,11 @@ public class NoteOverviewBackend {
     // CONSTRUCTORS
 
     @Inject
-    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server) {
+    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server,
+                               FileCtrlBackend fileCtrlBackend) {
         this.mainCtrl = mainCtrl;
         this.server = server;
+        this.fileBackend = fileCtrlBackend;
     }
 
     // UI LOGIC
@@ -90,7 +94,7 @@ public class NoteOverviewBackend {
         scheduler.start();
     }
 
-    public void initializeChoiceBoxes(){
+    public void initializeChoiceBoxes() {
         collectionChoice.getItems().clear();
         collectionViewEdit.getItems().clear();
         languageChoice.getItems().clear();
@@ -411,6 +415,8 @@ public class NoteOverviewBackend {
     }
 
     public void addNoteRoutine(){
+        saveNoteRoutine();
+        noteMarkdown.requestFocus();
         mainCtrl.showAdd();
     }
 

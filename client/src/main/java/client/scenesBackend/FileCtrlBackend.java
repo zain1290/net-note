@@ -1,6 +1,8 @@
 package client.scenesBackend;
 
+import client.scenes.MainCtrl;
 import client.utils.FileSelector;
+import com.google.inject.Inject;
 import commons.FileEntity;
 
 import commons.Note;
@@ -21,8 +23,11 @@ public class FileCtrlBackend {
 
     private Note note;
 
-    public FileCtrlBackend() {
+    private MainCtrl mainCtrl;
 
+    @Inject
+    public FileCtrlBackend(MainCtrl mainCtrl){
+        this.mainCtrl = mainCtrl;
     }
 
     //Upload File
@@ -95,7 +100,10 @@ public class FileCtrlBackend {
      * Add files of a specific Note to the server
      */
     public void addFiles(){
+        mainCtrl.overviewCtrl.backend.noteMarkdown.requestFocus();
+        mainCtrl.overlay.setVisible(true);
         List<File> files = FileSelector.selectFiles(new Stage());
+        mainCtrl.overlay.setVisible(false);
         if (files != null) {
             if(note == null){
                 System.err.println("Note not set");

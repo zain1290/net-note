@@ -73,7 +73,9 @@ public class Main extends Application {
 		var add = FXML.load(AddNoteCtrl.class, language, "client", "scenes", "AddNote.fxml");
 		var editCollection = FXML.load(EditCollectionCtrl.class, language, "client", "scenes", "EditCollection.fxml");
 
-		mainCtrl.initialize(stage, overview, add, editCollection);
+		Stage extraStage = new Stage();
+
+		mainCtrl.initialize(stage, extraStage, overview, add, editCollection);
 	}
 
 	/**
