@@ -104,8 +104,15 @@ public class NoteOverviewBackend {
         languageChoice.getItems().clear();
 
         ObservableList<String> result = getListNamesCollections();
-        collectionViewEdit.getItems().setAll(result);
-        collectionChoice.getItems().setAll(result);
+        for(String name : result){
+            CollectionReference reference = findByLocalName(name);
+            if(reference == null)
+                continue;
+            if(!server.isServerAvailable(reference.getServerAddress()+reference.getServerName()))
+                continue;
+            collectionViewEdit.getItems().add(name);
+            collectionChoice.getItems().add(name);
+        }
 
         collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
         collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
