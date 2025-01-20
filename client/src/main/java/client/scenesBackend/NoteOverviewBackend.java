@@ -20,12 +20,10 @@ import javafx.util.Pair;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
-import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 
-@Service
 public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;

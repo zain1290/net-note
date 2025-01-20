@@ -1,7 +1,6 @@
 package client.utils;
 
 import org.springframework.http.HttpStatusCode;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -15,7 +14,6 @@ import java.util.function.Predicate;
 /// HTTP 410 - Gone - used if a requested resource is not accessible anymore (most likely, gone). Perhaps, it should be purged from client as well
 /// HTTP 500 - Internal Server Error - most likely means the violation of database constraints. Also used for situations where an error wasn't expected at all.
 /// Corresponding predicates and Error Handlers are provided.
-@Controller
 public class StatusHandler {
     Predicate<HttpStatusCode> isBad(){
         return httpStatusCode -> httpStatusCode.value()==400;
