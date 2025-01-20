@@ -21,7 +21,6 @@ import commons.Note;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 
@@ -32,6 +31,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     public final NoteOverviewBackend backend;
 
+    @FXML
+    public AnchorPane root;
     @FXML
     private WebView noteMarkdown;
     @FXML
@@ -67,6 +68,7 @@ public class NoteOverviewCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        backend.root = root;
         backend.noteMarkdown = noteMarkdown;
         backend.noteContent = noteContent;
         backend.noteName = noteName;

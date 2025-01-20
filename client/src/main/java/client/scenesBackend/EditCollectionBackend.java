@@ -41,6 +41,7 @@ public class EditCollectionBackend {
     // UI LOGIC
 
     public void setup(){
+        collectionTable .requestFocus();
         nameCol.setCellValueFactory(n -> new SimpleStringProperty(n.getValue().getLocalName()));
         refreshRoutine();
     }
@@ -140,15 +141,18 @@ public class EditCollectionBackend {
     }
 
     public void okRoutine() {
-        if(warningExit()){
-            Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
-                    mainCtrl.resources.getString("CloseCollectionsAlert"));
-            alert.showAndWait();
-            if(alert.getResult()==ButtonType.OK)
+        if(!exitButton.isDisabled()){
+            if(warningExit()){
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                        mainCtrl.resources.getString("CloseCollectionsAlert"));
+                alert.showAndWait();
+                if(alert.getResult()==ButtonType.OK)
+                    mainCtrl.editToOverview(getCollections());
+            }
+            else
                 mainCtrl.editToOverview(getCollections());
         }
-        else
-            mainCtrl.editToOverview(getCollections());
+
     }
 
     // GETTERS - SETTERS
