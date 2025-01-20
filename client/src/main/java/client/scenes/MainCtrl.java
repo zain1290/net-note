@@ -224,12 +224,14 @@ public class MainCtrl {
         overlay.setVisible(false);
     }
 
-    public void hideAdd(){
+    public void hideAdd(int i){
         secondaryStage.hide();
         secondaryStage.close();
         overlay.setVisible(false);
         overviewCtrl.refresh();
         showOverview();
+        if(i==0)
+            Platform.runLater(() -> overviewCtrl.backend.runMarker(resources.getString("AddNoteMarker")));
     }
 
     /**

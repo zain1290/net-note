@@ -64,6 +64,8 @@ public class NoteOverviewCtrl implements Initializable {
     private Button addNoteButton;
     @FXML
     private Button addFileButton;
+    @FXML
+    private Label marker;
 
     @Inject
     public NoteOverviewCtrl(NoteOverviewBackend backend){this.backend = backend;}
@@ -86,6 +88,7 @@ public class NoteOverviewCtrl implements Initializable {
         backend.deleteButton = deleteButton;
         backend.addNoteButton = addNoteButton;
         backend.addFileButton = addFileButton;
+        backend.marker = marker;
 
     }
 

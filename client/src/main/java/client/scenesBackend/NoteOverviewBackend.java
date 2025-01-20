@@ -6,16 +6,25 @@ import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.CollectionReference;
 import commons.Note;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
+import javafx.util.Duration;
 import javafx.util.Pair;
 import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
@@ -23,6 +32,7 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
+import java.util.List;
 
 public class NoteOverviewBackend {
 
@@ -53,6 +63,7 @@ public class NoteOverviewBackend {
     public Button deleteButton;
     public Button addNoteButton; // never used, inserted for completeness
     public Button addFileButton;
+    public Label marker;
 
     private boolean listen = true;
 
@@ -81,6 +92,7 @@ public class NoteOverviewBackend {
         initializeLanguageChoice();
         languageFunctionality();
         initializeAutosaveFunctionality();
+        setMarker();
     }
 
     private void initializeAutosaveFunctionality() {
@@ -108,8 +120,12 @@ public class NoteOverviewBackend {
             CollectionReference reference = findByLocalName(name);
             if(reference == null)
                 continue;
-            if(!server.isServerAvailable(reference.getServerAddress()+reference.getServerName()))
+            System.out.println(reference.getServerAddress()+reference.getServerName() + " " + server.isServerAvailable(reference.getServerAddress()+reference.getServerName()));
+            if(!server.isServerAvailable(reference.getServerAddress()+reference.getServerName())){
+                runMarkerCollectionsUnavailable();
                 continue;
+            }
+
             collectionViewEdit.getItems().add(name);
             collectionChoice.getItems().add(name);
         }
@@ -360,10 +376,18 @@ public class NoteOverviewBackend {
     }
 
     public void deleteNoteRoutine(){
-        fileBackend.setNote(getCurrentNote());
-        fileBackend.deleteFilesByNoteId();
-        deleteNote();
-        refreshRoutine();
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                mainCtrl.resources.getString("DeleteNoteConfirmation"));
+        alert.initModality(Modality.WINDOW_MODAL);
+        alert.showAndWait();
+        if(alert.getResult()==ButtonType.OK){
+            fileBackend.setNote(getCurrentNote());
+            fileBackend.deleteFilesByNoteId();
+            deleteNote();
+            refreshRoutine();
+            Platform.runLater(() -> runMarker(mainCtrl.resources.getString("DeleteNoteMarker")));
+        }
+
     }
 
     /**
@@ -570,8 +594,10 @@ public class NoteOverviewBackend {
      * Deletes the current Note.
      */
     public void deleteNote() {
-        if(currentNote!=null)
+        if(currentNote!=null){
             server.deleteNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+            currentNote = null;
+        }
         else{
 
         }
@@ -590,6 +616,7 @@ public class NoteOverviewBackend {
         Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
         currentNote = pair.getKey();
         refreshRoutine();
+        runMarker(mainCtrl.resources.getString("ChangedNoteCollectionMarker"));
         return pair.getValue();
     }
 
@@ -694,5 +721,29 @@ public class NoteOverviewBackend {
         }
 
         mainCtrl.config.language = newLang;
+    }
+
+    public void setMarker(){
+        marker.setText("");
+        marker.setAlignment(Pos.BASELINE_CENTER);
+    }
+
+    /**
+     * Puts a given message to the marker for one second.
+     * @param s given message
+     */
+    public void runMarker(String s){
+        marker.setText(s);
+        Timeline hideTimeline = new Timeline(
+                new KeyFrame(Duration.millis(2000), event -> marker.setText(""))
+        );
+        hideTimeline.play();
+    }
+
+    public void runMarkerCollectionsUnavailable(){
+        Timeline showTimeline = new Timeline(
+                new KeyFrame(Duration.millis(2000), _ -> marker.setText(mainCtrl.resources.getString("CollectionUnavailableMarker")))
+        );
+        showTimeline.play();
     }
 }

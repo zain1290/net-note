@@ -24,7 +24,7 @@ public class StatusHandler {
     }
 
     Predicate<HttpStatusCode> noConnection(){
-        return httpStatusCode -> httpStatusCode.value()==404;
+        return httpStatusCode -> httpStatusCode.value()==404 || httpStatusCode.value()==503;
     }
 
     Predicate<HttpStatusCode> violatesConstraints(){

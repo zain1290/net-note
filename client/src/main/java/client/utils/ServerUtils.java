@@ -23,6 +23,7 @@ import javafx.util.Pair;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
@@ -206,7 +207,9 @@ public class ServerUtils {
             client.get()
                     .uri(server + "api/notes/")
                     .accept(MediaType.APPLICATION_JSON)
-                    .retrieve();
+                    .retrieve()
+                    .onStatus(statusHandler.noConnection(),
+                            statusHandler.failedConnection());
         } catch (Exception e) {
             return false;
         }
@@ -242,6 +245,9 @@ public class ServerUtils {
                 notes.addAll(temp);
             } catch (ResourceAccessException e) {
                 // most probably our server connection broke down
+            }
+            catch (HttpServerErrorException e){
+                // also probably not accessible
             }
         }
         return notes;
