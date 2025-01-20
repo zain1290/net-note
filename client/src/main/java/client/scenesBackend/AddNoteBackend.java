@@ -38,7 +38,7 @@ public class AddNoteBackend {
 
     public void cancelRoutine() {
         clearFields();
-        mainCtrl.showOverview();
+        mainCtrl.hideAdd();
     }
 
     private void clearFields() {
@@ -57,7 +57,7 @@ public class AddNoteBackend {
         }
 
         clearFields();
-        mainCtrl.showOverview();
+        mainCtrl.hideAdd();
     }
 
     public void keyPressedRoutine(KeyEvent e) {

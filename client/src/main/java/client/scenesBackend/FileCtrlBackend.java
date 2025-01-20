@@ -1,9 +1,13 @@
 package client.scenesBackend;
 
+import client.scenes.MainCtrl;
 import client.utils.FileSelector;
+import com.google.inject.Inject;
 import commons.FileEntity;
 
 import commons.Note;
+import javafx.application.Platform;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
@@ -21,8 +25,11 @@ public class FileCtrlBackend {
 
     private Note note;
 
-    public FileCtrlBackend() {
+    private MainCtrl mainCtrl;
 
+    @Inject
+    public FileCtrlBackend(MainCtrl mainCtrl){
+        this.mainCtrl = mainCtrl;
     }
 
     //Upload File
@@ -95,7 +102,20 @@ public class FileCtrlBackend {
      * Add files of a specific Note to the server
      */
     public void addFiles(){
-        List<File> files = FileSelector.selectFiles(new Stage());
+        Platform.runLater(() -> {
+            mainCtrl.overviewCtrl.backend.searchBar.clear();
+            mainCtrl.overlay.setVisible(true);
+        });
+        Platform.runLater(() -> mainCtrl.disableShortcuts());
+
+        Stage fileStage = new Stage();
+        fileStage.initModality(Modality.APPLICATION_MODAL);
+        List<File> files = FileSelector.selectFiles(fileStage);
+        Platform.runLater(() -> mainCtrl.overlay.setVisible(false));
+        Platform.runLater(() -> mainCtrl.enableShortcuts());
+
+        mainCtrl.overviewCtrl.backend.noteTableView.requestFocus();
+
         if (files != null) {
             if(note == null){
                 System.err.println("Note not set");

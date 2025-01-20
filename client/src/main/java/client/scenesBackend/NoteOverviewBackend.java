@@ -1,6 +1,7 @@
 package client.scenesBackend;
 
 import client.scenes.MainCtrl;
+import client.subject.FiveSecSubject;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.CollectionReference;
@@ -11,6 +12,7 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
@@ -28,13 +30,16 @@ public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    private final FileCtrlBackend fileBackend = new FileCtrlBackend();
+    public final FileCtrlBackend fileBackend;
+
+    private FiveSecSubject scheduler;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
 
     private CollectionReference currentCollectionReference = null;
 
+    public AnchorPane root;
     public WebView noteMarkdown;
     public TextArea noteContent;
     public TextField noteName;
@@ -51,9 +56,11 @@ public class NoteOverviewBackend {
     // CONSTRUCTORS
 
     @Inject
-    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server) {
+    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server,
+                               FileCtrlBackend fileCtrlBackend) {
         this.mainCtrl = mainCtrl;
         this.server = server;
+        this.fileBackend = fileCtrlBackend;
     }
 
     // UI LOGIC
@@ -61,6 +68,7 @@ public class NoteOverviewBackend {
     public void setup(){
         nameCol.setCellValueFactory(this::namingNotes);
 
+        noteMarkdown.setFocusTraversable(false);
         initializeChoiceBoxes();
         editNoteFunctionality();
         searchBarFunctionality();
@@ -69,9 +77,25 @@ public class NoteOverviewBackend {
         viewEditCollectionFunctionality();
         initializeLanguageChoice();
         languageFunctionality();
+        initializeAutosaveFunctionality();
     }
 
-    public void initializeChoiceBoxes(){
+    private void initializeAutosaveFunctionality() {
+        scheduler = new FiveSecSubject(() -> {
+            try{
+                saveNote();
+            }
+            catch (ResponseStatusException e) {
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText(e.getReason());
+                alert.showAndWait();
+            }
+        });
+        scheduler.start();
+    }
+
+    public void initializeChoiceBoxes() {
         collectionChoice.getItems().clear();
         collectionViewEdit.getItems().clear();
         languageChoice.getItems().clear();
@@ -83,15 +107,18 @@ public class NoteOverviewBackend {
         collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
         collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
         collectionViewEdit.getSelectionModel().select(mainCtrl.resources.getString("AllLabel"));
-    }
 
-    public void initializeLanguageChoice(){
         languageChoice.getItems().add("\uD83C\uDDFA\uD83C\uDDF8"); // English (us)
         languageChoice.getItems().add("\uD83C\uDDF3\uD83C\uDDF1"); // Dutch (nl)
         languageChoice.getItems().add("\uD83C\uDDE9\uD83C\uDDEA"); // German (de)
         languageChoice.getItems().add("\uD83C\uDDEB\uD83C\uDDF7"); // French (fr)
         languageChoice.getItems().add("\uD83C\uDDEA\uD83C\uDDF8"); // Spanish (es)
         languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
+
+        languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+    }
+
+    public void initializeLanguageChoice(){
 
         // Set custom cell factory for language choice
         languageChoice.setCellFactory(_ -> new ListCell<>() {
@@ -136,8 +163,6 @@ public class NoteOverviewBackend {
                 }
             }
         });
-
-        languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
     }
 
     /**
@@ -238,6 +263,9 @@ public class NoteOverviewBackend {
             if(listen) {
                 if (newValue != null && !newValue.equals(oldValue)) {
                     if (newValue.equals(mainCtrl.resources.getString("EditCollectionsLabel"))) {
+                        listen = false;
+                        collectionViewEdit.getSelectionModel().select(oldValue);
+                        listen = true;
                         mainCtrl.showEdit();
                     } else if (newValue.equals(mainCtrl.resources.getString("AllLabel"))) {
                         setCurrentCollectionReference(null);
@@ -264,6 +292,49 @@ public class NoteOverviewBackend {
             }
         });
     }
+
+    //// HOTKEYS ACTION METHODS
+
+    public void openLanguages() {
+        collectionChoice.hide();
+        collectionViewEdit.hide();
+
+        languageChoice.requestFocus();
+        languageChoice.show();
+    }
+
+    public void selectLanguageByKey(int select){
+        if(languageChoice.isFocused() && select<=languageChoice.getItems().size()) {
+            languageChoice.getSelectionModel().select(select - 1);
+        }
+    }
+
+    public void openView(){
+        collectionChoice.hide();
+        languageChoice.hide();
+
+        collectionViewEdit.requestFocus();
+        collectionViewEdit.show();
+    }
+
+    public void openChoice(){
+        collectionViewEdit.hide();
+        languageChoice.hide();
+
+        collectionChoice.requestFocus();
+        collectionChoice.show();
+    }
+
+    public void enterSearch(){
+        collectionChoice.hide();
+        collectionViewEdit.hide();
+        languageChoice.hide();
+
+        saveNoteRoutine();
+        refreshRoutine();
+        searchBar.requestFocus();
+    }
+
 
     /**
      * Converts the string from Markdown to HTML.
@@ -388,6 +459,7 @@ public class NoteOverviewBackend {
     }
 
     public void addNoteRoutine(){
+        saveNoteRoutine();
         mainCtrl.showAdd();
     }
 
@@ -427,8 +499,8 @@ public class NoteOverviewBackend {
     }
 
     // MISC GETTERS - SETTERS
-    public void setCollectionReferences(ObservableList<CollectionReference> collectionMD) {
-        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionMD);
+    public void setCollectionReferences(ObservableList<CollectionReference> collectionReferences) {
+        mainCtrl.config.collectionReferences = FXCollections.observableArrayList(collectionReferences);
     }
 
     public void setCurrentCollectionReference(CollectionReference currentCollectionReference) {
@@ -515,7 +587,7 @@ public class NoteOverviewBackend {
         return pair.getValue();
     }
 
-    public void saveNote(){
+    public void saveNote() {
         try {
             currentNote = server.saveNote(currentNote, currentNote.getHost());
             titleError.setText("");
@@ -643,13 +715,16 @@ public class NoteOverviewBackend {
 
     public void selectLanguage(String newValue) {
         Dictionary<String, String> flagToCountry = new Hashtable<>();
-        flagToCountry.put("\uD83C\uDDFA\uD83C\uDDF8", "en");
         flagToCountry.put("\uD83C\uDDF3\uD83C\uDDF1", "nl");
         flagToCountry.put("\uD83C\uDDE9\uD83C\uDDEA", "de");
         flagToCountry.put("\uD83C\uDDEB\uD83C\uDDF7", "fr");
         flagToCountry.put("\uD83C\uDDEA\uD83C\uDDF8", "es");
         flagToCountry.put("\uD83C\uDDF8\uD83C\uDDE6", "sa");
+        var newLang = flagToCountry.get(newValue);
+        if (newLang == null) {
+            newLang = "en";
+        }
 
-        mainCtrl.config.language = flagToCountry.get(newValue);
+        mainCtrl.config.language = newLang;
     }
 }

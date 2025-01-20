@@ -16,10 +16,7 @@
 package client;
 
 import client.languages.*;
-import client.scenes.AddNoteCtrl;
-import client.scenes.EditCollectionCtrl;
-import client.scenes.MainCtrl;
-import client.scenes.NoteOverviewCtrl;
+import client.scenes.*;
 import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import javafx.application.Application;
@@ -73,7 +70,9 @@ public class Main extends Application {
 		var add = FXML.load(AddNoteCtrl.class, language, "client", "scenes", "AddNote.fxml");
 		var editCollection = FXML.load(EditCollectionCtrl.class, language, "client", "scenes", "EditCollection.fxml");
 
-		mainCtrl.initialize(stage, overview, add, editCollection);
+		Stage extraStage = new Stage();
+
+		mainCtrl.initialize(stage, extraStage, overview, add, editCollection);
 	}
 
 	/**
