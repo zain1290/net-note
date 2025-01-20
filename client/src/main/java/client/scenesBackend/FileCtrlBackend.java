@@ -102,6 +102,7 @@ public class FileCtrlBackend {
      * Add files of a specific Note to the server
      */
     public void addFiles(){
+
         Platform.runLater(() -> {
             mainCtrl.overviewCtrl.backend.searchBar.clear();
             mainCtrl.overlay.setVisible(true);

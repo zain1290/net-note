@@ -50,6 +50,11 @@ public class NoteOverviewBackend {
     public ComboBox<String> languageChoice;
     public ChoiceBox<String> collectionViewEdit;
     public Text titleError;
+    public Button saveButton;
+    public Button refreshButton; // never used, inserted for completeness
+    public Button deleteButton;
+    public Button addNoteButton; // never used, inserted for completeness
+    public Button addFileButton;
 
     private boolean listen = true;
 
@@ -227,7 +232,7 @@ public class NoteOverviewBackend {
     public void setCollectionChoiceFunctionality(){
         //Add listener to the ChoiceBox of the currentNote's collection, so if the user changes it, it gets updated.
         collectionChoice.getSelectionModel().selectedItemProperty().addListener((_, oldCell, newCell) -> {
-            if(listen) {
+            if(listen && !collectionChoice.isDisabled()) {
                 if (oldCell != null && newCell != null) {
                     int code = changeCollectionOfNote(newCell);
                     if (code == 404) {
@@ -361,27 +366,52 @@ public class NoteOverviewBackend {
      */
     public void refreshRoutine(){
         listen = false;
-
-        if(refresh()){
-            initializeChoiceBoxes();
-        }
+        refresh();
+        initializeChoiceBoxes();
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
-        collectionChoice.getSelectionModel().select(
-                findByName(getCurrentNote().getHost(),
-                        getCurrentNote().getCollectionName()).getLocalName());
+        if(currentNote != null){
+            collectionChoice.setDisable(false);
+            collectionChoice.getSelectionModel().select(
+                    findByName(getCurrentNote().getHost(),
+                            getCurrentNote().getCollectionName()).getLocalName());
+        }
+        else
+            collectionChoice.setDisable(true);
 
-        noteContent.setText(getCurrentNote().getContent());
+        if(currentNote!=null){
+            noteContent.setText(getCurrentNote().getContent());
+            noteContent.setDisable(false);
+        }
+        else
+            noteContent.setDisable(true);
 
         if(titleError.getText().isEmpty()) {
-            noteName.setText(getCurrentNote().getName());
+            if(currentNote != null){
+                noteName.setDisable(false);
+                noteName.setText(getCurrentNote().getName());
+            }
+            else
+                noteName.setDisable(true);
+        }
+
+        if(currentNote!=null){
+            saveButton.setDisable(false);
+            deleteButton.setDisable(false);
+            addFileButton.setDisable(false);
+        }
+        else{
+            saveButton.setDisable(true);
+            deleteButton.setDisable(true);
+            addFileButton.setDisable(true);
         }
 
         availableNotes = searchFilterList(searchBar.getText());
         noteTableView.setItems(FXCollections.observableArrayList(availableNotes));
         noteTableView.refresh();
 
-        noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
+        if(currentNote != null)
+            noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
 
         if(mainCtrl.resources != null){
             languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
@@ -392,56 +422,23 @@ public class NoteOverviewBackend {
 
     /**
      * refresh from Note server
-     * @return if the default collection was created (used for notifying the user)
      */
-    public boolean refresh() {
+    public void refresh() {
         if(currentNote == null || findByName(currentNote.getHost(), currentNote.getCollectionName()) == null){
             currentCollectionReference = null;
             currentNote = null;
         }
-        boolean result = false;
-
         if(currentCollectionReference == null) {
             availableNotes = server.getAllNotes(mainCtrl.config.collectionReferences);
         }
         else {
             availableNotes = server.getNotesCollection(currentCollectionReference);
         }
-
-        if(mainCtrl.config.collectionReferences.isEmpty()){
-            noDefaultCollection();
-            result = true;
-        }
-
-        if (availableNotes == null || availableNotes.isEmpty()) {
-            try {
-                if(currentCollectionReference == null){
-                    server.addNote(new Note("Untitled Note"), mainCtrl.config.collectionReferences.getFirst());
-                }
-                else
-                    server.addNote(new Note("Untitled Note"), currentCollectionReference);
-            }
-            // Since we deal with an empty collection, I believe this block will never be used.
-            // This should be (re)moved because it's frontend inside a logic class.
-            catch (ResponseStatusException e) {
-                var alert = new Alert(Alert.AlertType.ERROR);
-                alert.initModality(Modality.APPLICATION_MODAL);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
-                return result;
-            }
-            if(currentCollectionReference == null){
-                availableNotes = server.getAllNotes(mainCtrl.config.collectionReferences);
-            }
-            else{
-                availableNotes = server.getNotesCollection(currentCollectionReference);
-            }
-        }
         if(currentNote == null || !availableNotes.contains(currentNote)) {
-            currentNote = availableNotes.getFirst();
+            if(!availableNotes.isEmpty())
+                currentNote = availableNotes.getFirst();
         }
 
-        return result;
     }
 
     public void saveNoteRoutine(){
@@ -568,7 +565,11 @@ public class NoteOverviewBackend {
      * Deletes the current Note.
      */
     public void deleteNote() {
-        server.deleteNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        if(currentNote!=null)
+            server.deleteNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+        else{
+
+        }
     }
 
     // TODO why does it return int when it says it returns bool
@@ -589,8 +590,13 @@ public class NoteOverviewBackend {
 
     public void saveNote() {
         try {
-            currentNote = server.saveNote(currentNote, currentNote.getHost());
-            titleError.setText("");
+            if(currentNote != null){
+                currentNote = server.saveNote(currentNote, currentNote.getHost());
+                titleError.setText("");
+            }
+            else{
+
+            }
         }
         catch (Exception e) {
             try {
@@ -635,29 +641,6 @@ public class NoteOverviewBackend {
         }
     }
 
-    // CREATE UNTIL SUCCESSFUL
-
-    /**
-     * Tries to create a default collection under different names,
-     * until it succeeds.
-     */
-    private void tryDefaultCollectionUntilSuccess() {
-        int iterator = 1;
-        while(true){
-            // TODO what if the "main" host is not localhost:8080 anymore?
-            CollectionReference newCollection = new CollectionReference("Default Collection",
-                    "http://localhost:8080/", "default-"+iterator);
-            try{
-                server.addCollection(newCollection);
-                mainCtrl.config.collectionReferences.addFirst(newCollection);
-                break;
-            }
-            catch (ResponseStatusException e){
-                iterator++;
-            }
-        }
-    }
-
     // MISC
 
     /**
@@ -691,26 +674,6 @@ public class NoteOverviewBackend {
     public ObservableList<String> getListNamesCollections(){
         return FXCollections.observableArrayList(
                 mainCtrl.config.collectionReferences.stream().map(CollectionReference::getLocalName).toList());
-    }
-
-    /**
-     * Creates a default collection if no collection is available, and notifies the user.
-     */
-    private void noDefaultCollection() {
-        // TODO what if the "main" host is not localhost:8080 anymore?
-        CollectionReference newCollection = new CollectionReference("Default Collection", "http://localhost:8080/",
-                "default");
-        if(findByLocalName("Default Collection")==null){
-            try{
-                server.addCollection(newCollection);
-                mainCtrl.config.collectionReferences.addFirst(newCollection);
-            }
-            catch (ResponseStatusException e){
-                tryDefaultCollectionUntilSuccess();
-            }
-        }
-        else
-            tryDefaultCollectionUntilSuccess();
     }
 
     public void selectLanguage(String newValue) {
