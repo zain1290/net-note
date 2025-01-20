@@ -35,7 +35,6 @@ public class NoteOverviewBackend {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
-    public final FileCtrlBackend fileBackend;
 
     private FiveSecSubject scheduler;
 

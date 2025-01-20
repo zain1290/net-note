@@ -9,7 +9,7 @@ class NoteOverviewCtrlTest {
     @Test
     public void parseStringWithNoModifiers() {
         String noModifier = "text";
-        var backend = new NoteOverviewBackend(null, null, null);
+        var backend = new NoteOverviewBackend(null, null);
         assertEquals("<p>text</p>\n",
                 backend.parseString(noModifier));
     }
@@ -17,7 +17,7 @@ class NoteOverviewCtrlTest {
     @Test
     public void parseStringWithBoldText() {
         String boldText = "**bold**";
-        var backend = new NoteOverviewBackend(null, null, null);
+        var backend = new NoteOverviewBackend(null, null);
         assertEquals("<p><strong>bold</strong></p>\n",
                 backend.parseString(boldText));
     }
@@ -25,7 +25,7 @@ class NoteOverviewCtrlTest {
     @Test
     public void parseStringWithItalicText() {
         String italicText = "*italic*";
-        var backend = new NoteOverviewBackend(null, null, null);
+        var backend = new NoteOverviewBackend(null, null);
         assertEquals("<p><em>italic</em></p>\n",
                 backend.parseString(italicText));
     }
@@ -33,14 +33,14 @@ class NoteOverviewCtrlTest {
     @Test
     public void parseStringWithEmptyString() {
         String emptyString = "";
-        var backend = new NoteOverviewBackend(null, null, null);
+        var backend = new NoteOverviewBackend(null, null);
         assertEquals("", backend.parseString(emptyString));
     }
 
     @Test
     public void parseStringWithNull() {
         String nullString = null;
-        var backend = new NoteOverviewBackend(null, null, null);
+        var backend = new NoteOverviewBackend(null, null);
         assertThrows(NullPointerException.class,
                 () -> backend.parseString(nullString));
     }
@@ -48,7 +48,7 @@ class NoteOverviewCtrlTest {
     @Test
     void parseStringWithItalicAndBoldText() {
         String italicAndBoldText = "***italic and bold***";
-        var backend = new NoteOverviewBackend(null, null, null);
+        var backend = new NoteOverviewBackend(null, null);
         assertEquals("<p><em><strong>italic and bold</strong></em></p>\n",
                 backend.parseString(italicAndBoldText));
     }

@@ -132,7 +132,7 @@ public class MainCtrl {
 
         // open file (Ctrl + O)
         KeyCombination fileKC = new KeyCodeCombination(KeyCode.O, KeyCombination.CONTROL_DOWN);
-        Runnable fileAction = () -> overviewCtrl.backend.fileBackend.addFiles();
+        Runnable fileAction = () -> overviewCtrl.backend.addFilesRoutine();
         overview.getAccelerators().put(fileKC, fileAction);
 
         // go to search
