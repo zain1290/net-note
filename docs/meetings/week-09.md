@@ -24,6 +24,8 @@ Agenda Items :
 
 - Talking points (discussion)
   - Deadline extended to sunday, do we keep our deadline at friday (1 min)
+  - From the previous meeting: does final line count consider deleted code? (1 min)
+  - Does everyone have 100 lines in the client and server? (1 min)
   - What do we still want/need to do (keep rubrics in mind) (15 min)
 
 - Question round: Does anyone have anything to add before the meeting closes? (2 min )
