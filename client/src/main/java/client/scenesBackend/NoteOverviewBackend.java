@@ -161,7 +161,10 @@ public class NoteOverviewBackend {
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((_, _, newValue) -> {
             if(listen){
-                noteMarkdown.getEngine().loadContent(parseString(newValue), "text/html");
+                String updatedContent = newValue.replaceAll("!\\[([^\\]]*)\\]\\(([^)]+)\\)", "![$1]("
+                        + findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress()
+                        + "api/files/get/" + Long.toString(currentNote.getId()) + "/$2)");
+                noteMarkdown.getEngine().loadContent(parseString(updatedContent), "text/html");
                 changeCurrentNoteContent(newValue);
             }
         });
