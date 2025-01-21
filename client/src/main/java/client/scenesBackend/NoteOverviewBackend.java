@@ -228,6 +228,7 @@ public class NoteOverviewBackend {
                         collectionChoice.getSelectionModel().select(
                                 findByName(getCurrentNote().getHost(),
                                         getCurrentNote().getCollectionName()).getLocalName());
+                        initializeRefreshFiles();
                         listen = true;
                     }
                 }
@@ -401,8 +402,6 @@ public class NoteOverviewBackend {
             languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
         }
 
-        initializeRefreshFiles();
-
         listen = true;
     }
 
@@ -456,7 +455,7 @@ public class NoteOverviewBackend {
         if(currentNote == null || !availableNotes.contains(currentNote)) {
             currentNote = availableNotes.getFirst();
         }
-
+        initializeRefreshFiles();
         return result;
     }
 
