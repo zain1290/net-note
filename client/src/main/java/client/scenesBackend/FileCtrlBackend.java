@@ -52,7 +52,7 @@ public class FileCtrlBackend {
                 System.out.println("Error uploading file: " + response.getStatusCode());
             }
         } catch (Exception e) {
-            if(mainCtrl.overviewCtrl.backend.connectionError(e)){
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
                 mainCtrl.overviewCtrl.backend.setCurrentNote(null);
                 mainCtrl.overviewCtrl.backend.refreshRoutine();
             }
@@ -78,7 +78,7 @@ public class FileCtrlBackend {
                 System.out.println("Error deleting file: " + response.getStatusCode());
             }
         } catch (Exception e) {
-            if(mainCtrl.overviewCtrl.backend.connectionError(e)){
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
                 mainCtrl.overviewCtrl.backend.setCurrentNote(null);
                 mainCtrl.overviewCtrl.backend.refreshRoutine();
             }
@@ -101,7 +101,7 @@ public class FileCtrlBackend {
                 return null;
             }
         } catch (Exception e) {
-            if(mainCtrl.overviewCtrl.backend.connectionError(e)){
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
                 mainCtrl.overviewCtrl.backend.setCurrentNote(null);
                 mainCtrl.overviewCtrl.backend.refreshRoutine();
             }
@@ -162,7 +162,7 @@ public class FileCtrlBackend {
                 System.out.println("Error deleting files: " + response.getStatusCode());
             }
         } catch (Exception e) {
-            if(mainCtrl.overviewCtrl.backend.connectionError(e)){
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
                 mainCtrl.overviewCtrl.backend.setCurrentNote(null);
                 mainCtrl.overviewCtrl.backend.refreshRoutine();
             }

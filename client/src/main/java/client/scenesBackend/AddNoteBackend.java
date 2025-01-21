@@ -55,7 +55,7 @@ public class AddNoteBackend {
             alert.showAndWait();
             return;
         } catch (Exception e) {
-            if(mainCtrl.overviewCtrl.backend.connectionError(e)){
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
                 clearFields();
                 mainCtrl.hideAdd(0);
             }

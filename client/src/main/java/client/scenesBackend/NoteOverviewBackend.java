@@ -107,7 +107,7 @@ public class NoteOverviewBackend {
                 alert.showAndWait();
             }
             catch(Exception e){
-                if(connectionError(e)){
+                if(connectionError(e, "")){
                     currentNote = null;
                     refreshRoutine();
                 }
@@ -281,7 +281,7 @@ public class NoteOverviewBackend {
                             listen = true;
                         }
                         catch(Exception e){
-                            if(connectionError(e)){
+                            if(connectionError(e, "")){
                                 currentNote = null;
                                 refreshRoutine();
                             }
@@ -346,7 +346,7 @@ public class NoteOverviewBackend {
                         try{
                             selectCollection(oldValue, newValue);
                         } catch (Exception e) {
-                            if(connectionError(e)){
+                            if(connectionError(e, "")){
                                 currentNote = null;
                                 refreshRoutine();
                             }
@@ -441,7 +441,7 @@ public class NoteOverviewBackend {
                 refreshRoutine();
                 Platform.runLater(() -> runMarker(mainCtrl.resources.getString("DeleteNoteMarker")));
             } catch (Exception e) {
-                if(connectionError(e)){
+                if(connectionError(e, "")){
                     currentNote = null;
                     refreshRoutine();
                 }
@@ -543,7 +543,7 @@ public class NoteOverviewBackend {
             return;
         }
         catch(Exception e){
-            if (connectionError(e)){
+            if (connectionError(e, "")){
                 currentNote = null;
                 refreshRoutine();
             }
@@ -683,7 +683,7 @@ public class NoteOverviewBackend {
             runMarker(mainCtrl.resources.getString("ChangedNoteCollectionMarker"));
             return pair.getValue();
         } catch (Exception e) {
-            if(connectionError(e)){
+            if(connectionError(e, "")){
                 currentNote = null;
                 refreshRoutine();
             }
@@ -824,17 +824,19 @@ public class NoteOverviewBackend {
     /**
      * Checks if an exception is due to the connection issues.
      * @param e exception thrown
+     * @param flag (for now there's only the flag for disabling error, making the method purely informative)
      * @return true if connection problem, false otherwise
      */
-    public boolean connectionError(Exception e){
+    public boolean connectionError(Exception e, String flag){
         System.out.println(e);
         if(e instanceof RuntimeException && e.getMessage().contains("ConnectionException")){
-            Platform.runLater(() -> {
-                var alert = new Alert(Alert.AlertType.ERROR);
-                alert.initModality(Modality.APPLICATION_MODAL);
-                alert.setContentText(mainCtrl.resources.getString("ConnectionError"));
-                alert.showAndWait();
-            });
+            if(!flag.equals("--disable-errors"))
+                Platform.runLater(() -> {
+                    var alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initModality(Modality.APPLICATION_MODAL);
+                    alert.setContentText(mainCtrl.resources.getString("ConnectionError"));
+                    alert.showAndWait();
+                });
 
             return true;
         }
