@@ -95,8 +95,7 @@ public class StatusHandler {
         });
     }
 
-   ResponseStatusException failedConnectionException(){
-        throw new ResponseStatusException(HttpStatusCode.valueOf(404),
-                "No connection was established. Check your Internet connection");
+   RuntimeException failedConnectionException(){
+        return new RuntimeException("ConnectionException");
     }
 }

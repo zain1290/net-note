@@ -18,17 +18,13 @@ package client.utils;
 import com.google.inject.Inject;
 import commons.CollectionReference;
 import commons.Note;
-import jakarta.ws.rs.ProcessingException;
 import javafx.util.Pair;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -67,10 +63,7 @@ public class ServerUtils {
                             statusHandler.unknownServerProblem())
                     .body(new ParameterizedTypeReference<>() {
                     });
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
-                statusHandler.failedConnection();
-        }
+        } catch(Exception e){}
         return List.of();
     }
 
@@ -99,9 +92,9 @@ public class ServerUtils {
                     .onStatus(statusHandler.violatesConstraints(),
                             statusHandler.sameNoteName())
                     .body(Note.class);
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
-                statusHandler.failedConnection();
+        } catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
+                throw statusHandler.failedConnectionException();
         }
         return note;
     }
@@ -126,9 +119,9 @@ public class ServerUtils {
                     .onStatus(statusHandler.violatesConstraints(),
                             statusHandler.unknownServerProblem())
                     .toBodilessEntity();
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
-                statusHandler.failedConnection();
+        } catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
+                throw statusHandler.failedConnectionException();
         }
 
     }
@@ -155,11 +148,9 @@ public class ServerUtils {
                             statusHandler.sameNoteName())
                     .body(new ParameterizedTypeReference<>() {
                     });
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
+        }  catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
-        } catch (ResponseStatusException e) {
-            throw new Exception(e.getMessage());
         }
         return note;
     }
@@ -178,17 +169,18 @@ public class ServerUtils {
         String newServer = newCollection.getServerAddress();
         Note finalNote = note;
         try {
-            deleteNote(note, oldServer);
             finalNote = addNote(note, newCollection);
+            deleteNote(note, oldServer);
         } catch (Exception e) {
-            if (e.getCause() instanceof ConnectException)
-                return new Pair<>(finalNote, 404);
-            try {
-                finalNote = addNote(note, oldCollection);
-            } catch (Exception _) {
+            if (! (e instanceof ResponseStatusException)){
+                throw statusHandler.failedConnectionException();
             }
             try {
                 deleteNote(note, newServer);
+            } catch (Exception _) {
+            }
+            try {
+                finalNote = addNote(note, oldCollection);
             } catch (Exception _) {
             }
             return new Pair<>(finalNote, 403);
@@ -209,9 +201,11 @@ public class ServerUtils {
                     .accept(MediaType.APPLICATION_JSON)
                     .retrieve()
                     .onStatus(statusHandler.noConnection(),
-                            statusHandler.failedConnection());
+                            statusHandler.failedConnection())
+                    .body(new ParameterizedTypeReference<>(){});
         } catch (Exception e) {
-            return false;
+            if(! (e instanceof ResponseStatusException))
+                return false;
         }
         return true;
     }
@@ -243,12 +237,8 @@ public class ServerUtils {
                         .body(new ParameterizedTypeReference<>() {
                         })));
                 notes.addAll(temp);
-            } catch (ResourceAccessException e) {
-                // most probably our server connection broke down
             }
-            catch (HttpServerErrorException e){
-                // also probably not accessible
-            }
+            catch(Exception e){}
         }
         return notes;
     }
@@ -273,8 +263,9 @@ public class ServerUtils {
                     .onStatus(statusHandler.violatesConstraints(),
                             statusHandler.sameCollectionName())
                     .body(String.class);
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
+        }
+        catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
         }
     }
@@ -300,8 +291,9 @@ public class ServerUtils {
                     .onStatus(statusHandler.violatesConstraints(),
                             statusHandler.sameCollectionName())
                     .toBodilessEntity();
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
+        }
+        catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
         }
     }
@@ -327,8 +319,9 @@ public class ServerUtils {
                     .onStatus(statusHandler.violatesConstraints(),
                             statusHandler.unknownServerProblem())
                     .body(Boolean.class);
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
+        }
+        catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
         }
         return false;
@@ -357,8 +350,9 @@ public class ServerUtils {
                     .onStatus(statusHandler.violatesConstraints(),
                             statusHandler.sameCollectionName())
                     .toBodilessEntity();
-        } catch (ProcessingException e) {
-            if (e.getCause() instanceof ConnectException)
+        }
+        catch(Exception e){
+            if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
         }
     }

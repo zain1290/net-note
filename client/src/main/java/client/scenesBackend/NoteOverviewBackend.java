@@ -40,7 +40,7 @@ public class NoteOverviewBackend {
     private final ServerUtils server;
     public final FileCtrlBackend fileBackend;
 
-    private FiveSecSubject scheduler;
+    public FiveSecSubject scheduler;
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
@@ -106,6 +106,12 @@ public class NoteOverviewBackend {
                 alert.setContentText(e.getReason());
                 alert.showAndWait();
             }
+            catch(Exception e){
+                if(connectionError(e)){
+                    currentNote = null;
+                    refreshRoutine();
+                }
+            }
         });
         scheduler.start();
     }
@@ -120,8 +126,7 @@ public class NoteOverviewBackend {
             CollectionReference reference = findByLocalName(name);
             if(reference == null)
                 continue;
-            System.out.println(reference.getServerAddress()+reference.getServerName() + " " + server.isServerAvailable(reference.getServerAddress()+reference.getServerName()));
-            if(!server.isServerAvailable(reference.getServerAddress()+reference.getServerName())){
+            if(!server.isServerAvailable(reference.getServerAddress())){
                 runMarkerCollectionsUnavailable();
                 continue;
             }
@@ -142,6 +147,38 @@ public class NoteOverviewBackend {
         languageChoice.getItems().add("\uD83C\uDDF8\uD83C\uDDE6"); // Arabic (sa)
 
         languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
+    }
+
+    /**
+     * When some of the servers shut down, it is important to update some choiceboxes.
+     * Saves the selection of collectionViewEdit, and restores it if the collection is still available.
+     */
+    public void updateChoiceBoxes(){
+        String saved = collectionViewEdit.getSelectionModel().getSelectedItem();
+
+        collectionChoice.getItems().clear();
+        collectionViewEdit.getItems().clear();
+
+        ObservableList<String> result = getListNamesCollections();
+        for(String name : result){
+            CollectionReference reference = findByLocalName(name);
+            if(reference == null)
+                continue;
+            if(!server.isServerAvailable(reference.getServerAddress())){
+                runMarkerCollectionsUnavailable();
+                continue;
+            }
+
+            collectionViewEdit.getItems().add(name);
+            collectionChoice.getItems().add(name);
+        }
+
+        collectionViewEdit.getItems().addFirst(mainCtrl.resources.getString("AllLabel"));
+        collectionViewEdit.getItems().add(mainCtrl.resources.getString("EditCollectionsLabel"));
+        if(collectionViewEdit.getItems().contains(saved))
+            collectionViewEdit.getSelectionModel().select(saved);
+        else
+            collectionViewEdit.getSelectionModel().select(mainCtrl.resources.getString("AllLabel"));
     }
 
     public void initializeLanguageChoice(){
@@ -231,16 +268,25 @@ public class NoteOverviewBackend {
             if(listen) {
                 if (newSelection != null && !newSelection.equals(oldSelection)) {
                     synchronized (this) {
-                        saveNoteRoutine();
-                        setCurrentNote(newSelection);
-                        listen = false;
-                        noteContent.setText(getCurrentNote().getContent());
-                        noteName.setText(getCurrentNote().getName());
-                        noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
-                        collectionChoice.getSelectionModel().select(
-                                findByName(getCurrentNote().getHost(),
-                                        getCurrentNote().getCollectionName()).getLocalName());
-                        listen = true;
+                        try{
+                            saveNoteRoutine();
+                            setCurrentNote(newSelection);
+                            listen = false;
+                            noteContent.setText(getCurrentNote().getContent());
+                            noteName.setText(getCurrentNote().getName());
+                            noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
+                            collectionChoice.getSelectionModel().select(
+                                    findByName(getCurrentNote().getHost(),
+                                            getCurrentNote().getCollectionName()).getLocalName());
+                            listen = true;
+                        }
+                        catch(Exception e){
+                            if(connectionError(e)){
+                                currentNote = null;
+                                refreshRoutine();
+                            }
+
+                        }
                     }
                 }
             }
@@ -297,7 +343,14 @@ public class NoteOverviewBackend {
                         setCurrentCollectionReference(null);
                         refreshRoutine();
                     } else {
-                        selectCollection(oldValue, newValue);
+                        try{
+                            selectCollection(oldValue, newValue);
+                        } catch (Exception e) {
+                            if(connectionError(e)){
+                                currentNote = null;
+                                refreshRoutine();
+                            }
+                        }
                         refreshRoutine();
                     }
                 }
@@ -381,11 +434,19 @@ public class NoteOverviewBackend {
         alert.initModality(Modality.WINDOW_MODAL);
         alert.showAndWait();
         if(alert.getResult()==ButtonType.OK){
-            fileBackend.setNote(getCurrentNote());
-            fileBackend.deleteFilesByNoteId();
-            deleteNote();
-            refreshRoutine();
-            Platform.runLater(() -> runMarker(mainCtrl.resources.getString("DeleteNoteMarker")));
+            try{
+                fileBackend.setNote(getCurrentNote());
+                fileBackend.deleteFilesByNoteId();
+                deleteNote();
+                refreshRoutine();
+                Platform.runLater(() -> runMarker(mainCtrl.resources.getString("DeleteNoteMarker")));
+            } catch (Exception e) {
+                if(connectionError(e)){
+                    currentNote = null;
+                    refreshRoutine();
+                }
+
+            }
         }
 
     }
@@ -396,7 +457,7 @@ public class NoteOverviewBackend {
     public void refreshRoutine(){
         listen = false;
         refresh();
-        initializeChoiceBoxes();
+        updateChoiceBoxes();
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
         if(currentNote != null){
@@ -480,6 +541,12 @@ public class NoteOverviewBackend {
             alert.setContentText(e.getReason());
             alert.showAndWait();
             return;
+        }
+        catch(Exception e){
+            if (connectionError(e)){
+                currentNote = null;
+                refreshRoutine();
+            }
         }
         refreshRoutine();
     }
@@ -598,26 +665,32 @@ public class NoteOverviewBackend {
             server.deleteNote(currentNote, findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
             currentNote = null;
         }
-        else{
-
-        }
     }
 
-    // TODO why does it return int when it says it returns bool
     /**
      * Changes collection of the current note.
      * @param newCollectionString local name of the new collection
-     * @return on successful change, true is returned, otherwise false is returned.
+     * @return code of the response.
      */
     public int changeCollectionOfNote(String newCollectionString) {
         CollectionReference oldCollection = findByName(currentNote.getHost(), currentNote.getCollectionName());
         CollectionReference newCollection = findByLocalName(newCollectionString);
         //Change the note's collection to the selected collection
-        Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
-        currentNote = pair.getKey();
-        refreshRoutine();
-        runMarker(mainCtrl.resources.getString("ChangedNoteCollectionMarker"));
-        return pair.getValue();
+        try{
+            Pair<Note, Integer> pair = server.changeNoteCollection(currentNote, oldCollection, newCollection);
+            currentNote = pair.getKey();
+            refreshRoutine();
+            runMarker(mainCtrl.resources.getString("ChangedNoteCollectionMarker"));
+            return pair.getValue();
+        } catch (Exception e) {
+            if(connectionError(e)){
+                currentNote = null;
+                refreshRoutine();
+            }
+
+            return 404;
+        }
+
     }
 
     public void saveNote() {
@@ -625,9 +698,6 @@ public class NoteOverviewBackend {
             if(currentNote != null){
                 currentNote = server.saveNote(currentNote, currentNote.getHost());
                 titleError.setText("");
-            }
-            else{
-
             }
         }
         catch (Exception e) {
@@ -740,10 +810,34 @@ public class NoteOverviewBackend {
         hideTimeline.play();
     }
 
+    /**
+     * Puts a special marker that some collections are unavailable, with a timeout of 2 seconds.
+     * This marker persists until an update.
+     */
     public void runMarkerCollectionsUnavailable(){
         Timeline showTimeline = new Timeline(
                 new KeyFrame(Duration.millis(2000), _ -> marker.setText(mainCtrl.resources.getString("CollectionUnavailableMarker")))
         );
         showTimeline.play();
+    }
+
+    /**
+     * Checks if an exception is due to the connection issues.
+     * @param e exception thrown
+     * @return true if connection problem, false otherwise
+     */
+    public boolean connectionError(Exception e){
+        System.out.println(e);
+        if(e instanceof RuntimeException && e.getMessage().contains("ConnectionException")){
+            Platform.runLater(() -> {
+                var alert = new Alert(Alert.AlertType.ERROR);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setContentText(mainCtrl.resources.getString("ConnectionError"));
+                alert.showAndWait();
+            });
+
+            return true;
+        }
+        return false;
     }
 }
