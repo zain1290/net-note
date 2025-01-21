@@ -839,7 +839,13 @@ public class NoteOverviewBackend {
         setTextFiles();
     }
 
-
+    /**
+     * Sets the text of the file text fields based on the current note files.
+     * If there are no files associated with the current note, the text fields are hidden.
+     * If there is only one file, the first text field is set to the file name and shown.
+     * If there are two files, the first text field is set to the last file name and shown,
+     * and the second text field is set to the second-to-last file name and shown.
+     */
     public void setTextFiles(){
         file1Box.setVisible(false);
         file2Box.setVisible(false);
@@ -855,6 +861,16 @@ public class NoteOverviewBackend {
                 file2Box.setVisible(true);
             }
         }
+        file1.setOnMouseClicked(event -> {
+            if (!file1.isEditable()) {
+                downloadSpecificFileRoutine(file1.getText());
+            }
+        });
+        file2.setOnMouseClicked(event -> {
+            if (!file2.isEditable()) {
+                downloadSpecificFileRoutine(file2.getText());
+            }
+        });
     }
 
     public void editFile1Routine() {
@@ -900,6 +916,13 @@ public class NoteOverviewBackend {
             for(FileEntity fileEntity : fileEntities){
                 downloadFileRoutine(fileEntity.getFileName(), downloadDirectory.getAbsolutePath());
             }
+        }
+    }
+
+    public void downloadSpecificFileRoutine(String fileName) {
+        File downloadDirectory = FileSelector.selectDirectory(new Stage());
+        if (downloadDirectory != null) {
+            downloadFileRoutine(fileName, downloadDirectory.getAbsolutePath());
         }
     }
 }
