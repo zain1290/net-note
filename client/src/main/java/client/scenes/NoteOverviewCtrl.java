@@ -97,6 +97,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void addFiles(){backend.addFilesRoutine();}
 
+    public void download(){backend.downloadRoutine();}
+
     public void editFile1(){
         backend.editFile1Routine();
     }

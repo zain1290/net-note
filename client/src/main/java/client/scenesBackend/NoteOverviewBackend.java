@@ -891,4 +891,15 @@ public class NoteOverviewBackend {
     public void deleteFile2Routine() {
         deleteFileRoutine(file2.getText());
     }
+
+    public void downloadRoutine() {
+        File downloadDirectory = FileSelector.selectDirectory(new Stage());
+        if (downloadDirectory != null) {
+            List<FileEntity> fileEntities = server.getFilesEntitiesByNoteId(Long.toString(currentNote.getId()),
+                    findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+            for(FileEntity fileEntity : fileEntities){
+                downloadFileRoutine(fileEntity.getFileName(), downloadDirectory.getAbsolutePath());
+            }
+        }
+    }
 }
