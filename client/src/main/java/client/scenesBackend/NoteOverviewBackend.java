@@ -29,6 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.File;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class NoteOverviewBackend {
@@ -184,9 +186,19 @@ public class NoteOverviewBackend {
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((_, _, newValue) -> {
             if(listen){
-                String updatedContent = newValue.replaceAll("!\\[([^\\]]*)\\]\\(([^)]+)\\)", "![$1]("
-                        + findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress()
-                        + "api/files/get/" + Long.toString(currentNote.getId()) + "/$2)");
+                Pattern pattern = Pattern.compile("!\\[([^\\]]*)\\]\\(([^)]+)\\)");
+                Matcher matcher = pattern.matcher(newValue);
+                StringBuffer builder = new StringBuffer();
+                while (matcher.find()) {
+                    String url = matcher.group(2).replace(" ", "%20");
+                    String replacement = "![" + matcher.group(1) + "](" + findByName(currentNote.getHost(),
+                            currentNote.getCollectionName()).getServerAddress() +
+                            "api/files/get/" + Long.toString(currentNote.getId()) + "/" +
+                            url +  ")";
+                    matcher.appendReplacement(builder, replacement);
+                }
+                matcher.appendTail(builder);
+                String updatedContent = builder.toString();
                 noteMarkdown.getEngine().loadContent(parseString(updatedContent), "text/html");
                 changeCurrentNoteContent(newValue);
             }
@@ -228,7 +240,7 @@ public class NoteOverviewBackend {
                         collectionChoice.getSelectionModel().select(
                                 findByName(getCurrentNote().getHost(),
                                         getCurrentNote().getCollectionName()).getLocalName());
-                        initializeRefreshFiles();
+                            initializeRefreshFiles();
                         listen = true;
                     }
                 }
@@ -350,9 +362,8 @@ public class NoteOverviewBackend {
         searchBar.requestFocus();
     }
 
-
     /**
-     * Converts the string from Markdown to HTML.
+     * Converts the string from Markdown to HTML and sets a maximum size for images.
      *
      * @param string the string to be converted
      * @return the HTML representation of the string
@@ -360,7 +371,13 @@ public class NoteOverviewBackend {
     public String parseString(String string){
         Parser parser = Parser.builder().build();
         Node document = parser.parse(string);
-        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        HtmlRenderer renderer = HtmlRenderer.builder()
+                .attributeProviderFactory(context -> (node, tagName, attributes) -> {
+                    if (tagName.equals("img")) {
+                        attributes.put("style", "max-width: 200px; max-height: 200px;");
+                    }
+                })
+                .build();
         return renderer.render(document);
     }
 
@@ -455,7 +472,9 @@ public class NoteOverviewBackend {
         if(currentNote == null || !availableNotes.contains(currentNote)) {
             currentNote = availableNotes.getFirst();
         }
-        initializeRefreshFiles();
+        if(currentNoteFiles == null){
+            initializeRefreshFiles();
+        }
         return result;
     }
 

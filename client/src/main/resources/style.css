@@ -53,6 +53,12 @@ strong{
     /* Style for bold text */
 }
 
-em{
+em {
     /* Style for italicized text */
+}
+
+/* Not working for some reason*/
+img {
+    max-width: 200px;
+    max-height: 200px;
 }
