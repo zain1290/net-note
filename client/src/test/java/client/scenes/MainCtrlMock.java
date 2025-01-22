@@ -16,8 +16,8 @@ public class MainCtrlMock extends MainCtrl {
 
     @Override
     @Inject
-    public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> overview, Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
-        super.initialize(primaryStage, overview, add, editCollection);
+    public void initialize(Stage primaryStage, Stage extraStage, Pair<NoteOverviewCtrl, Parent> overview, Pair<AddNoteCtrl, Parent> add, Pair<EditCollectionCtrl, Parent> editCollection) {
+        super.initialize(primaryStage, extraStage, overview, add, editCollection);
     }
 
     @Override
