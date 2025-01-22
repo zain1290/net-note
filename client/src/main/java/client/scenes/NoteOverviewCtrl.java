@@ -54,6 +54,18 @@ public class NoteOverviewCtrl implements Initializable {
     private ChoiceBox<String> collectionViewEdit;
     @FXML
     private Text titleError;
+    @FXML
+    private Button saveButton;
+    @FXML
+    private Button refreshButton;
+    @FXML
+    private Button deleteButton;
+    @FXML
+    private Button addNoteButton;
+    @FXML
+    private Button addFileButton;
+    @FXML
+    private Label marker;
 
     @Inject
     public NoteOverviewCtrl(NoteOverviewBackend backend){this.backend = backend;}
@@ -71,6 +83,13 @@ public class NoteOverviewCtrl implements Initializable {
         backend.languageChoice = languageChoice;
         backend.collectionViewEdit = collectionViewEdit;
         backend.titleError = titleError;
+        backend.saveButton = saveButton;
+        backend.refreshButton = refreshButton;
+        backend.deleteButton = deleteButton;
+        backend.addNoteButton = addNoteButton;
+        backend.addFileButton = addFileButton;
+        backend.marker = marker;
+
     }
 
     public void addNote(){backend.addNoteRoutine();}

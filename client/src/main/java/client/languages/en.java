@@ -24,6 +24,12 @@ public class en extends ListResourceBundle {
                 {"OKLabel", "OK"},
                 {"AddedFilesLabel", "Added files:"},
 
+                // MARKERS
+                {"CollectionUnavailableMarker", "Some Collections Not Available"},
+                {"DeleteNoteMarker", "Deleted Note"},
+                {"AddNoteMarker", "Added Note"},
+                {"ChangedNoteCollectionMarker", "Changed Collection of Note"},
+
                 //ERRORS & ALERTS
                 {"NoCollectionError", "You have no collections.\nA default collection is created"},
                 {"MetaDataNotFoundError", "The collection you were working with somehow disappeared from our radars.\nLet's see if we can fix it. Maybe your default collection can help..."},
@@ -33,8 +39,10 @@ public class en extends ListResourceBundle {
                 {"DeleteCollectionError", "\nHowever, this action will be completed at the client side."},
                 {"SaveCollectionError", "Most likely, the URL is very wrong.\nThat's strange, because we wouldn't let you.\nTry a different URL."},
                 {"CloseCollectionsAlert", "There are unsaved collections.\nExiting now means discarding changes.\nDo you wish to proceed?"},
+                {"DeleteNoteConfirmation", "Are you sure to delete this note?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "A note cannot have an empty name"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "A note with this name already exists"},
+                {"ConnectionError", "Server connection failed."}
 
                 // END OF MATERIAL TO LOCALIZE
         };

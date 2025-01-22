@@ -463,6 +463,8 @@ public class EditCollectionBackend {
                 return "Server not reachable";
             return "Unknown error";
         } catch (Exception e) {
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "--disable-errors"))
+                return "ConnectionError";
             return "Illegal address";
         }
     }

@@ -52,6 +52,10 @@ public class FileCtrlBackend {
                 System.out.println("Error uploading file: " + response.getStatusCode());
             }
         } catch (Exception e) {
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
+                mainCtrl.overviewCtrl.backend.setCurrentNote(null);
+                mainCtrl.overviewCtrl.backend.refreshRoutine();
+            }
             System.err.println("Error uploading file: " + e.getMessage());
         }
     }
@@ -74,6 +78,10 @@ public class FileCtrlBackend {
                 System.out.println("Error deleting file: " + response.getStatusCode());
             }
         } catch (Exception e) {
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
+                mainCtrl.overviewCtrl.backend.setCurrentNote(null);
+                mainCtrl.overviewCtrl.backend.refreshRoutine();
+            }
             System.err.println("Error deleting file: " + e.getMessage());
         }
     }
@@ -93,7 +101,10 @@ public class FileCtrlBackend {
                 return null;
             }
         } catch (Exception e) {
-            System.err.println("Error fetching file metadata: " + e.getMessage());
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
+                mainCtrl.overviewCtrl.backend.setCurrentNote(null);
+                mainCtrl.overviewCtrl.backend.refreshRoutine();
+            }
             return null;
         }
     }
@@ -102,6 +113,7 @@ public class FileCtrlBackend {
      * Add files of a specific Note to the server
      */
     public void addFiles(){
+
         Platform.runLater(() -> {
             mainCtrl.overviewCtrl.backend.searchBar.clear();
             mainCtrl.overlay.setVisible(true);
@@ -150,7 +162,10 @@ public class FileCtrlBackend {
                 System.out.println("Error deleting files: " + response.getStatusCode());
             }
         } catch (Exception e) {
-            System.err.println("Error deleting files: " + e.getMessage());
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "")){
+                mainCtrl.overviewCtrl.backend.setCurrentNote(null);
+                mainCtrl.overviewCtrl.backend.refreshRoutine();
+            }
         }
     }
 

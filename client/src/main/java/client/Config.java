@@ -4,14 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import commons.CollectionReference;
 import javafx.scene.control.Alert;
 import javafx.stage.Modality;
-import org.springframework.context.annotation.Configuration;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-@Configuration
 public class Config {
     public String language = "en";
     public List<CollectionReference> collectionReferences = new ArrayList<>();

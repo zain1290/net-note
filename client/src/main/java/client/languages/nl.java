@@ -24,6 +24,12 @@ public class nl extends ListResourceBundle {
                 {"OKLabel", "OK"},
                 {"AddedFilesLabel", "Toegevoegde bestanden:"},
 
+                // MARKERS
+                {"CollectionUnavailableMarker", "Sommige Collecties Niet Beschikbaar"},
+                {"DeleteNoteMarker", "Notitie Verwijderd"},
+                {"AddNoteMarker", "Notitie Toegevoegd"},
+                {"ChangedNoteCollectionMarker", "Collectie van Notitie Gewijzigd"},
+
                 //ERRORS & ALERTS
                 {"NoCollectionError", "U heeft geen collecties.\nEen standaard collectie is gecreëerd"},
                 {"MetaDataNotFoundError", "De collectie waarmee u werkt is mmysterieus verdwenen van onze radar.\nLaten we kijken of we dit op kunnen lossen. Misschien kan uw standaard collectie helpen..."},
@@ -33,6 +39,7 @@ public class nl extends ListResourceBundle {
                 {"DeleteCollectionError", "\nDeze actie zal echter worden voltooid aan de clientzijde."},
                 {"SaveCollectionError", "Waarschijnlijk is de URL erg fout.\nDat is vreemd, want dat zouden we niet toestaan.\nProbeer een andere URL."},
                 {"CloseCollectionsAlert", "Er zijn niet-opgeslagen verzamelingen.\nNu afsluiten betekent dat de wijzigingen worden verwijderd.\nWilt u doorgaan?"},
+                {"DeleteNoteConfirmation", "Weet je zeker dat je deze notitie wilt verwijderen?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "Een notitie kan geen lege naam hebben"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "Een notitie met deze naam bestaat al"},
                 
