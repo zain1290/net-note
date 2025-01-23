@@ -1,11 +1,10 @@
-package client.scenes;
+package client.scenesBackend;
 
-import client.scenesBackend.NoteOverviewBackend;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class NoteOverviewCtrlTest {
+class NoteOverviewBackendTest {
     @Test
     public void parseStringWithNoModifiers() {
         String noModifier = "text";
