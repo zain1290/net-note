@@ -29,6 +29,8 @@ public class EditCollectionBackend {
     public Button makeDefaultButton;
     public Button saveButton;
     public Button exitButton;
+    public Button deleteButton;
+    public Button addButton;
 
     // CONSTRUCTORS
 
@@ -57,6 +59,11 @@ public class EditCollectionBackend {
         collectionC.setText("");
         statusC.setText("");
 
+        deleteButton.setDisable(true);
+        titleC.setDisable(true);
+        collectionC.setDisable(true);
+        statusC.setDisable(true);
+
         collectionTable.getSelectionModel().clearSelection();
         collectionTable.getItems().clear();
         collectionTable.setItems(getAllCollections());
@@ -64,6 +71,11 @@ public class EditCollectionBackend {
 
         collectionTable.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if(newValue!=null){
+                deleteButton.setDisable(false);
+                titleC.setDisable(false);
+                collectionC.setDisable(false);
+                statusC.setDisable(false);
+
                 setCurrentIndex(existsByLocalName(newValue.getLocalName()));
                 setCurrentCollectionReference(newValue);
                 titleC.setText(newValue.getLocalName());
@@ -401,6 +413,7 @@ public class EditCollectionBackend {
     public void refresh(){
         currentIndex = -1;
         currentCollectionReference = null;
+
     }
 
     // TRY UNTIL SUCCESS
