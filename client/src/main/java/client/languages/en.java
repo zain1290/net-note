@@ -42,7 +42,8 @@ public class en extends ListResourceBundle {
                 {"DeleteNoteConfirmation", "Are you sure to delete this note?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "A note cannot have an empty name"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "A note with this name already exists"},
-                {"ConnectionError", "Server connection failed."}
+                {"ConnectionError", "The server is not reachable right now."},
+                {"ConnectionErrorShort", "Server Not Reachable"}
 
                 // END OF MATERIAL TO LOCALIZE
         };

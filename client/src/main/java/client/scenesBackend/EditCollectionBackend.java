@@ -464,7 +464,7 @@ public class EditCollectionBackend {
             return "Unknown error";
         } catch (Exception e) {
             if(mainCtrl.overviewCtrl.backend.connectionError(e, "--disable-errors"))
-                return "ConnectionError";
+                return mainCtrl.resources.getString("ConnectionErrorShort");
             return "Illegal address";
         }
     }

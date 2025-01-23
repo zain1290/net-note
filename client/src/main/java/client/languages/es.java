@@ -42,6 +42,8 @@ public class es extends ListResourceBundle {
                 {"DeleteNoteConfirmation", "¿Está seguro de eliminar esta nota?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "Una nota no puede tener un nombre vacío"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "Ya existe una nota con este nombre"},
+                {"ConnectionError", "El servidor no es accesible en este momento"},
+                {"ConnectionErrorShort", "Servidor No Accesible"}
 
                 // END OF MATERIAL TO LOCALIZE
         };

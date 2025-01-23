@@ -42,6 +42,8 @@ public class nl extends ListResourceBundle {
                 {"DeleteNoteConfirmation", "Weet je zeker dat je deze notitie wilt verwijderen?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "Een notitie kan geen lege naam hebben"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "Een notitie met deze naam bestaat al"},
+                {"ConnectionError", "De server is momenteel niet bereikbaar."},
+                {"ConnectionErrorShort", "Server Niet Bereikbaar"}
                 
                 // END OF MATERIAL TO LOCALIZE
         };

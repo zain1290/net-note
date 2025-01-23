@@ -42,6 +42,8 @@ public class de extends ListResourceBundle {
                 {"DeleteNoteConfirmation", "Sind Sie sicher, dass Sie diese Notiz löschen wollen?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "Eine Notiz kann keinen leeren Namen haben"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "Eine Notiz mit diesem Namen besteht bereits"},
+                {"ConnectionError", "Der Server ist zur Zeit nicht erreichbar."},
+                {"ConnectionErrorShort", "Server Nicht Erreichbar"}
 
                 // END OF MATERIAL TO LOCALIZE
         };

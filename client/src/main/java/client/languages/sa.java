@@ -42,6 +42,8 @@ public class sa extends ListResourceBundle {
                 {"DeleteNoteConfirmation", "هل أنت متأكد من حذف هذه الملاحظة؟"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "لا يمكن أن تحتوي الملاحظة على اسم فارغ"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "ملاحظة بهذا الاسم موجودة بالفعل"},
+                {"ConnectionError", "لا يمكن الوصول إلى الخادم في الوقت الحالي."},
+                {"ConnectionErrorShort", "لا يمكن الوصول إلى الخادم"}
 
                 // END OF MATERIAL TO LOCALIZE
         };
