@@ -98,7 +98,6 @@ public class NoteOverviewBackend {
     private void initializeAutosaveFunctionality() {
         scheduler = new FiveSecSubject(() -> Platform.runLater( () -> {
             try{
-                System.out.println("trying to autosave");
                 saveNote(false);
             }
             catch (ResponseStatusException e) {
@@ -458,7 +457,6 @@ public class NoteOverviewBackend {
     public void refreshRoutine(){
         listen = false;
         refresh();
-        System.out.println("current note after refresh: " + currentNote);
         updateChoiceBoxes();
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
@@ -534,12 +532,10 @@ public class NoteOverviewBackend {
     }
 
     public void saveNoteRoutine(){
-        System.out.println("current note: " + currentNote);
         try{
             saveNote(true);
         }
         catch (ResponseStatusException e) {
-            System.out.println("got an exception (response)");
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
             alert.setContentText(e.getReason());
@@ -547,14 +543,12 @@ public class NoteOverviewBackend {
             return;
         }
         catch(Exception e){
-            System.out.println("got an exception (not response)");
             if (connectionError(e, "")){
                 currentNote = null;
                 refreshRoutine();
             }
             return;
         }
-        System.out.println("refreshing!");
         //refreshRoutine();
     }
 
@@ -837,7 +831,6 @@ public class NoteOverviewBackend {
      * @return true if connection problem, false otherwise
      */
     public boolean connectionError(Exception e, String flag){
-        System.out.println(e);
         if(e instanceof RuntimeException && e.getMessage().contains("ConnectionException")){
             if(!flag.equals("--disable-errors"))
                 Platform.runLater(() -> {
