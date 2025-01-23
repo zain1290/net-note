@@ -24,6 +24,12 @@ public class fr extends ListResourceBundle {
                 {"OKLabel", "OK"},
                 {"AddedFilesLabel", "Fichiers ajoutés:"},
 
+                // MARKERS
+                {"CollectionUnavailableMarker", "Certaines collections ne sont pas disponibles"},
+                {"DeleteNoteMarker", "Note supprimée"},
+                {"AddNoteMarker", "Note ajoutée"},
+                {"ChangedNoteCollectionMarker", "Modification de la collection de la note"},
+
                 // ERRORS
                 {"NoCollectionError", "Vous n'avez aucune collection.\nUne collection par défaut a été créée."},
                 {"MetaDataNotFoundError", "La collection avec laquelle vous travaillez a mystérieusement disparu de notre radar.\nVoyons si nous pouvons résoudre le problème. Peut-être que votre collection par défaut pourra aider."},
@@ -33,8 +39,11 @@ public class fr extends ListResourceBundle {
                 {"DeleteCollectionError", "\nCependant, cette action sera effectuée côté client."},
                 {"SaveCollectionError", "L'URL est probablement complètement incorrecte.\nC'est étrange, car nous ne permettrions pas cela.\nEssayez une autre URL."},
                 {"CloseCollectionsAlert", "Il y a des collections non sauvegardées.\nSi vous quittez maintenant, les modifications seront perdues.\nVoulez-vous continuer ?"},
+                {"DeleteNoteConfirmation", "Êtes-vous sûr de vouloir supprimer cette note?"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "Une note ne peut pas avoir un nom vide"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "Une note portant ce nom existe déjà"},
+                {"ConnectionError", "Le serveur n'est pas joignable pour le moment"},
+                {"ConnectionErrorShort", "Le serveur n'est pas joignable"}
 
                 // END OF MATERIAL TO LOCALIZE
         };

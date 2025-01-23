@@ -17,7 +17,6 @@ package client;
 
 import client.languages.*;
 import client.scenes.*;
-import client.utils.ServerUtils;
 import com.google.inject.Injector;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -50,15 +49,6 @@ public class Main extends Application {
 	}
 
 	void startProgram(Stage stage){
-		var server = getServer();
-
-		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
-		if (!serverUtils.isServerAvailable(server)) {
-			var msg = "Server needs to be started before the client, but it does not seem to be available. Shutting down.";
-			System.err.println(msg);
-			return;
-		}
-
 		startLanguage();
 
         var mainCtrl = INJECTOR.getInstance(MainCtrl.class);

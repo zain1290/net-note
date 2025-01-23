@@ -29,6 +29,8 @@ public class EditCollectionBackend {
     public Button makeDefaultButton;
     public Button saveButton;
     public Button exitButton;
+    public Button deleteButton;
+    public Button addButton;
 
     // CONSTRUCTORS
 
@@ -57,6 +59,14 @@ public class EditCollectionBackend {
         collectionC.setText("");
         statusC.setText("");
 
+        deleteButton.setDisable(true);
+        titleC.setDisable(true);
+        collectionC.setDisable(true);
+        statusC.setDisable(true);
+        serverC.setDisable(true);
+        makeDefaultButton.setDisable(true);
+        saveButton.setDisable(true);
+
         collectionTable.getSelectionModel().clearSelection();
         collectionTable.getItems().clear();
         collectionTable.setItems(getAllCollections());
@@ -64,6 +74,14 @@ public class EditCollectionBackend {
 
         collectionTable.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if(newValue!=null){
+                deleteButton.setDisable(false);
+                titleC.setDisable(false);
+                collectionC.setDisable(false);
+                statusC.setDisable(false);
+                serverC.setDisable(false);
+                makeDefaultButton.setDisable(!enableMKDF());
+                saveButton.setDisable(!enableSave(titleC.getText(), serverC.getText(), collectionC.getText()));
+
                 setCurrentIndex(existsByLocalName(newValue.getLocalName()));
                 setCurrentCollectionReference(newValue);
                 titleC.setText(newValue.getLocalName());
@@ -146,8 +164,10 @@ public class EditCollectionBackend {
                 Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
                         mainCtrl.resources.getString("CloseCollectionsAlert"));
                 alert.showAndWait();
-                if(alert.getResult()==ButtonType.OK)
+                if(alert.getResult()==ButtonType.OK){
+                    unsavedCollectionReferences.clear();
                     mainCtrl.editToOverview(getCollections());
+                }
             }
             else
                 mainCtrl.editToOverview(getCollections());
@@ -382,7 +402,7 @@ public class EditCollectionBackend {
      * @return true if button should be enabled, false otherwise
      */
     public boolean enableExit(String localTitle, String host, String serverName) {
-        return enableSave(localTitle, host, serverName) || currentIndex<0;
+        return true;
     }
 
     /**
@@ -390,7 +410,11 @@ public class EditCollectionBackend {
      * @return true if warning is deemed necessary, false otherwise
      */
     public boolean warningExit(){
-        return !unsavedCollectionReferences.isEmpty();
+        if(!unsavedCollectionReferences.isEmpty())
+            return true;
+        if(currentCollectionReference==null)
+            return false;
+        return !currentCollectionReference.equals(new CollectionReference(titleC.getText(), serverC.getText(), collectionC.getText()));
     }
 
     // REFRESH
@@ -401,6 +425,7 @@ public class EditCollectionBackend {
     public void refresh(){
         currentIndex = -1;
         currentCollectionReference = null;
+
     }
 
     // TRY UNTIL SUCCESS
@@ -463,6 +488,8 @@ public class EditCollectionBackend {
                 return "Server not reachable";
             return "Unknown error";
         } catch (Exception e) {
+            if(mainCtrl.overviewCtrl.backend.connectionError(e, "--disable-errors"))
+                return mainCtrl.resources.getString("ConnectionErrorShort");
             return "Illegal address";
         }
     }

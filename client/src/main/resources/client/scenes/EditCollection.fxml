@@ -24,8 +24,8 @@
                         </TableView>
                         <ButtonBar buttonMinWidth="30.0" layoutX="-3.0" layoutY="241.0" prefHeight="43.0" prefWidth="170.0">
                             <buttons>
-                                <Button minWidth="35.0" mnemonicParsing="false" onAction="#deleteCollection" prefHeight="26.0" text="🗑" />
-                                <Button minWidth="35.0" mnemonicParsing="false" onAction="#addCollection" prefHeight="26.0" text="+" textAlignment="CENTER" />
+                                <Button fx:id="deleteButton" minWidth="35.0" mnemonicParsing="false" onAction="#deleteCollection" prefHeight="26.0" text="🗑" />
+                                <Button fx:id="addButton" minWidth="35.0" mnemonicParsing="false" onAction="#addCollection" prefHeight="26.0" text="+" textAlignment="CENTER" />
                             </buttons>
                             <padding>
                                 <Insets left="10.0" right="10.0" />

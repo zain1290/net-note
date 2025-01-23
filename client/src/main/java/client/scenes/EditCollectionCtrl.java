@@ -27,6 +27,10 @@ public class EditCollectionCtrl implements Initializable {
     @FXML
     private TableColumn<CollectionReference, String> nameCol;
     @FXML
+    private Button deleteButton;
+    @FXML
+    private Button addButton;
+    @FXML
     private Button makeDefaultButton;
     @FXML
     private Button saveButton;
@@ -47,6 +51,8 @@ public class EditCollectionCtrl implements Initializable {
         backend.makeDefaultButton = makeDefaultButton;
         backend.saveButton = saveButton;
         backend.exitButton = exitButton;
+        backend.addButton = addButton;
+        backend.deleteButton = deleteButton;
     }
 
     public void addCollection(){backend.addCollectionRoutine();}

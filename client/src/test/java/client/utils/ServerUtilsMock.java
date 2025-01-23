@@ -39,7 +39,7 @@ public class ServerUtilsMock extends ServerUtils {
     }
 
     @Override
-    public Note saveNote(Note note, String server) throws Exception {
+    public Note saveNote(Note note, String server)  {
         return super.saveNote(note, server);
     }
 

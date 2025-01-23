@@ -24,6 +24,12 @@ public class sa extends ListResourceBundle {
                 {"OKLabel", "موافق"},
                 {"AddedFilesLabel", ":الملفات المضافة"},
 
+                // MARKERS
+                {"CollectionUnavailableMarker", "بعض المجموعات غير متوفرة"},
+                {"DeleteNoteMarker", "الملاحظة المحذوفة"},
+                {"AddNoteMarker", "ملاحظة مضافة"},
+                {"ChangedNoteCollectionMarker", "مجموعة الملاحظات التي تم تغييرها"},
+
                 // ERRORS
                 {"NoCollectionError", "ليس لديك أي مجموعات.\nتم إنشاء مجموعة افتراضية."},
                 {"MetaDataNotFoundError", "المجموعة التي تعمل عليها اختفت بطريقة غامضة من رادارنا.\nلنحاول حل المشكلة. ربما تساعدك المجموعة الافتراضية."},
@@ -33,8 +39,11 @@ public class sa extends ListResourceBundle {
                 {"DeleteCollectionError", "\nمع ذلك، سيتم تنفيذ هذا الإجراء على جانب العميل."},
                 {"SaveCollectionError", "من المحتمل أن عنوان URL غير صحيح تمامًا.\nهذا غريب لأننا لن نسمح بذلك.\nجرب عنوان URL آخر."},
                 {"CloseCollectionsAlert", "هناك مجموعات غير محفوظة.\nإذا أغلقت الآن، سيتم فقد التغييرات.\nهل تريد المتابعة؟"},
+                {"DeleteNoteConfirmation", "هل أنت متأكد من حذف هذه الملاحظة؟"},
                 {"400 BAD_REQUEST \"The note has an empty name\"", "لا يمكن أن تحتوي الملاحظة على اسم فارغ"},
                 {"403 FORBIDDEN \"A note with the specified name already exists\"", "ملاحظة بهذا الاسم موجودة بالفعل"},
+                {"ConnectionError", "لا يمكن الوصول إلى الخادم في الوقت الحالي."},
+                {"ConnectionErrorShort", "لا يمكن الوصول إلى الخادم"}
 
                 // END OF MATERIAL TO LOCALIZE
         };
