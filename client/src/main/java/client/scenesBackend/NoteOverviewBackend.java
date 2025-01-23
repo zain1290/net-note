@@ -96,9 +96,10 @@ public class NoteOverviewBackend {
     }
 
     private void initializeAutosaveFunctionality() {
-        scheduler = new FiveSecSubject(() -> {
+        scheduler = new FiveSecSubject(() -> Platform.runLater( () -> {
             try{
-                saveNote();
+                System.out.println("trying to autosave");
+                saveNote(false);
             }
             catch (ResponseStatusException e) {
                 var alert = new Alert(Alert.AlertType.ERROR);
@@ -112,7 +113,7 @@ public class NoteOverviewBackend {
                     refreshRoutine();
                 }
             }
-        });
+        }));
         scheduler.start();
     }
 
@@ -244,7 +245,7 @@ public class NoteOverviewBackend {
         noteName.textProperty().addListener((_, _, newValue) -> {
             if(listen){
                 changeCurrentNoteName(newValue);
-                saveNoteRoutine();
+                saveNote(true);
             }
         });
     }
@@ -457,6 +458,7 @@ public class NoteOverviewBackend {
     public void refreshRoutine(){
         listen = false;
         refresh();
+        System.out.println("current note after refresh: " + currentNote);
         updateChoiceBoxes();
 
         //If the note is assigned a collection, then that collection should show up as selected for this note
@@ -532,10 +534,12 @@ public class NoteOverviewBackend {
     }
 
     public void saveNoteRoutine(){
+        System.out.println("current note: " + currentNote);
         try{
-            saveNote();
+            saveNote(true);
         }
         catch (ResponseStatusException e) {
+            System.out.println("got an exception (response)");
             var alert = new Alert(Alert.AlertType.ERROR);
             alert.initModality(Modality.APPLICATION_MODAL);
             alert.setContentText(e.getReason());
@@ -543,12 +547,15 @@ public class NoteOverviewBackend {
             return;
         }
         catch(Exception e){
+            System.out.println("got an exception (not response)");
             if (connectionError(e, "")){
                 currentNote = null;
                 refreshRoutine();
             }
+            return;
         }
-        refreshRoutine();
+        System.out.println("refreshing!");
+        //refreshRoutine();
     }
 
     public void addNoteRoutine(){
@@ -693,11 +700,13 @@ public class NoteOverviewBackend {
 
     }
 
-    public void saveNote() {
+    public void saveNote(boolean refresh) {
         try {
             if(currentNote != null){
                 currentNote = server.saveNote(currentNote, currentNote.getHost());
                 titleError.setText("");
+                if(refresh)
+                    refreshRoutine();
             }
         }
         catch (Exception e) {

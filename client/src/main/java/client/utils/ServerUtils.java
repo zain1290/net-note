@@ -95,8 +95,8 @@ public class ServerUtils {
         } catch(Exception e){
             if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
+            throw e;
         }
-        return note;
     }
 
     /**
@@ -133,7 +133,7 @@ public class ServerUtils {
      * @param server Address of the server
      * @return the new version of the {@code Note}.
      */
-    public Note saveNote(Note note, String server) throws Exception {
+    public Note saveNote(Note note, String server) {
         try {
             return client.put()
                     .uri(server + "api/notes/edit/")
@@ -151,8 +151,8 @@ public class ServerUtils {
         }  catch(Exception e){
             if (! (e instanceof ResponseStatusException))
                 throw statusHandler.failedConnectionException();
+            throw new RuntimeException(e.getMessage());
         }
-        return note;
     }
 
     /**
@@ -169,18 +169,18 @@ public class ServerUtils {
         String newServer = newCollection.getServerAddress();
         Note finalNote = note;
         try {
-            finalNote = addNote(note, newCollection);
             deleteNote(note, oldServer);
+            finalNote = addNote(note, newCollection);
         } catch (Exception e) {
             if (! (e instanceof ResponseStatusException)){
                 throw statusHandler.failedConnectionException();
             }
             try {
-                deleteNote(note, newServer);
+                finalNote = addNote(note, oldCollection);
             } catch (Exception _) {
             }
             try {
-                finalNote = addNote(note, oldCollection);
+                deleteNote(note, newServer);
             } catch (Exception _) {
             }
             return new Pair<>(finalNote, 403);
