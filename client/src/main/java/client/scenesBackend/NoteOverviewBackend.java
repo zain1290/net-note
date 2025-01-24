@@ -571,7 +571,9 @@ public class NoteOverviewBackend {
             if(!availableNotes.isEmpty())
                 currentNote = availableNotes.getFirst();
         }
-         initializeRefreshFiles();
+        if(currentNote != null) {
+            initializeRefreshFiles();
+        }
     }
 
     public void saveNoteRoutine(){
