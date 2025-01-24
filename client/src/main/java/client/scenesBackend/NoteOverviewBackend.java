@@ -539,6 +539,8 @@ public class NoteOverviewBackend {
             addFileButton.setDisable(true);
         }
 
+        addNoteButton.setDisable(mainCtrl.config.collectionReferences.isEmpty());
+
         availableNotes = searchFilterList(searchBar.getText());
         noteTableView.setItems(FXCollections.observableArrayList(availableNotes));
         noteTableView.refresh();
@@ -600,7 +602,8 @@ public class NoteOverviewBackend {
 
     public void addNoteRoutine(){
         saveNoteRoutine();
-        mainCtrl.showAdd();
+        if(!addNoteButton.isDisabled())
+            mainCtrl.showAdd();
     }
 
     /**
