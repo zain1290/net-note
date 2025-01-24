@@ -96,6 +96,7 @@ public class NoteOverviewBackend {
         nameCol.setCellValueFactory(this::namingNotes);
 
         noteMarkdown.setFocusTraversable(false);
+        setupFileElements();
         initializeChoiceBoxes();
         editNoteFunctionality();
         searchBarFunctionality();
@@ -106,6 +107,13 @@ public class NoteOverviewBackend {
         languageFunctionality();
         initializeAutosaveFunctionality();
         setMarker();
+    }
+
+    private void setupFileElements(){
+        file1Box.setVisible(false);
+        file2Box.setVisible(false);
+        file1.setDisable(false);
+        file2.setDisable(false);
     }
 
     private void initializeAutosaveFunctionality() {
