@@ -50,7 +50,7 @@ public class NoteOverviewBackend {
 
     private List<Note> availableNotes = List.of();
     private Note currentNote;
-    private final List<File> currentNoteFiles = new ArrayList<>();
+    private List<File> currentNoteFiles = new ArrayList<>();
 
     private final String downloadPath = "src/files/";
 
@@ -249,20 +249,7 @@ public class NoteOverviewBackend {
         // Add listener to update WebView and current note content when TextArea content changes
         noteContent.textProperty().addListener((_, _, newValue) -> {
             if(listen){
-                Pattern pattern = Pattern.compile("!\\[([^\\]]*)\\]\\(([^)]+)\\)");
-                Matcher matcher = pattern.matcher(newValue);
-                StringBuffer builder = new StringBuffer();
-                while (matcher.find()) {
-                    String url = matcher.group(2).replace(" ", "%20");
-                    String replacement = "![" + matcher.group(1) + "](" + findByName(currentNote.getHost(),
-                            currentNote.getCollectionName()).getServerAddress() +
-                            "api/files/get/" + Long.toString(currentNote.getId()) + "/" +
-                            url +  ")";
-                    matcher.appendReplacement(builder, replacement);
-                }
-                matcher.appendTail(builder);
-                String updatedContent = builder.toString();
-                noteMarkdown.getEngine().loadContent(parseString(updatedContent), "text/html");
+                noteMarkdown.getEngine().loadContent(parseString(checkFileMarkDown(newValue)), "text/html");
                 changeCurrentNoteContent(newValue);
             }
         });
@@ -300,7 +287,7 @@ public class NoteOverviewBackend {
                             listen = false;
                             noteContent.setText(getCurrentNote().getContent());
                             noteName.setText(getCurrentNote().getName());
-                            noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
+                            noteMarkdown.getEngine().loadContent(parseString(checkFileMarkDown(getCurrentNote().getContent())), "text/html");
                             collectionChoice.getSelectionModel().select(
                                     findByName(getCurrentNote().getHost(),
                                             getCurrentNote().getCollectionName()).getLocalName());
@@ -459,6 +446,29 @@ public class NoteOverviewBackend {
                 .build();
         return renderer.render(document);
     }
+    /**
+     * Replaces image paths in the given Markdown content with the server URL prefix.
+     * This method finds all image paths in the Markdown content and replaces them with
+     * the server URL prefix, ensuring that the image paths are correctly formatted for the server.
+     *
+     * @param content the Markdown content containing image paths to be replaced
+     * @return the updated content with image paths replaced by the server URL prefix
+     */
+    public String checkFileMarkDown(String content){
+        Pattern pattern = Pattern.compile("!\\[([^\\]]*)\\]\\(([^)]+)\\)");
+        Matcher matcher = pattern.matcher(content);
+        StringBuffer builder = new StringBuffer();
+        while (matcher.find()) {
+            String url = matcher.group(2).replace(" ", "%20");
+            String replacement = "![" + matcher.group(1) + "](" + findByName(currentNote.getHost(),
+                    currentNote.getCollectionName()).getServerAddress() +
+                    "api/files/get/" + Long.toString(currentNote.getId()) + "/" +
+                    url +  ")";
+            matcher.appendReplacement(builder, replacement);
+        }
+        matcher.appendTail(builder);
+        return builder.toString();
+    }
 
     public void deleteNoteRoutine(){
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
@@ -534,7 +544,7 @@ public class NoteOverviewBackend {
         noteTableView.refresh();
 
         if(currentNote != null)
-            noteMarkdown.getEngine().loadContent(parseString(getCurrentNote().getContent()), "text/html");
+            noteMarkdown.getEngine().loadContent(parseString(checkFileMarkDown(getCurrentNote().getContent())), "text/html");
 
         if(mainCtrl.resources != null){
             languageChoice.getSelectionModel().select(mainCtrl.resources.getString("Flag"));
@@ -561,11 +571,7 @@ public class NoteOverviewBackend {
             if(!availableNotes.isEmpty())
                 currentNote = availableNotes.getFirst();
         }
-
-        if(currentNoteFiles == null){
-            initializeRefreshFiles();
-        }
-        return result;
+         initializeRefreshFiles();
     }
 
     public void saveNoteRoutine(){

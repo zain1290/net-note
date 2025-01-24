@@ -32,10 +32,6 @@
                   <ButtonBar buttonMinWidth="28.0" layoutX="-2.0" layoutY="501.0" prefHeight="40.0" prefWidth="194.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
                      <buttons>
                         <Button mnemonicParsing="false" onAction="#download" text="⬇" />
-                        <Button mnemonicParsing="false" onAction="#saveNote" text="💾" textAlignment="CENTER" />
-                        <Button mnemonicParsing="false" onAction="#refresh" text="↻" textAlignment="CENTER" />
-                        <Button mnemonicParsing="false" onAction="#deleteNote" text="🗑" textAlignment="CENTER" />
-                        <Button mnemonicParsing="false" onAction="#addNote" text="+" textAlignment="CENTER" />
                         <Button fx:id="saveButton" mnemonicParsing="false" onAction="#saveNote" text="💾" textAlignment="CENTER" />
                         <Button fx:id="refreshButton" minWidth="35.0" mnemonicParsing="false" onAction="#refresh" prefHeight="26.0" prefWidth="134.0" text="↻" textAlignment="CENTER" />
                         <Button fx:id="deleteButton" minWidth="35.0" mnemonicParsing="false" onAction="#deleteNote" prefHeight="26.0" text="🗑" textAlignment="CENTER" />
@@ -51,8 +47,7 @@
                <children>
                   <TextField fx:id="noteName" layoutY="1.0" prefHeight="16.0" prefWidth="246.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
                   <ChoiceBox fx:id="collectionChoice" layoutX="245.0" layoutY="1.0" prefHeight="26.0" prefWidth="100.0" AnchorPane.rightAnchor="0.0" />
-                  <Text fx:id="titleError" fill="RED" layoutX="2.0" layoutY="37.0" strokeType="OUTSIDE" strokeWidth="0.0" AnchorPane.leftAnchor="2.0" AnchorPane.topAnchor="24.05078125" />
-                  <TextArea fx:id="noteContent" layoutY="40.0" prefHeight="411.0" prefWidth="346.0" AnchorPane.bottomAnchor="40.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0" />
+                  <Text fx:id="titleError" fill="RED" layoutX="2.0" layoutY="37.0" strokeType="OUTSIDE" strokeWidth="0.0" AnchorPane.leftAnchor="2.0" AnchorPane.topAnchor="24.05078125" />                  <TextArea fx:id="noteContent" layoutY="40.0" prefHeight="411.0" prefWidth="346.0" AnchorPane.bottomAnchor="40.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0" />
                   <Text layoutX="5.0" layoutY="477.0" strokeType="OUTSIDE" strokeWidth="0.0" text="%AddedFilesLabel" AnchorPane.bottomAnchor="11.98828125" AnchorPane.leftAnchor="5.0">
                      <font>
                         <Font name="System Bold" size="12.0" />
@@ -60,8 +55,6 @@
                   </Text>
                   <VBox layoutX="81.0" layoutY="459.0" prefHeight="26.0" prefWidth="225.0" />
                   <Button fx:id="addFileButton" layoutX="314.0" layoutY="459.0" mnemonicParsing="false" onAction="#addFiles" text="+" AnchorPane.bottomAnchor="8.0" AnchorPane.rightAnchor="5.0" />
-                  <Button layoutX="314.0" layoutY="459.0" mnemonicParsing="false" onAction="#addFiles" text="+" AnchorPane.bottomAnchor="8.0" AnchorPane.rightAnchor="5.0" />
-                  <Text fx:id="titleError" fill="RED" layoutX="2.0" layoutY="36.94921875" strokeType="OUTSIDE" strokeWidth="0.0" wrappingWidth="1.0" AnchorPane.leftAnchor="2.0" AnchorPane.topAnchor="24.0" />
                   <HBox fx:id="file1Box" layoutX="88.0" layoutY="454.0" prefHeight="26.0" prefWidth="119.0" AnchorPane.bottomAnchor="8.0" AnchorPane.leftAnchor="88.0">
                      <children>
                         <TextField fx:id="file1">

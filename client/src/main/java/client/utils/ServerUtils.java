@@ -26,7 +26,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
-import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
@@ -35,7 +34,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -337,36 +335,6 @@ public class ServerUtils {
         }
         return false;
     }
-
-	/**
-	 * UNUSED, FOR REMOVAL (collection's path should not change, and it has no other parameters)
-	 * Replaces a {@code Collection} that is already in the database with a new version of it.
-	 * @param collectionReference Metadata of the collection to be edited.
-	 * @param notes Notes to be edited in the collection.
-	 */
-	public void editCollection(CollectionReference collectionReference, List<Note> notes) {
-		try{
-			String server = collectionReference.getServerAddress();
-			String name = collectionReference.getServerName();
-			ResponseEntity<Void> ignore = client.put()
-					.uri(server+"api/collections/edit/"+name)
-					.contentType(MediaType.APPLICATION_JSON)
-					.body(notes)
-					.retrieve()
-					.onStatus(statusHandler.isBad(),
-							statusHandler.invalidNoteName())
-					.onStatus(statusHandler.isNotFound(),
-							statusHandler.collectionNotFound())
-					.onStatus(statusHandler.violatesConstraints(),
-							statusHandler.sameCollectionName())
-					.toBodilessEntity();
-		}
-		catch (ProcessingException e) {
-			if (e.getCause() instanceof ConnectException)
-				throw statusHandler.failedConnectionException();
-		}
-	}
-
 
 	// EMBEDDED FILES
 
