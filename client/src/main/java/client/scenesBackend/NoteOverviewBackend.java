@@ -96,6 +96,7 @@ public class NoteOverviewBackend {
         nameCol.setCellValueFactory(this::namingNotes);
 
         noteMarkdown.setFocusTraversable(false);
+        setupFileElements();
         initializeChoiceBoxes();
         editNoteFunctionality();
         searchBarFunctionality();
@@ -106,6 +107,13 @@ public class NoteOverviewBackend {
         languageFunctionality();
         initializeAutosaveFunctionality();
         setMarker();
+    }
+
+    private void setupFileElements(){
+        file1Box.setVisible(false);
+        file2Box.setVisible(false);
+        file1.setDisable(false);
+        file2.setDisable(false);
     }
 
     private void initializeAutosaveFunctionality() {
@@ -539,6 +547,8 @@ public class NoteOverviewBackend {
             addFileButton.setDisable(true);
         }
 
+        addNoteButton.setDisable(mainCtrl.config.collectionReferences.isEmpty());
+
         availableNotes = searchFilterList(searchBar.getText());
         noteTableView.setItems(FXCollections.observableArrayList(availableNotes));
         noteTableView.refresh();
@@ -600,7 +610,8 @@ public class NoteOverviewBackend {
 
     public void addNoteRoutine(){
         saveNoteRoutine();
-        mainCtrl.showAdd();
+        if(!addNoteButton.isDisabled())
+            mainCtrl.showAdd();
     }
 
     /**
