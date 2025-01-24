@@ -22,6 +22,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.text.Text;
 import javafx.scene.web.WebView;
 
@@ -67,6 +68,15 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private Label marker;
 
+    @FXML
+    private HBox file1Box;
+    @FXML
+    private HBox file2Box;
+    @FXML
+    private TextField file1;
+    @FXML
+    private TextField file2;
+
     @Inject
     public NoteOverviewCtrl(NoteOverviewBackend backend){this.backend = backend;}
 
@@ -83,6 +93,10 @@ public class NoteOverviewCtrl implements Initializable {
         backend.languageChoice = languageChoice;
         backend.collectionViewEdit = collectionViewEdit;
         backend.titleError = titleError;
+        backend.file1 = file1;
+        backend.file2 = file2;
+        backend.file1Box = file1Box;
+        backend.file2Box = file2Box;
         backend.saveButton = saveButton;
         backend.refreshButton = refreshButton;
         backend.deleteButton = deleteButton;
@@ -101,5 +115,23 @@ public class NoteOverviewCtrl implements Initializable {
     public void saveNote(){backend.saveNoteRoutine();}
 
     public void addFiles(){backend.addFilesRoutine();}
+
+    public void download(){backend.downloadRoutine();}
+
+    public void editFile1(){
+        backend.editFile1Routine();
+    }
+
+    public void editFile2(){
+        backend.editFile2Routine();
+    }
+
+    public void deleteFile1(){
+        backend.deleteFile1Routine();
+    }
+
+    public void deleteFile2(){
+        backend.deleteFile2Routine();
+    }
 
 }

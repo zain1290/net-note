@@ -4,6 +4,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import java.io.File;
 import java.util.List;
+import javafx.stage.DirectoryChooser;
 
 public class FileSelector {
 
@@ -21,5 +22,17 @@ public class FileSelector {
                 new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.gif")
         );
         return fileChooser.showOpenMultipleDialog(stage);
+    }
+
+    /**
+     * Select a directory from DirectoryChooser (File Explorer)
+     * @param stage stage
+     * @return selected directory
+     */
+    public static File selectDirectory(Stage stage) {
+        DirectoryChooser directoryChooser = new DirectoryChooser();
+        directoryChooser.setTitle("Select Directory");
+        directoryChooser.setInitialDirectory(new File(System.getProperty("user.home")));
+        return directoryChooser.showDialog(stage);
     }
 }

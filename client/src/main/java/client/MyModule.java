@@ -28,6 +28,5 @@ public class MyModule implements Module {
         binder.bind(AddNoteCtrl.class).in(Scopes.SINGLETON);
         binder.bind(NoteOverviewCtrl.class).in(Scopes.SINGLETON);
         binder.bind(EditCollectionCtrl.class).in(Scopes.SINGLETON);
-        binder.bind(FileCtrl.class).in(Scopes.SINGLETON);
     }
 }

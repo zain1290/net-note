@@ -12,6 +12,7 @@
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
@@ -28,15 +29,16 @@
                       <TableColumn fx:id="nameCol" minWidth="100.0" prefWidth="183.19999998807907" text="%NotesLabel" />
                     </columns>
                   </TableView>
-                  <ButtonBar buttonMinWidth="30.0" layoutX="-2.0" layoutY="501.0" prefHeight="40.0" prefWidth="186.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+                  <ButtonBar buttonMinWidth="28.0" layoutX="-2.0" layoutY="501.0" prefHeight="40.0" prefWidth="194.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
                      <buttons>
+                        <Button mnemonicParsing="false" onAction="#download" text="⬇" />
                         <Button fx:id="saveButton" mnemonicParsing="false" onAction="#saveNote" text="💾" textAlignment="CENTER" />
                         <Button fx:id="refreshButton" minWidth="35.0" mnemonicParsing="false" onAction="#refresh" prefHeight="26.0" prefWidth="134.0" text="↻" textAlignment="CENTER" />
                         <Button fx:id="deleteButton" minWidth="35.0" mnemonicParsing="false" onAction="#deleteNote" prefHeight="26.0" text="🗑" textAlignment="CENTER" />
                         <Button fx:id="addNoteButton" minWidth="35.0" mnemonicParsing="false" onAction="#addNote" prefHeight="26.0" text="+" textAlignment="CENTER" />
                      </buttons>
                      <padding>
-                        <Insets left="10.0" right="10.0" />
+                        <Insets right="20.0" />
                      </padding>
                   </ButtonBar>
                </children>
@@ -45,8 +47,7 @@
                <children>
                   <TextField fx:id="noteName" layoutY="1.0" prefHeight="16.0" prefWidth="246.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="100.0" />
                   <ChoiceBox fx:id="collectionChoice" layoutX="245.0" layoutY="1.0" prefHeight="26.0" prefWidth="100.0" AnchorPane.rightAnchor="0.0" />
-                  <Text fx:id="titleError" fill="RED" layoutX="2.0" layoutY="37.0" strokeType="OUTSIDE" strokeWidth="0.0" AnchorPane.leftAnchor="2.0" AnchorPane.topAnchor="24.05078125" />
-                  <TextArea fx:id="noteContent" layoutY="40.0" prefHeight="411.0" prefWidth="346.0" AnchorPane.bottomAnchor="40.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0" />
+                  <Text fx:id="titleError" fill="RED" layoutX="2.0" layoutY="37.0" strokeType="OUTSIDE" strokeWidth="0.0" AnchorPane.leftAnchor="2.0" AnchorPane.topAnchor="24.05078125" />                  <TextArea fx:id="noteContent" layoutY="40.0" prefHeight="411.0" prefWidth="346.0" AnchorPane.bottomAnchor="40.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="40.0" />
                   <Text layoutX="5.0" layoutY="477.0" strokeType="OUTSIDE" strokeWidth="0.0" text="%AddedFilesLabel" AnchorPane.bottomAnchor="11.98828125" AnchorPane.leftAnchor="5.0">
                      <font>
                         <Font name="System Bold" size="12.0" />
@@ -54,6 +55,44 @@
                   </Text>
                   <VBox layoutX="81.0" layoutY="459.0" prefHeight="26.0" prefWidth="225.0" />
                   <Button fx:id="addFileButton" layoutX="314.0" layoutY="459.0" mnemonicParsing="false" onAction="#addFiles" text="+" AnchorPane.bottomAnchor="8.0" AnchorPane.rightAnchor="5.0" />
+                  <HBox fx:id="file1Box" layoutX="88.0" layoutY="454.0" prefHeight="26.0" prefWidth="119.0" AnchorPane.bottomAnchor="8.0" AnchorPane.leftAnchor="88.0">
+                     <children>
+                        <TextField fx:id="file1">
+                           <HBox.margin>
+                              <Insets top="3.0" />
+                           </HBox.margin>
+                        </TextField>
+                        <Button ellipsisString="✏" mnemonicParsing="false" onAction="#editFile1" text="✏">
+                           <HBox.margin>
+                              <Insets top="3.0" />
+                           </HBox.margin>
+                        </Button>
+                        <Button ellipsisString="🗑" mnemonicParsing="false" onAction="#deleteFile1" text="🗑">
+                           <HBox.margin>
+                              <Insets top="3.0" />
+                           </HBox.margin>
+                        </Button>
+                     </children>
+                  </HBox>
+                  <HBox fx:id="file2Box" layoutX="213.0" layoutY="454.0" prefHeight="26.0" prefWidth="126.0" AnchorPane.bottomAnchor="8.0" AnchorPane.leftAnchor="213.0">
+                     <children>
+                        <TextField fx:id="file2">
+                           <HBox.margin>
+                              <Insets top="3.0" />
+                           </HBox.margin>
+                        </TextField>
+                        <Button ellipsisString="✏" mnemonicParsing="false" onAction="#editFile2" text="✏">
+                           <HBox.margin>
+                              <Insets top="3.0" />
+                           </HBox.margin>
+                        </Button>
+                        <Button ellipsisString="🗑" mnemonicParsing="false" onAction="#deleteFile2" text="🗑">
+                           <HBox.margin>
+                              <Insets top="3.0" />
+                           </HBox.margin>
+                        </Button>
+                     </children>
+                  </HBox>
                </children>
             </AnchorPane>
           <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="160.0" prefWidth="100.0">
