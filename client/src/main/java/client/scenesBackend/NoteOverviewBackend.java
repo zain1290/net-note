@@ -485,6 +485,7 @@ public class NoteOverviewBackend {
         alert.showAndWait();
         if(alert.getResult()==ButtonType.OK){
             try{
+                if(currentNoteFiles != null && !currentNoteFiles.isEmpty())
                 server.deleteFilesByNoteId(downloadPath, Long.toString(currentNote.getId()),
                         findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
                 deleteNote();
@@ -939,14 +940,17 @@ public class NoteOverviewBackend {
      * @param newFileName the new name for the file
      */
     public void editFileNameRoutine(String fileName, String newFileName){
-        server.editFileName(downloadPath, fileName, newFileName, Long.toString(currentNote.getId()),
-                findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
-        currentNoteFiles.forEach(file -> {
-            if(file.getName().equals(fileName)){
-                file.renameTo(new File(downloadPath +
-                        Long.toString(currentNote.getId()) + File.separator + newFileName));
-            }
-        });
+        String oldFilePath = downloadPath + Long.toString(currentNote.getId()) + File.separator + fileName;
+        String newFilePath = downloadPath + Long.toString(currentNote.getId()) + File.separator + newFileName;
+        File oldFile = new File(oldFilePath);
+        File newFile = new File(newFilePath);
+
+        if(!currentNoteFiles.contains(newFile) && currentNoteFiles.contains(oldFile)) {
+            server.editFileName(downloadPath, fileName, newFileName, Long.toString(currentNote.getId()),
+                    findByName(currentNote.getHost(), currentNote.getCollectionName()).getServerAddress());
+            currentNoteFiles.remove(oldFile);
+            currentNoteFiles.add(newFile);
+        }
     }
 
     /**
