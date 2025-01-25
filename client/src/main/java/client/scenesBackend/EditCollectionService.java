@@ -493,4 +493,8 @@ public class EditCollectionService {
             return "Illegal address";
         }
     }
+
+    public ObservableList<CollectionReference> getUnsavedCollectionReferences() {
+        return unsavedCollectionReferences;
+    }
 }

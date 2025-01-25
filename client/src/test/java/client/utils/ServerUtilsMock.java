@@ -81,4 +81,5 @@ public class ServerUtilsMock extends ServerUtils {
     public void editCollection(CollectionReference collectionReference, List<Note> notes) {
         super.editCollection(collectionReference, notes);
     }
+
 }
