@@ -10,7 +10,9 @@ import java.util.List;
 public class ServerUtilsMock extends ServerUtils {
 
     public List<String> log = new ArrayList<>();
-    public List<Note> repo = new ArrayList<>();
+    public List<Note> noteRepo = new ArrayList<>();
+    public List<CollectionReference> colRepo = new ArrayList<>();
+
 
     private void log(String s) {
         log.add(s);
@@ -23,13 +25,13 @@ public class ServerUtilsMock extends ServerUtils {
     @Override
     public List<Note> getNotesCollection(CollectionReference collectionReference) {
         log("getNotesCollection");
-        return repo;
+        return noteRepo;
     }
 
     @Override
     public Note addNote(Note note, CollectionReference collectionReference) {
         log("addNote");
-        repo.add(note);
+        noteRepo.add(note);
         return note;
     }
 
@@ -60,12 +62,14 @@ public class ServerUtilsMock extends ServerUtils {
 
     @Override
     public void addCollection(CollectionReference collectionReference) {
-        super.addCollection(collectionReference);
+        log("addCollection");
+        colRepo.add(collectionReference);
     }
 
     @Override
     public void deleteCollection(CollectionReference collectionReference) {
-        super.deleteCollection(collectionReference);
+        log("deleteCollection");
+        colRepo.remove(collectionReference);
     }
 
     @Override

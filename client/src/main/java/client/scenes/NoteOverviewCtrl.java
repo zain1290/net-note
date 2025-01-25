@@ -15,7 +15,7 @@
  */
 package client.scenes;
 
-import client.scenesBackend.NoteOverviewBackend;
+import client.scenesBackend.NoteOverviewService;
 import com.google.inject.Inject;
 import commons.Note;
 import javafx.fxml.FXML;
@@ -31,7 +31,7 @@ import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
 
-    public final NoteOverviewBackend backend;
+    public final NoteOverviewService backend;
 
     @FXML
     public AnchorPane root;
@@ -78,7 +78,7 @@ public class NoteOverviewCtrl implements Initializable {
     private TextField file2;
 
     @Inject
-    public NoteOverviewCtrl(NoteOverviewBackend backend){this.backend = backend;}
+    public NoteOverviewCtrl(NoteOverviewService backend){this.backend = backend;}
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {

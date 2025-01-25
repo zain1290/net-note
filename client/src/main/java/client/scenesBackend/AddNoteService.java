@@ -11,7 +11,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.stage.Modality;
 import org.springframework.web.server.ResponseStatusException;
 
-public class AddNoteBackend {
+public class AddNoteService {
 
     private final ServerUtils server;
     private final MainCtrl mainCtrl;
@@ -21,7 +21,7 @@ public class AddNoteBackend {
     public TextField name;
 
     @Inject
-    public AddNoteBackend(MainCtrl mainCtrl, ServerUtils server){
+    public AddNoteService(MainCtrl mainCtrl, ServerUtils server){
         this.mainCtrl = mainCtrl;
         this.server = server;
     }
