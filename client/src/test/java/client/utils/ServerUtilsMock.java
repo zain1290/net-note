@@ -1,6 +1,7 @@
 package client.utils;
 
 import commons.CollectionReference;
+import commons.FileEntity;
 import commons.Note;
 import javafx.util.Pair;
 
@@ -80,6 +81,11 @@ public class ServerUtilsMock extends ServerUtils {
     @Override
     public void editCollection(CollectionReference collectionReference, List<Note> notes) {
         super.editCollection(collectionReference, notes);
+    }
+
+    @Override
+    public List<FileEntity> getFilesEntitiesByNoteId(String noteId, String server) {
+        return new ArrayList<>();
     }
 
 }

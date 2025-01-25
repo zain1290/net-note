@@ -1,9 +1,14 @@
 package client.scenesBackend;
 
+import client.Config;
 import client.scenes.MainCtrlMock;
 import client.utils.ServerUtilsMock;
+import commons.CollectionReference;
+import commons.Note;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -14,9 +19,41 @@ class NoteOverviewServiceTest {
     public MainCtrlMock mainCtrl = new MainCtrlMock();
     public ServerUtilsMock server = new ServerUtilsMock();
 
+    public Note n1 = new Note("n1", "c1");
+    public Note n2 = new Note("n2", "c2");
+
+    CollectionReference cr1 = new CollectionReference("Untitled Collection-1",
+            "http://server/",
+            "n1");
+    CollectionReference cr2 = new CollectionReference("l2",
+            "http://serber/",
+            "n2");
+
+    ArrayList<CollectionReference> l = new ArrayList<>();
+
     @BeforeEach
     void setUp() {
+        l.add(cr1);
+        l.add(cr2);
+        mainCtrl.config = new Config();
+        mainCtrl.config.collectionReferences = l;
+        n1.setHost("http://serber/");
+        n1.setCollectionName("n2");
         sut = new NoteOverviewService(mainCtrl, server);
+        sut.setCurrentNote(n1);
+        sut.setCurrentCollectionReference(null);
+    }
+
+    @Test
+    void checkFileMarkdown() {
+        assertEquals("abc ![image](http://serber/api/files/get/0/image) cba",
+                sut.checkFileMarkDown("abc ![image](image) cba"));
+    }
+
+    @Test
+    void selectLanguage() {
+        sut.selectLanguage("en");
+        assertEquals("en", mainCtrl.config.language);
     }
 
     @Test
