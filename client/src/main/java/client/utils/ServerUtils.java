@@ -356,12 +356,6 @@ public class ServerUtils {
 
 			HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 			ResponseEntity<FileEntity> response = restTemplate.postForEntity(server + "api/files/upload", requestEntity, FileEntity.class);
-
-			if (response.getStatusCode() == HttpStatus.OK) {
-				System.out.println("File uploaded successfully: " + response.getBody());
-			} else {
-				System.out.println("Error uploading file: " + response.getStatusCode());
-			}
 		} catch (Exception e) {
 			System.err.println("Error uploading file: " + e.getMessage());
 		}
@@ -382,19 +376,6 @@ public class ServerUtils {
 					null,
 					String.class
 			);
-
-			if (response.getStatusCode() == HttpStatus.OK) {
-				System.out.println("Files deleted successfully: " + response.getBody());
-				for(File file : new File(path + File.separator + noteId).listFiles()){
-					if(file.delete()){
-						System.out.println("File deleted from local storage: " + file.getAbsolutePath());
-					} else {
-						System.out.println("Error deleting file from local storage: " + file.getAbsolutePath());
-					}
-				}
-			} else {
-				System.out.println("Error deleting files: " + response.getStatusCode());
-			}
 		} catch (Exception e) {
 			System.err.println("Error deleting files: " + e.getMessage());
 		}
@@ -418,16 +399,8 @@ public class ServerUtils {
 			);
 
 			if (response.getStatusCode() == HttpStatus.OK) {
-				System.out.println("Files updated successfully: " + response.getBody());
 				File oldDir = new File(path + File.separator + oldNoteId);
 				File newDir = new File(path + File.separator + newNoteId);
-				if (oldDir.renameTo(newDir)) {
-					System.out.println("Files moved to new directory: " + newDir.getAbsolutePath());
-				} else {
-					System.out.println("Error moving files to new directory: " + newDir.getAbsolutePath());
-				}
-			} else {
-				System.out.println("Error updating files: " + response.getStatusCode());
 			}
 		} catch (Exception e) {
 			System.err.println("Error updating files: " + e.getMessage());
@@ -452,15 +425,8 @@ public class ServerUtils {
 			);
 
 			if (response.getStatusCode() == HttpStatus.OK) {
-				System.out.println("File deleted successfully: " + response.getBody());
 				File file = new File(path + File.separator + noteId + File.separator + fileName);
-				if (file.delete()) {
-					System.out.println("File deleted from local storage: " + file.getAbsolutePath());
-				} else {
-					System.out.println("Error deleting file from local storage: " + file.getAbsolutePath());
-				}
-			} else {
-				System.out.println("Error deleting file: " + response.getStatusCode());
+				file.delete();
 			}
 		} catch (Exception e) {
 			System.err.println("Error deleting file: " + e.getMessage());
@@ -484,16 +450,8 @@ public class ServerUtils {
 					null,
 					String.class);
 			if (response.getStatusCode() == HttpStatus.OK) {
-				System.out.println("File name edited successfully: " + response.getBody());
 				File file = new File(path + File.separator + noteId + File.separator + fileName);
-				if (file.renameTo(new File(path + File.separator + noteId + File.separator + newFileName))) {
-					System.out.println("File name edited locally: " + file.getAbsolutePath());
-				} else {
-					System.out.println("Error editing file name locally: " + file.getAbsolutePath());
-				}
-
-			} else {
-				System.out.println("Error editing file name: " + response.getStatusCode());
+				file.renameTo(new File(path + File.separator + noteId + File.separator + newFileName));
 			}
 		} catch (Exception e) {
 			System.err.println("Error editing file name: " + e.getMessage());
@@ -526,9 +484,6 @@ public class ServerUtils {
 				} catch (Exception e) {
 					System.err.println("Error writing file: " + e.getMessage());
 				}
-				System.out.println("File downloaded successfully: " + file.getAbsolutePath());
-			} else {
-				System.out.println("Error downloading file: " + response.getStatusCode());
 			}
 		} catch (Exception e) {
 			System.err.println("Error downloading file: " + e.getMessage());
@@ -548,10 +503,7 @@ public class ServerUtils {
 			);
 
 			if (response.getStatusCode() == HttpStatus.OK) {
-				System.out.println("Files retrieved successfully: " + response.getBody());
 				return response.getBody();
-			} else {
-				System.out.println("Error retrieving files: " + response.getStatusCode());
 			}
 		} catch (Exception e) {
 			System.err.println("Error retrieving files: " + e.getMessage());
