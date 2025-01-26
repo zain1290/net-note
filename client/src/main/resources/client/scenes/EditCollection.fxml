@@ -15,9 +15,9 @@
     <children>
         <SplitPane dividerPositions="0.3295947901591895" prefHeight="283.0" prefWidth="554.0">
             <items>
-                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="160.0" prefWidth="81.0">
+                <AnchorPane minHeight="0.0" minWidth="-Infinity" prefHeight="160.0" prefWidth="180.0">
                     <children>
-                        <TableView fx:id="collectionTable" prefHeight="242.0" prefWidth="186.0">
+                        <TableView fx:id="collectionTable" minWidth="-Infinity" prefHeight="242.0" prefWidth="186.0">
                             <columns>
                                 <TableColumn fx:id="nameCol" prefWidth="181.59997862577438" text="%CollectionsLabel" />
                             </columns>
@@ -33,7 +33,7 @@
                         </ButtonBar>
                     </children>
                 </AnchorPane>
-                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="266.0" prefWidth="385.0">
+                <AnchorPane minHeight="0.0" minWidth="-Infinity" prefHeight="266.0" prefWidth="370.0">
                     <children>
                         <Label alignment="TOP_CENTER" contentDisplay="CENTER" layoutX="107.0" layoutY="14.0" prefHeight="26.0" prefWidth="170.0" text="%EditCollectionsLabel" textAlignment="CENTER">
                             <font>
@@ -44,14 +44,14 @@
                         <TextField fx:id="titleC" layoutX="132.0" layoutY="83.0" prefHeight="26.0" prefWidth="217.0" />
                         <Label layoutX="48.0" layoutY="123.0" text="%ServerLabel" />
 
-                              <TextField fx:id="serverC" layoutX="132.0" layoutY="119.0" prefHeight="26.0" prefWidth="218.0" />
+                        <TextField fx:id="serverC" layoutX="132.0" layoutY="119.0" prefHeight="26.0" prefWidth="218.0" />
                         <Label layoutX="48.0" layoutY="160.0" prefHeight="18.0" prefWidth="104.0" text="%CollectionLabel" />
 
-                              <TextField fx:id="collectionC" layoutX="132.0" layoutY="156.0" prefHeight="26.0" prefWidth="218.0" />
+                        <TextField fx:id="collectionC" layoutX="132.0" layoutY="156.0" prefHeight="26.0" prefWidth="218.0" />
                         <Label fx:id="statusC" layoutX="48.0" layoutY="195.0" prefHeight="18.0" prefWidth="304.0" />
                         <Button fx:id="makeDefaultButton" layoutX="58.0" layoutY="249.0" mnemonicParsing="false" onAction="#makeDefault" text="%MakeDefaultLabel" />
                         <Button fx:id="saveButton" layoutX="184.0" layoutY="249.0" mnemonicParsing="false" onAction="#save" text="%SaveLabel" />
-                  <Button fx:id="exitButton" layoutX="268.0" layoutY="249.0" mnemonicParsing="false" onAction="#ok" text="%ApplyExitLabel" />
+                        <Button fx:id="exitButton" layoutX="268.0" layoutY="249.0" mnemonicParsing="false" onAction="#ok" text="%ApplyExitLabel" />
                     </children>
                 </AnchorPane>
             </items>

@@ -94,7 +94,7 @@ public class NoteOverviewService {
 
     public void setup(){
         nameCol.setCellValueFactory(this::namingNotes);
-
+        noteMarkdown.getEngine().setUserStyleSheetLocation(getClass().getResource("/style.css").toString());
         noteMarkdown.setFocusTraversable(false);
         setupFileElements();
         initializeChoiceBoxes();
