@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class AddNoteBackendTest {
+class AddNoteServiceTest {
 
     public MainCtrlMock mainCtrl = new MainCtrlMock();
     public ServerUtilsMock server = new ServerUtilsMock();
@@ -18,7 +18,7 @@ class AddNoteBackendTest {
             "http://0.0.0.0",
             "server");
 
-    AddNoteBackend backend = new AddNoteBackend(mainCtrl, server);
+    AddNoteService backend = new AddNoteService(mainCtrl, server);
 
     @BeforeEach
     void setUp() {
@@ -28,6 +28,6 @@ class AddNoteBackendTest {
     @Test
     void addNote() {
         backend.addNote("New Note");
-        assertEquals(new Note("New Note"), server.repo.getFirst());
+        assertEquals(new Note("New Note"), server.noteRepo.getFirst());
     }
 }

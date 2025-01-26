@@ -15,7 +15,7 @@
  */
 package client.scenes;
 
-import client.scenesBackend.AddNoteBackend;
+import client.scenesBackend.AddNoteService;
 import com.google.inject.Inject;
 
 import javafx.fxml.FXML;
@@ -28,13 +28,13 @@ import java.util.ResourceBundle;
 
 public class AddNoteCtrl implements Initializable {
 
-    final AddNoteBackend backend;
+    final AddNoteService backend;
 
     @FXML
     private TextField name;
 
     @Inject
-    public AddNoteCtrl(AddNoteBackend backend) {
+    public AddNoteCtrl(AddNoteService backend) {
         this.backend = backend;
 
     }

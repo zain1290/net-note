@@ -1,6 +1,6 @@
 package client.scenes;
 
-import client.scenesBackend.EditCollectionBackend;
+import client.scenesBackend.EditCollectionService;
 import com.google.inject.Inject;
 import commons.CollectionReference;
 import javafx.fxml.FXML;
@@ -12,7 +12,7 @@ import java.util.ResourceBundle;
 
 public class EditCollectionCtrl implements Initializable {
 
-    final EditCollectionBackend backend;
+    final EditCollectionService backend;
 
     @FXML
     private TableView<CollectionReference> collectionTable;
@@ -38,7 +38,7 @@ public class EditCollectionCtrl implements Initializable {
     private Button exitButton;
 
     @Inject
-    public EditCollectionCtrl(EditCollectionBackend backend){this.backend = backend;}
+    public EditCollectionCtrl(EditCollectionService backend){this.backend = backend;}
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {

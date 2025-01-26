@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class NoteOverviewBackend {
+public class NoteOverviewService {
 
     private final MainCtrl mainCtrl;
     private final ServerUtils server;
@@ -85,7 +85,7 @@ public class NoteOverviewBackend {
     // CONSTRUCTORS
 
     @Inject
-    public NoteOverviewBackend(MainCtrl mainCtrl, ServerUtils server) {
+    public NoteOverviewService(MainCtrl mainCtrl, ServerUtils server) {
         this.mainCtrl = mainCtrl;
         this.server = server;
     }
