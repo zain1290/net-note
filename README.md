@@ -71,3 +71,8 @@ These are the implemented HCI features as described in the `Usability/Accessibil
 - Error Messages
 - Interactive Feedback
 - Confirmation for Key Actions
+
+## Embedded Files storage
+These are the current settings for the embedded files storage which can be found in the `application.properties` file in the `server` directory:
+- File size limit is set to 100MB. To modify size limit change the value of `spring.servlet.multipart.max-file-size` and `spring.servlet.multipart.max-request-size` in `application.properties`
+- Current upload directory is set to `/src/main/resources/upload`. To change the upload directory, change the value of `upload-dir` in `application.properties`
