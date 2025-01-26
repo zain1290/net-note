@@ -1,144 +1,64 @@
-/* General Style for the overall markdown preview */
-* {
+*{
+    /* Style for the overall markdown preview */
     -fx-font-family: Cambria;
     -fx-font-size: medium;
-    -fx-background-color: #1e1f22;
-    -fx-text-fill: white;
+    -fx-text-fill: black;
+
 }
 
-.split-pane {
-    -fx-border-width: 0px;
-}
-
-#noteContent {
-    -fx-wrap-text: true;
-    -fx-border-width: 1px;
-    -fx-border-color: #cccccc;
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
-}
-
-#collectionChoice {
-    -fx-border-color: #cccccc;
-    -fx-border-width: 1px;
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
-}
-
-.choice-box {
+*.table-cell{
     -fx-font-family: Cambria;
-    -fx-font-size: medium;
-    -fx-background-color: #2b2d30;
-    -fx-border-width: 1px;
-    -fx-border-color: #cccccc;
-    -fx-text-fill: white;
-    -fx-cursor: hand;
-}
-
-.choice-box:hover {
-    -fx-background-color: #44475a;
-    -fx-border-color: #ffffff;
-}
-
-
-.button {
-    -fx-background-color: #44475a;
-    -fx-min-width: 30px;
-    -fx-text-fill: white;
-    -fx-border-width: 1px;
-    -fx-border-color: #cccccc;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 5, 0, 0, 1);
-}
-
-.button:hover {
-    -fx-background-color: #6272a4;
-    -fx-border-color: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.5), 10, 0, 0, 1);
-}
-
-#addedFilesTag {
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
-    -fx-border-width: 1px;
-    -fx-border-color: #cccccc;
-}
-
-.cell:hover, .cell:focused {
-    -fx-background-color: #44475a;
-}
-
-#noteMarkdown {
-    -fx-page-fill: #FFFFFF;
-    -fx-font-family: Cambria;
-    -fx-font-size: 14px;
-    -fx-text-fill: white;
-}
-
-.scroll-bar {
-    -fx-background-color: #44475a;
-}
-
-.scroll-bar > *.thumb {
-    -fx-background-color: #6272a4;
-    -fx-opacity: 80%;
-}
-
-.scroll-bar:hover > *.thumb {
-    -fx-background-color: #ffffff;
-}
-
-.stack-pane {
-    -fx-background-color: transparent;
-}
-
-.table {
-    -fx-background-color: #2b2d30;
-    -fx-border-color: #cccccc;
-    -fx-border-width: 1px;
-    -fx-text-fill: white;
-}
-
-.table-cell {
-    -fx-font-family: Cambria;
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
+    -fx-background-color: white;
+    -fx-text-fill: black;
     -fx-border-color: transparent;
 }
 
-.table-row-cell {
+*.table-row-cell{
     -fx-font-family: Cambria;
-    -fx-background-color: #2b2d30;
-    -fx-text-fill: white;
+    -fx-text-fill: black;
+    -fx-background-color: white;
     -fx-border-color: transparent;
 }
 
-.table-row-cell:hover {
-    -fx-background-color: #44475a;
+
+h1{
+    /* Style for heading level 1 */
 }
 
-.text-field, .text-area {
-    -fx-border-width: 1px;
-    -fx-border-color: #cccccc;
-    -fx-background-color: #1e1f22;
-    -fx-text-fill: white;
+h2{
+    /* Style for heading level 2 */
 }
 
-.text-field:focused, .text-area:focused {
-    -fx-border-color: #ffffff;
+h3{
+    /* Style for heading level 3 */
 }
 
+h4{
+    /* Style for heading level 4 */
+}
+
+h5{
+    /* Style for heading level 5 */
+}
+
+h6{
+    /* Style for heading level 6 */
+}
+
+p{
+    /* Style for default text */
+}
+
+strong{
+    /* Style for bold text */
+}
+
+em {
+    /* Style for italicized text */
+}
+
+/* Not working for some reason*/
 img {
-    -fx-fit-width: 200px;
-    -fx-fit-height: 200px;
-    -fx-preserve-ratio: true;
-}
-
-h1, h2, h3 {
-    -fx-text-fill: white;
-}
-
-p {
-    -fx-font-size: medium;
-    -fx-text-fill: white;
+    max-width: 200px;
+    max-height: 200px;
 }
