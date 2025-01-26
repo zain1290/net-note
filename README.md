@@ -51,6 +51,7 @@ Here is a list of how to use our NetNote application without a mouse:
     * `Homscreen:` Search Bar -\> Collection View -\> Language Choice -\> Note Column (by default starts here) -\> Save Note -\> Refresh -\> Delete -\> Add -\> Note Name -\> Note Collection Choice -\> Note Content (Tab order breaks here) -\> Add Files
     * `Edit Collections:` Table (by default starts here) -\> Delete -\> Add -\> 3 Fields of the scene (title, server, server name) -\> 3 Buttons (Make Default, Save, Exit)
     * `Add Note:` Name field -\> Cancel -\> OK.
+Shorcut for language choice is mandatory to use, not optional. 
 
 ## Implemented extensions
 
@@ -71,3 +72,8 @@ These are the implemented HCI features as described in the `Usability/Accessibil
 - Error Messages
 - Interactive Feedback
 - Confirmation for Key Actions
+
+## Embedded Files storage
+These are the current settings for the embedded files storage which can be found in the `application.properties` file in the `server` directory:
+- File size limit is set to 100MB. To modify size limit change the value of `spring.servlet.multipart.max-file-size` and `spring.servlet.multipart.max-request-size` in `application.properties`
+- Current upload directory is set to `/src/main/resources/upload`. To change the upload directory, change the value of `upload-dir` in `application.properties`
