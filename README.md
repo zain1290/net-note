@@ -51,6 +51,7 @@ Here is a list of how to use our NetNote application without a mouse:
     * `Homscreen:` Search Bar -\> Collection View -\> Language Choice -\> Note Column (by default starts here) -\> Save Note -\> Refresh -\> Delete -\> Add -\> Note Name -\> Note Collection Choice -\> Note Content (Tab order breaks here) -\> Add Files
     * `Edit Collections:` Table (by default starts here) -\> Delete -\> Add -\> 3 Fields of the scene (title, server, server name) -\> 3 Buttons (Make Default, Save, Exit)
     * `Add Note:` Name field -\> Cancel -\> OK.
+Shorcut for language choice is mandatory to use, not optional. 
 
 ## Implemented extensions
 
